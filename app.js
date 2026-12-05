@@ -86,10 +86,11 @@ const MAX_IMPORT_BYTES = 1000 * 1024 * 1024;
 
 const appState = {
   plants: [],
+  activeView: 'plants',
+  calendarViewMonth: new Date().getMonth() + 1,
   selectedSvgTypes: new Set(),
   selectedLocations: new Set(),
   onlyNeedsWater: false,
-  onlyMonthlyTasks: false,
   selectedStatuses: new Set(),
   selectedCalendarTasks: new Set(),
   selectedSort: 'water_priority',
@@ -149,8 +150,6 @@ const SORT_OPTIONS = [
   { value: 'purchase_asc', label: 'お迎えが古い順' },
   { value: 'price_desc', label: '価格が高い順' }
 ];
-
-const MONTHLY_WORK_TASK_KEYS = ['repot', 'fertilizer', 'prune'];
 
 const PLANT_STATUSES = {
   normal:  { label: '通常', badgeClass: 'bg-sage-100 text-sage-800' },
@@ -404,8 +403,7 @@ async function saveUIPrefs() {
       selectedLocations: Array.from(appState.selectedLocations),
       selectedStatuses: Array.from(appState.selectedStatuses),
       selectedCalendarTasks: Array.from(appState.selectedCalendarTasks),
-      onlyNeedsWater: Boolean(appState.onlyNeedsWater),
-      onlyMonthlyTasks: Boolean(appState.onlyMonthlyTasks)
+      onlyNeedsWater: Boolean(appState.onlyNeedsWater)
     }, UI_PREFS_KEY);
     await waitForTransaction(tx);
   } catch (err) {
@@ -436,7 +434,6 @@ async function loadUIPrefs() {
     restoreSet(prefs.selectedStatuses, appState.selectedStatuses, key => Object.prototype.hasOwnProperty.call(PLANT_STATUSES, key));
     restoreSet(prefs.selectedCalendarTasks, appState.selectedCalendarTasks, key => Object.prototype.hasOwnProperty.call(CALENDAR_TASK_DEFS, key));
     appState.onlyNeedsWater = Boolean(prefs.onlyNeedsWater);
-    appState.onlyMonthlyTasks = Boolean(prefs.onlyMonthlyTasks);
   } catch (err) {
     console.warn('UI Preferences Load Warning:', err);
   }
@@ -925,12 +922,10 @@ function renderApp() {
   updateHeaderBadges();
   updateActiveFilterDot();
   updateBackupReminderUI();
-}
-
-function hasMonthlyWorkTask(plant, month = new Date().getMonth() + 1) {
-  return MONTHLY_WORK_TASK_KEYS.some(
-    k => Array.isArray(plant.careCalendar?.[k]) && plant.careCalendar[k].includes(month)
-  );
+  if (appState.activeView === 'calendar') renderCalendarView();
+  else if (appState.activeView === 'timeline') renderTimelineView();
+  else if (appState.activeView === 'summary') renderSummaryView();
+  updateFloatingActionVisibility();
 }
 
 function getSvgTypeCounts() {
@@ -1025,24 +1020,6 @@ function updateHeaderBadges() {
     } else {
       btn.className = 'ui-btn ui-md';
       badge.className = 'px-1.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-[10px] font-bold leading-none tabular-nums';
-    }
-  }
-
-  const currentMonth = new Date().getMonth() + 1;
-  const monthlyCount = appState.plants.filter(p => hasMonthlyWorkTask(p, currentMonth)).length;
-  const monthBtn = document.getElementById('filterMonthlyTaskBtn');
-  const monthLabel = document.getElementById('monthlyTaskBtnLabel');
-  const monthBadge = document.getElementById('monthlyTaskCountBadge');
-  if (monthBtn && monthLabel && monthBadge) {
-    monthLabel.textContent = `${currentMonth}月の作業`;
-    monthBadge.textContent = monthlyCount;
-    monthBtn.setAttribute('aria-pressed', String(appState.onlyMonthlyTasks));
-    if (appState.onlyMonthlyTasks) {
-      monthBtn.className = 'ui-btn ui-sm ui-primary';
-      monthBadge.className = 'inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-white/20 text-white text-[10px] font-bold leading-none tabular-nums';
-    } else {
-      monthBtn.className = 'ui-btn ui-sm';
-      monthBadge.className = 'inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-surface text-charcoal/70 text-[10px] font-bold leading-none tabular-nums';
     }
   }
 }
@@ -1267,7 +1244,6 @@ function getFilteredAndSortedPlants() {
       if (!appState.selectedLocations.has(loc)) return false;
     }
     if (appState.onlyNeedsWater && !isPlantNeedingWater(p)) return false;
-    if (appState.onlyMonthlyTasks && !hasMonthlyWorkTask(p, currentMonth)) return false;
     const plantStatus = p.status && PLANT_STATUSES[p.status] ? p.status : 'normal';
     if (appState.selectedStatuses.size > 0 && !appState.selectedStatuses.has(plantStatus)) return false;
     if (appState.selectedCalendarTasks.size > 0) {
@@ -1579,6 +1555,7 @@ function setBatchMode(enabled) {
   document.getElementById('batchActionBar').classList.toggle('hidden', !appState.batchMode);
 
   updateBatchCountUI();
+  updateFloatingActionVisibility();
   renderApp();
 }
 
@@ -1593,18 +1570,21 @@ function toggleSelectInBatch(plantId) {
     appState.batchSelectedIds.add(plantId);
   }
   updateBatchCountUI();
+  updateFloatingActionVisibility();
   renderApp();
 }
 
 function selectAllVisibleInBatch() {
   getFilteredAndSortedPlants().forEach(p => appState.batchSelectedIds.add(p.id));
   updateBatchCountUI();
+  updateFloatingActionVisibility();
   renderApp();
 }
 
 function clearBatchSelection() {
   appState.batchSelectedIds.clear();
   updateBatchCountUI();
+  updateFloatingActionVisibility();
   renderApp();
 }
 
@@ -3072,8 +3052,8 @@ function renderTimelineFilterControls(allEntries) {
   photoBtn.addEventListener('click', () => {
     appState.timelineOnlyPhotos = !appState.timelineOnlyPhotos;
     appState.timelineLimit = TIMELINE_PAGE_SIZE;
-    renderTimelineModal();
-    resetModalScroll('timelineModal');
+    renderTimelineView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   photoBtn.append(
     createLucideIcon('images', appState.timelineOnlyPhotos ? 'text-white' : 'text-charcoal/55'),
@@ -3099,8 +3079,8 @@ function renderTimelineFilterControls(allEntries) {
   allBtn.addEventListener('click', () => {
     appState.timelineSelectedTag = '';
     appState.timelineLimit = TIMELINE_PAGE_SIZE;
-    renderTimelineModal();
-    resetModalScroll('timelineModal');
+    renderTimelineView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   container.appendChild(allBtn);
 
@@ -3114,8 +3094,8 @@ function renderTimelineFilterControls(allEntries) {
     btn.addEventListener('click', () => {
       appState.timelineSelectedTag = active ? '' : tagKey;
       appState.timelineLimit = TIMELINE_PAGE_SIZE;
-      renderTimelineModal();
-      resetModalScroll('timelineModal');
+      renderTimelineView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     btn.append(
       createElement('span', '', info.label),
@@ -3125,7 +3105,7 @@ function renderTimelineFilterControls(allEntries) {
   });
 }
 
-function renderTimelineModal() {
+function renderTimelineView() {
   const allEntries = getAllTimelineEntries();
   renderTimelineFilterControls(allEntries);
 
@@ -3165,8 +3145,8 @@ function renderTimelineModal() {
         appState.timelineOnlyPhotos = false;
         appState.timelineSelectedTag = '';
         appState.timelineLimit = TIMELINE_PAGE_SIZE;
-        renderTimelineModal();
-        resetModalScroll('timelineModal');
+        renderTimelineView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       emptyBox.appendChild(clearBtn);
     }
@@ -3247,7 +3227,6 @@ function renderTimelineModal() {
     plantBtn.type = 'button';
     plantBtn.title = `「${plant.name}」の詳細を開く`;
     plantBtn.addEventListener('click', () => {
-      closeTimelineModal();
       openDetailModal(plant.id);
     });
     const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
@@ -3303,19 +3282,200 @@ function renderTimelineModal() {
   }
 }
 
-function openTimelineModal() {
-  appState.timelineLimit = TIMELINE_PAGE_SIZE;
-  renderTimelineModal();
-  openNativeDialog('timelineModal');
-}
-
-function closeTimelineModal() {
-  closeNativeDialog('timelineModal');
-}
-
 function loadMoreTimeline() {
   appState.timelineLimit += TIMELINE_PAGE_SIZE;
-  renderTimelineModal();
+  renderTimelineView();
+}
+
+function updateFloatingActionVisibility() {
+  const addFab = document.getElementById('addPlantFab');
+  if (addFab) {
+    addFab.classList.toggle('hidden', appState.activeView !== 'plants' || Boolean(appState.batchMode));
+  }
+}
+
+function switchMainView(view) {
+  const nextView = ['plants', 'calendar', 'timeline', 'summary'].includes(view) ? view : 'plants';
+  if (nextView !== 'plants' && appState.batchMode) {
+    setBatchMode(false);
+  }
+  appState.activeView = nextView;
+
+  const subHeader = document.getElementById('subHeaderSection');
+  if (subHeader) subHeader.classList.toggle('hidden', nextView !== 'plants');
+
+  const views = {
+    plants: 'viewPlants',
+    calendar: 'viewCalendar',
+    timeline: 'viewTimeline',
+    summary: 'viewSummary'
+  };
+  Object.entries(views).forEach(([key, id]) => {
+    document.getElementById(id)?.classList.toggle('hidden', key !== nextView);
+  });
+
+  document.querySelectorAll('#bottomNavBar [data-view]').forEach(btn => {
+    const active = btn.dataset.view === nextView;
+    btn.setAttribute('aria-current', active ? 'page' : 'false');
+    btn.className = `px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs leading-none whitespace-nowrap transition cursor-pointer ${
+      active
+        ? 'font-bold bg-sage-100 text-sage-800'
+        : 'font-medium text-charcoal/65 hover:text-charcoal hover:bg-canvas'
+    }`;
+  });
+
+  if (nextView === 'calendar') {
+    renderCalendarView();
+  } else if (nextView === 'timeline') {
+    appState.timelineLimit = TIMELINE_PAGE_SIZE;
+    renderTimelineView();
+  } else if (nextView === 'summary') {
+    renderSummaryView();
+  }
+
+  updateFloatingActionVisibility();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function stepCalendarViewMonth(step) {
+  const delta = Number(step) || 0;
+  const zeroBased = (appState.calendarViewMonth - 1 + delta) % 12;
+  appState.calendarViewMonth = (zeroBased + 12) % 12 + 1;
+  renderCalendarView();
+}
+
+function resetCalendarViewMonth() {
+  appState.calendarViewMonth = new Date().getMonth() + 1;
+  renderCalendarView();
+}
+
+function renderCalendarView() {
+  const month = appState.calendarViewMonth;
+  const currentMonth = new Date().getMonth() + 1;
+
+  const heading = document.getElementById('calendarViewHeading');
+  if (heading) heading.textContent = `${month}月の栽培カレンダー`;
+  document.getElementById('calendarViewCurrentBadge')?.classList.toggle('hidden', month !== currentMonth);
+  const todayBtn = document.getElementById('calendarViewTodayBtn');
+  if (todayBtn) todayBtn.disabled = month === currentMonth;
+
+  const monthChips = document.getElementById('calendarViewMonthChips');
+  if (monthChips) {
+    monthChips.replaceChildren();
+    for (let m = 1; m <= 12; m++) {
+      const selected = m === month;
+      const isNow = m === currentMonth;
+      const btn = createElement(
+        'button',
+        selected
+          ? 'ui-btn ui-sm ui-primary tabular-nums'
+          : (isNow ? 'ui-btn ui-sm ui-soft tabular-nums' : 'ui-btn ui-sm tabular-nums'),
+        `${m}月`
+      );
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.addEventListener('click', () => {
+        appState.calendarViewMonth = m;
+        renderCalendarView();
+      });
+      monthChips.appendChild(btn);
+    }
+  }
+
+  const content = document.getElementById('calendarViewContent');
+  if (!content) return;
+  content.replaceChildren();
+
+  if (appState.plants.length === 0) {
+    const emptyBox = createElement('div', 'bg-canvas rounded-2xl p-8 text-center space-y-2.5');
+    const emptyIcon = createElement('div', 'w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
+    emptyIcon.appendChild(createLucideIcon('calendar', 'w-6 h-6', '1.5'));
+    emptyBox.append(
+      emptyIcon,
+      createElement('p', 'text-xs font-bold text-charcoal', 'まだ株が登録されていません'),
+      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '「植物」タブの「＋」ボタンから株を追加し、栽培カレンダーを設定すると月ごとの作業が一覧できます。')
+    );
+    content.appendChild(emptyBox);
+    return;
+  }
+
+  let hasAnyCalendarSetting = false;
+  appState.plants.forEach(p => {
+    if (!isCareCalendarEmpty(p.careCalendar)) hasAnyCalendarSetting = true;
+  });
+
+  Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
+    const matched = appState.plants
+      .filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(month))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja'));
+
+    const section = createElement('section', 'bg-canvas rounded-2xl p-3.5 sm:p-4 space-y-2.5');
+    const headerRow = createElement('div', 'flex items-center justify-between gap-2');
+    const left = createElement('div', 'flex items-center gap-2 min-w-0');
+    const iconWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
+    left.append(
+      iconWrap,
+      createElement('h3', 'text-xs sm:text-sm font-bold text-charcoal truncate', def.label)
+    );
+    headerRow.append(
+      left,
+      createElement('span', 'ui-chip ui-ss font-bold bg-surface text-charcoal/70 tabular-nums shrink-0', `${matched.length}株`)
+    );
+    section.appendChild(headerRow);
+
+    if (matched.length === 0) {
+      section.appendChild(createElement('p', 'text-[11px] text-charcoal/55', `${month}月に${def.label}の予定がある株はありません`));
+    } else {
+      const grid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2');
+      matched.forEach(plant => {
+        const photoLogs = getPhotoLogs(plant);
+        const latestPhotos = getLogPhotos(photoLogs[photoLogs.length - 1]);
+        const latestPhoto = latestPhotos[0] || null;
+        const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
+
+        const card = createElement('button', 'bg-surface hover:bg-sage-50 rounded-xl p-2.5 flex items-center gap-2.5 text-left transition cursor-pointer min-w-0');
+        card.type = 'button';
+        card.title = `「${plant.name}」の詳細を開く`;
+        card.addEventListener('click', () => openDetailModal(plant.id));
+
+        if (latestPhoto) {
+          const thumb = createElement('img', 'w-10 h-10 rounded-lg object-cover shrink-0 bg-canvas');
+          thumb.src = latestPhoto;
+          thumb.alt = plant.name;
+          thumb.loading = 'lazy';
+          thumb.decoding = 'async';
+          card.appendChild(thumb);
+        } else {
+          const thumbWrap = createElement('div', 'w-10 h-10 rounded-lg bg-sage-50 flex items-center justify-center shrink-0 p-1.5');
+          appendBotanicalSvg(thumbWrap, svgInfo.svg);
+          card.appendChild(thumbWrap);
+        }
+
+        const meta = createElement('div', 'min-w-0 flex-1 space-y-0.5');
+        meta.appendChild(createElement('p', 'text-xs font-bold text-charcoal truncate', plant.name));
+        const statusKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
+        const subParts = [plant.location || '場所未設定'];
+        if (statusKey !== 'normal') subParts.push(PLANT_STATUSES[statusKey].label);
+        meta.appendChild(createElement('p', 'text-[11px] text-charcoal/60 truncate', subParts.join(' ・ ')));
+
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+      section.appendChild(grid);
+    }
+
+    content.appendChild(section);
+  });
+
+  if (!hasAnyCalendarSetting) {
+    const guide = createElement('div', 'bg-sage-50 rounded-2xl p-4 text-center space-y-2');
+    guide.append(
+      createElement('p', 'text-xs font-medium text-charcoal', '栽培カレンダーが設定されている株がまだありません'),
+      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '各株の編集画面や設定の「一括編集」から、植替え・肥料・剪定・休眠の適期月を設定できます。')
+    );
+    content.appendChild(guide);
+  }
 }
 
 function formatByteSize(bytes) {
@@ -3332,7 +3492,7 @@ function formatIsoDateTime(isoStr) {
   return `${formatLocalDate(d)} ${hm}`;
 }
 
-function renderSummaryModal() {
+function renderSummaryView() {
   const container = document.getElementById('summaryContent');
   if (!container) return;
   container.replaceChildren();
@@ -3413,21 +3573,18 @@ function renderSummaryModal() {
   backupCard.append(backupInfo, exportBtn);
   container.appendChild(backupCard);
 
-  // 3. 今月の作業予定（クリックで該当作業に絞り込み）
+  // 3. 今月の作業予定（タップでカレンダー画面を表示）
   const currentMonth = new Date().getMonth() + 1;
   const calSec = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の作業予定（タップで絞り込み）`));
+  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の作業予定（タップでカレンダーを表示）`));
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
     const btn = createElement('button', 'bg-surface hover:bg-sage-50 rounded-xl p-2.5 text-left transition cursor-pointer flex items-center justify-between gap-2');
     btn.type = 'button';
     btn.addEventListener('click', () => {
-      appState.selectedCalendarTasks = new Set([taskKey]);
-      appState.onlyMonthlyTasks = false;
-      saveUIPrefs();
-      closeSummaryModal();
-      renderApp();
+      appState.calendarViewMonth = currentMonth;
+      switchMainView('calendar');
     });
     const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
     const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
@@ -3505,15 +3662,6 @@ function renderSummaryModal() {
 
   breakdownGrid.append(typeBox, locBox);
   container.appendChild(breakdownGrid);
-}
-
-function openSummaryModal() {
-  renderSummaryModal();
-  openNativeDialog('summaryModal');
-}
-
-function closeSummaryModal() {
-  closeNativeDialog('summaryModal');
 }
 
 /********************************************************************
@@ -4927,7 +5075,6 @@ async function savePlantForm(event) {
       appState.selectedLocations.clear();
     }
     appState.onlyNeedsWater = false;
-    appState.onlyMonthlyTasks = false;
     saveUIPrefs();
 
     closePlantFormModal();
@@ -4996,8 +5143,8 @@ function exportData() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   saveBackupMeta({ lastExportedAt: new Date().toISOString() }).then(() => {
-    if (document.getElementById('summaryModal')?.open) {
-      renderSummaryModal();
+    if (appState.activeView === 'summary') {
+      renderSummaryView();
     }
     if (document.getElementById('settingsModal')?.open) {
       renderSettingsBackupStatus();
@@ -5043,7 +5190,6 @@ function handleImportFile(event) {
             appState.selectedStatuses.clear();
             appState.selectedCalendarTasks.clear();
             appState.onlyNeedsWater = false;
-            appState.onlyMonthlyTasks = false;
             appState.dbLoadError = false;
             const nowIso = new Date().toISOString();
             await saveBackupMeta({ lastExportedAt: nowIso, lastModifiedAt: nowIso });
@@ -5714,12 +5860,6 @@ function initializeImageViewerEvents() {
 /********************************************************************
 - 11. FILTER HELPERS, DIALOG, TOAST & EVENT INITIALIZATION
  ********************************************************************/
-function toggleMonthlyTaskFilter() {
-  appState.onlyMonthlyTasks = !appState.onlyMonthlyTasks;
-  saveUIPrefs();
-  renderApp();
-}
-
 function toggleNeedsWaterFilter() {
   appState.onlyNeedsWater = !appState.onlyNeedsWater;
   saveUIPrefs();
@@ -5737,7 +5877,6 @@ function resetFilters() {
   appState.selectedStatuses.clear();
   appState.selectedCalendarTasks.clear();
   appState.onlyNeedsWater = false;
-  appState.onlyMonthlyTasks = false;
   document.getElementById('searchInput').value = '';
   saveUIPrefs();
   renderApp();
@@ -5818,6 +5957,15 @@ function scrollToTop() {
 
 function initializeUIEvents() {
   const actions = {
+    switchMainView: (event) => {
+      const btn = event?.target?.closest('[data-view]');
+      if (btn) switchMainView(btn.dataset.view);
+    },
+    stepCalendarViewMonth: (event) => {
+      const btn = event?.target?.closest('[data-step]');
+      if (btn) stepCalendarViewMonth(btn.dataset.step);
+    },
+    resetCalendarViewMonth,
     openSettingsModal,
     closeSettingsModal,
     scrollToTop,
@@ -5871,7 +6019,6 @@ function initializeUIEvents() {
       confirmDeletePlant(appState.activeDetailPlantId);
     },
     clearSearch,
-    toggleMonthlyTaskFilter,
     toggleNeedsWaterFilter,
     resortGrid: () => {
       renderApp();
@@ -5882,11 +6029,7 @@ function initializeUIEvents() {
     closeFilterModal,
     openSortModal,
     closeSortModal,
-    openTimelineModal,
-    closeTimelineModal,
     loadMoreTimeline,
-    openSummaryModal,
-    closeSummaryModal,
     openAiAssistModal: () => openAiAssistModal('export'),
     closeAiAssistModal,
     switchAiAssistTab: (event) => {
@@ -5978,8 +6121,6 @@ function initializeUIEvents() {
   document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
-  bindDialogBackdropClose('timelineModal', closeTimelineModal);
-  bindDialogBackdropClose('summaryModal', closeSummaryModal);
   bindDialogBackdropClose('aiAssistModal', closeAiAssistModal);
   document.getElementById('aiExportIncludePrompt')?.addEventListener('change', (e) => {
     appState.aiExportIncludePrompt = Boolean(e.target.checked);

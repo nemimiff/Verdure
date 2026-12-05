@@ -408,14 +408,16 @@
       display: none;
     }
     #toastContainer[popover] {
-      margin: 0;
+      margin: 0 auto;
       padding: 0;
       border: 0;
       background: transparent;
       color: inherit;
       overflow: visible;
       position: fixed;
-      inset: auto 1.25rem 1.25rem auto;
+      inset: auto 1rem 5.25rem 1rem;
+      width: fit-content;
+      max-width: calc(100vw - 2rem);
     }
     #toastContainer[popover]:not(:popover-open) {
       display: none;
@@ -484,7 +486,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800 pb-24">
+<body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800 pb-28">
 
   <!-- ================= HEADER ================= -->
   <header class="bg-surface border-b border-charcoal/[0.06]">
@@ -589,21 +591,73 @@
     </div>
   </div>
 
-  <!-- ================= MAIN PLANT GRID ================= -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-1.5 pb-6 flex-1">
-    <div id="plantGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4"></div>
+  <!-- ================= MAIN CONTENT VIEWS ================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-6 flex-1">
+    <!-- View 1: 植物一覧 -->
+    <div id="viewPlants">
+      <div id="plantGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4"></div>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden bg-canvas rounded-2xl p-10 text-center max-w-md mx-auto my-8">
-      <div class="w-16 h-16 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto mb-4">
-        <span data-icon="leaf" data-icon-class="w-8 h-8" data-icon-stroke="1.5"></span>
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-canvas rounded-2xl p-10 text-center max-w-md mx-auto my-8">
+        <div class="w-16 h-16 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto mb-4">
+          <span data-icon="leaf" data-icon-class="w-8 h-8" data-icon-stroke="1.5"></span>
+        </div>
+        <h3 class="font-bold text-base text-charcoal mb-1">表示できる植物がありません</h3>
+        <p class="text-xs text-charcoal/65 mb-5 leading-relaxed">条件を変更するか、右下の「＋」ボタンから新しい株を追加してください。</p>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" data-action="resetFilters" class="ui-btn ui-md">絞り込みを解除</button>
+          <button type="button" data-action="openPlantFormModal" class="ui-btn ui-md ui-primary">株を追加</button>
+        </div>
       </div>
-      <h3 class="font-bold text-base text-charcoal mb-1">表示できる植物がありません</h3>
-      <p class="text-xs text-charcoal/65 mb-5 leading-relaxed">条件を変更するか、右上の「株を追加」から新しい株を追加してください。</p>
-      <div class="flex items-center justify-center gap-2">
-        <button type="button" data-action="resetFilters" class="ui-btn ui-md">絞り込みを解除</button>
-        <button type="button" data-action="openPlantFormModal" class="ui-btn ui-md ui-primary">株を追加</button>
+    </div>
+
+    <!-- View 2: 栽培カレンダー -->
+    <div id="viewCalendar" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span data-icon="calendar" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <h2 id="calendarViewHeading" class="font-bold text-sm sm:text-base text-charcoal truncate">12月の栽培カレンダー</h2>
+          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
+            <span data-icon="chevron-left"></span>
+          </button>
+          <button type="button" id="calendarViewTodayBtn" data-action="resetCalendarViewMonth" class="ui-btn ui-sm">今月</button>
+          <button type="button" data-action="stepCalendarViewMonth" data-step="1" class="ui-btn ui-sm" title="次の月" aria-label="次の月">
+            <span data-icon="chevron-right"></span>
+          </button>
+        </div>
       </div>
+      <div id="calendarViewMonthChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div id="calendarViewContent" class="space-y-3"></div>
+    </div>
+
+    <!-- View 3: 育成タイムライン -->
+    <div id="viewTimeline" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span>育成タイムライン</span>
+          <span id="timelineTotalBadge" class="text-xs font-normal text-charcoal/55 tabular-nums"></span>
+        </h2>
+      </div>
+      <div id="timelineFilterControls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="timelineList"></div>
+      <div id="timelineLoadMoreWrap" class="hidden pt-2 text-center">
+        <button type="button" id="timelineLoadMoreBtn" data-action="loadMoreTimeline" class="ui-btn ui-md"></button>
+      </div>
+    </div>
+
+    <!-- View 4: コレクション統計・容量 -->
+    <div id="viewSummary" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span>コレクション統計・容量</span>
+        </h2>
+      </div>
+      <div id="summaryContent" class="space-y-4 text-xs"></div>
     </div>
   </main>
 
@@ -1255,47 +1309,6 @@
     </div>
   </dialog>
 
-  <!-- ================= MODAL 8: ALL PLANTS TIMELINE ================= -->
-  <dialog id="timelineModal" aria-labelledby="timelineModalTitle" class="ui-dialog max-w-3xl">
-    <div class="ui-modal-panel w-full modal-box-fixed flex flex-col">
-      <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="timelineModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
-          <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600"></span>
-          <span>育成タイムライン</span>
-          <span id="timelineTotalBadge" class="text-xs font-normal text-charcoal/55 tabular-nums"></span>
-        </h2>
-        <button type="button" data-action="closeTimelineModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
-          <span data-icon="x" data-icon-class="w-4 h-4"></span>
-        </button>
-      </div>
-      <div class="border-b border-stoneborder bg-surface px-4 sm:px-5 py-2 shrink-0">
-        <div id="timelineFilterControls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-      </div>
-      <div class="ui-modal-body space-y-3">
-        <div id="timelineList"></div>
-        <div id="timelineLoadMoreWrap" class="hidden pt-2 text-center">
-          <button type="button" id="timelineLoadMoreBtn" data-action="loadMoreTimeline" class="ui-btn ui-md"></button>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- ================= MODAL 9: COLLECTION SUMMARY ================= -->
-  <dialog id="summaryModal" aria-labelledby="summaryModalTitle" class="ui-dialog max-w-2xl">
-    <div class="ui-modal-panel w-full modal-box-responsive sm:max-h-[90vh] flex flex-col">
-      <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="summaryModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
-          <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600"></span>
-          <span>コレクション統計・容量</span>
-        </h2>
-        <button type="button" data-action="closeSummaryModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
-          <span data-icon="x" data-icon-class="w-4 h-4"></span>
-        </button>
-      </div>
-      <div id="summaryContent" class="ui-modal-body space-y-4 text-xs"></div>
-    </div>
-  </dialog>
-
   <!-- ================= MODAL 10: AI PLANT INFO ASSIST ================= -->
   <dialog id="aiAssistModal" aria-labelledby="aiAssistModalTitle" class="ui-dialog max-w-2xl">
     <div class="ui-modal-panel w-full modal-box-fixed flex flex-col">
@@ -1518,13 +1531,41 @@
     </div>
   </dialog>
 
-  <!-- ================= SCROLL TO TOP BUTTON ================= -->
-  <button type="button" id="scrollToTopBtn" data-action="scrollToTop" class="hidden fixed bottom-5 right-5 z-30 w-10 h-10 rounded-full bg-surface/95 hover:bg-surface backdrop-blur-md text-charcoal hover:text-sage-700 ui-float-pill border border-charcoal/[0.06] flex items-center justify-center transition active:scale-95 cursor-pointer" title="先頭へ戻る" aria-label="先頭へ戻る">
-    <span data-icon="arrow-up" data-icon-class="w-4 h-4"></span>
-  </button>
+  <!-- ================= BOTTOM FLOATING NAVIGATION & FAB ================= -->
+  <div id="bottomFloatingBar" class="fixed bottom-4 inset-x-0 z-30 pointer-events-none px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto relative flex items-end justify-between sm:justify-center gap-2">
+      <nav id="bottomNavBar" aria-label="メインナビゲーション" class="pointer-events-auto inline-flex items-center gap-0.5 bg-surface/95 backdrop-blur-md rounded-full p-1 ui-float-pill border border-charcoal/[0.06] max-w-full overflow-x-auto no-scrollbar">
+        <button type="button" data-action="switchMainView" data-view="plants" aria-current="page" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap transition cursor-pointer bg-sage-100 text-sage-800">
+          <span data-icon="leaf" data-icon-class="w-4 h-4 shrink-0"></span>
+          <span>植物</span>
+        </button>
+        <button type="button" data-action="switchMainView" data-view="calendar" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+          <span data-icon="calendar" data-icon-class="w-4 h-4 shrink-0"></span>
+          <span>カレンダー</span>
+        </button>
+        <button type="button" data-action="switchMainView" data-view="timeline" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+          <span data-icon="clock" data-icon-class="w-4 h-4 shrink-0"></span>
+          <span>タイムライン</span>
+        </button>
+        <button type="button" data-action="switchMainView" data-view="summary" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+          <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 shrink-0"></span>
+          <span>統計</span>
+        </button>
+      </nav>
+
+      <div class="pointer-events-auto flex flex-col items-end gap-2 shrink-0 sm:absolute sm:right-0 sm:bottom-0">
+        <button type="button" id="scrollToTopBtn" data-action="scrollToTop" class="hidden w-10 h-10 rounded-full bg-surface/95 hover:bg-surface backdrop-blur-md text-charcoal hover:text-sage-700 ui-float-pill border border-charcoal/[0.06] flex items-center justify-center transition active:scale-95 cursor-pointer" title="先頭へ戻る" aria-label="先頭へ戻る">
+          <span data-icon="arrow-up" data-icon-class="w-4 h-4"></span>
+        </button>
+        <button type="button" id="addPlantFab" data-action="openPlantFormModal" class="w-12 h-12 rounded-full bg-sage-600 hover:bg-sage-700 text-white ui-float-pill flex items-center justify-center transition active:scale-95 cursor-pointer" title="株を追加" aria-label="株を追加">
+          <span data-icon="plant-plus" data-icon-class="w-5 h-5"></span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= TOAST NOTIFICATION ================= -->
-  <div id="toastContainer" popover="manual" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" popover="manual" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-20 inset-x-4 mx-auto z-[80] flex flex-col items-center gap-2 pointer-events-none"></div>
 
   <!-- ================= APPLICATION JAVASCRIPT ================= -->
   <script src="./svg-assets.js"></script>
