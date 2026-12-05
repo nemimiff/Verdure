@@ -33,7 +33,7 @@ const ICON_PATHS = {
   'japanese-yen': '<path d="M12 9.5V21"/><path d="m6 3 6 6.5L18 3"/><path d="M6 15h12"/><path d="M6 11h12"/>',
   'calendar': '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
   'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
-  'ai-sparkle': '<path d="M9.2 3.7a.85.85 0 0 1 1.6 0l.85 4a2 2 0 0 0 1.55 1.55l4 .85a.85.85 0 0 1 0 1.6l-4 .85a2 2 0 0 0-1.55 1.55l-.85 4a.85.85 0 0 1-1.6 0l-.85-4a2 2 0 0 0-1.55-1.55l-4-.85a.85.85 0 0 1 0-1.6l4-.85a2 2 0 0 0 1.55-1.55Z"/><path d="M18.5 16v5"/><path d="M16 18.5h5"/>',
+  'ai-sparkle': '<path d="M9.6 3.65a.85.85 0 0 1 1.6 0l.85 4a2 2 0 0 0 1.55 1.55l4 .85a.85.85 0 0 1 0 1.6l-4 .85a2 2 0 0 0-1.55 1.55l-.85 4a.85.85 0 0 1-1.6 0l-.85-4a2 2 0 0 0-1.55-1.55l-4-.85a.85.85 0 0 1 0-1.6l4-.85a2 2 0 0 0 1.55-1.55Z"/><path d="M18.9 15.95v5"/><path d="M16.4 18.45h5"/>',
   'camera': '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
   'check': '<path d="M20 6 9 17l-5-5"/>',
   'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -54,19 +54,8 @@ const ICON_PATHS = {
 };
 
 const BOTANICAL_SVGS = {
-  agave: {
-    label: 'アガベ',
-    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M26 40C16.5 40 10.5 35.5 10 29C16.5 29 22.5 33 27 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 40C47.5 40 53.5 35.5 54 29C47.5 29 41.5 33 37 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M30 40C20.5 39 15 31 14.5 20C22 22.5 27.5 29.5 29 40Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M34 40C43.5 39 49 31 49.5 20C42 22.5 36.5 29.5 35 40Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M32 11C26.5 20 25 30.5 27 40H37C39 30.5 37.5 20 32 11Z" fill="#88AE8B" fill-opacity="0.85" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M20 40H44L41.4 51.6A1.8 1.8 0 0 1 39.65 53H24.35A1.8 1.8 0 0 1 22.6 51.6L20 40Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>`
-  },
   monstera: {
-    label: 'モンステラ',
+    label: '観葉植物',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 42V18.5" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M32 10C22.5 10 15.5 15.5 14 23L22 24.5L14.5 28C14.8 31.5 16 34 17.5 35.7L24 33L19.5 38.3C23 40.3 28 40.5 32 39.5C36 40.5 41 40.3 44.5 38.3L40 33L46.5 35.7C48 34 49.2 31.5 49.5 28L42 24.5L50 23C48.5 15.5 41.5 10 32 10Z" fill="#A3C4A8" fill-opacity="0.65" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -74,21 +63,22 @@ const BOTANICAL_SVGS = {
       <path d="M21 42H43L40.4 52.6A1.8 1.8 0 0 1 38.65 54H25.35A1.8 1.8 0 0 1 23.6 52.6L21 42Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
-  caudex: {
-    label: 'コーデックス',
+  tree: {
+    label: '観葉樹木',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22 42.5C18.5 37.5 19.5 28 26 25C27.5 20.5 31 18.5 34 21C40 23 45 30 42 42.5H22Z" fill="#EBC7B7" fill-opacity="0.7" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M29 21C27.5 16.5 24.5 14.5 21 14.5" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M34 21C35.5 16 39 14 43 14.5" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M32 20V15" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
-      <ellipse cx="17.5" cy="14" rx="4.2" ry="2.8" transform="rotate(-18 17.5 14)" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
-      <ellipse cx="46.5" cy="14" rx="4.2" ry="2.8" transform="rotate(18 46.5 14)" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
-      <ellipse cx="32" cy="11.8" rx="3.8" ry="2.3" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
-      <path d="M20 42.5H44L41.4 53.1A1.8 1.8 0 0 1 39.65 54.5H24.35A1.8 1.8 0 0 1 22.6 53.1L20 42.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 42V21C32 17.5 34 15.5 36.8 14.5" stroke="#2F3E46" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M32 22C31.5 19.5 30.5 18 29 16.5" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M32 32C29 29 27 27.5 24.5 26" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M32 33C34.5 31 36.5 29.5 38.5 28.5" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="19.5" cy="24" rx="6" ry="3.8" transform="rotate(-20 19.5 24)" fill="#A3C4A8" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.5"/>
+      <ellipse cx="42.5" cy="14" rx="6" ry="3.8" transform="rotate(15 42.5 14)" fill="#88AE8B" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.5"/>
+      <ellipse cx="44.4" cy="27" rx="6" ry="3.8" transform="rotate(-15 44.4 27)" fill="#A3C4A8" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.5"/>
+      <ellipse cx="24.5" cy="14" rx="5.5" ry="3.6" transform="rotate(24 24.5 14)" fill="#88AE8B" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.5"/>
+      <path d="M21 42H43L40.4 52.6A1.8 1.8 0 0 1 38.65 54H25.35A1.8 1.8 0 0 1 23.6 52.6L21 42Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   hanging: {
-    label: 'ハンギング',
+    label: 'つる植物',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 9.5L23 24.5M32 9.5L41 24.5" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
       <path d="M20.5 24.5H43.5L41 33.4A1.6 1.6 0 0 1 39.45 34.5H24.55A1.6 1.6 0 0 1 23 33.4L20.5 24.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
@@ -106,36 +96,8 @@ const BOTANICAL_SVGS = {
       <circle cx="47" cy="50.5" r="2.4" fill="#789977" stroke="#3A5A40" stroke-width="1.2"/>
     </svg>`
   },
-  tree: {
-    label: 'フィカス',
-    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 42V21C32 17.5 34 15.5 36.8 14.5" stroke="#2F3E46" stroke-width="1.7" stroke-linecap="round"/>
-      <path d="M32 22C31.5 19.5 30.5 18 29 16.5" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M32 32C29 29 27 27.5 24.5 26" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M32 33C34.5 31 36.5 29.5 38.5 28.5" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
-      <ellipse cx="19.5" cy="24" rx="6" ry="3.8" transform="rotate(-20 19.5 24)" fill="#A3C4A8" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.5"/>
-      <ellipse cx="42.5" cy="13.8" rx="6" ry="3.8" transform="rotate(15 42.5 13.8)" fill="#88AE8B" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.5"/>
-      <ellipse cx="44.5" cy="27" rx="6" ry="3.8" transform="rotate(-15 44.5 27)" fill="#A3C4A8" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.5"/>
-      <ellipse cx="24.5" cy="13.8" rx="5.5" ry="3.6" transform="rotate(24 24.5 13.8)" fill="#88AE8B" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.5"/>
-      <path d="M21 42H43L40.4 52.6A1.8 1.8 0 0 1 38.65 54H25.35A1.8 1.8 0 0 1 23.6 52.6L21 42Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>`
-  },
-  conophytum: {
-    label: 'コノフィツム',
-    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="cono-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#C7DAC8" stop-opacity="0.95"/>
-          <stop offset="100%" stop-color="#88AE8B" stop-opacity="0.9"/>
-        </linearGradient>
-      </defs>
-      <path d="M22.5 31C19.5 20 20.5 11 26.5 11C30 11 32 14.5 32 17.5C32 14.5 34 11 37.5 11C43.5 11 44.5 20 41.5 31Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M32 17.5V20.5" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M17.5 30H46.5L42.8 51.3A2 2 0 0 1 40.8 53H23.2A2 2 0 0 1 21.2 51.3L17.5 30Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>`
-  },
   echeveria: {
-    label: 'エケベリア',
+    label: '多肉植物',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="eke-leaf-grad1" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -149,25 +111,25 @@ const BOTANICAL_SVGS = {
         </linearGradient>
       </defs>
       <g fill="url(#eke-leaf-grad1)" stroke="#3A5A40" stroke-width="1.55" stroke-linejoin="round">
-        <path d="M32 36C18.8 33.3 21.4 14.8 32 12.2C42.6 14.8 45.2 33.3 32 36Z" transform="rotate(0 32 32)"/>
-        <path d="M32 36C18.8 33.3 21.4 14.8 32 12.2C42.6 14.8 45.2 33.3 32 36Z" transform="rotate(72 32 32)"/>
-        <path d="M32 36C18.8 33.3 21.4 14.8 32 12.2C42.6 14.8 45.2 33.3 32 36Z" transform="rotate(144 32 32)"/>
-        <path d="M32 36C18.8 33.3 21.4 14.8 32 12.2C42.6 14.8 45.2 33.3 32 36Z" transform="rotate(216 32 32)"/>
-        <path d="M32 36C18.8 33.3 21.4 14.8 32 12.2C42.6 14.8 45.2 33.3 32 36Z" transform="rotate(288 32 32)"/>
+        <path d="M32 37.2C17.5 34.4 20.4 14.3 32 11.5C43.6 14.3 46.5 34.4 32 37.2Z" transform="rotate(0 32 33)"/>
+        <path d="M32 37.2C17.5 34.4 20.4 14.3 32 11.5C43.6 14.3 46.5 34.4 32 37.2Z" transform="rotate(72 32 33)"/>
+        <path d="M32 37.2C17.5 34.4 20.4 14.3 32 11.5C43.6 14.3 46.5 34.4 32 37.2Z" transform="rotate(144 32 33)"/>
+        <path d="M32 37.2C17.5 34.4 20.4 14.3 32 11.5C43.6 14.3 46.5 34.4 32 37.2Z" transform="rotate(216 32 33)"/>
+        <path d="M32 37.2C17.5 34.4 20.4 14.3 32 11.5C43.6 14.3 46.5 34.4 32 37.2Z" transform="rotate(288 32 33)"/>
       </g>
       <g fill="url(#eke-leaf-grad2)" stroke="#3A5A40" stroke-width="1.55" stroke-linejoin="round">
-        <path d="M32 34.6C21.4 32 23.4 18.1 32 15.5C40.6 18.1 42.6 32 32 34.6Z" transform="rotate(36 32 32)"/>
-        <path d="M32 34.6C21.4 32 23.4 18.1 32 15.5C40.6 18.1 42.6 32 32 34.6Z" transform="rotate(108 32 32)"/>
-        <path d="M32 34.6C21.4 32 23.4 18.1 32 15.5C40.6 18.1 42.6 32 32 34.6Z" transform="rotate(180 32 32)"/>
-        <path d="M32 34.6C21.4 32 23.4 18.1 32 15.5C40.6 18.1 42.6 32 32 34.6Z" transform="rotate(252 32 32)"/>
-        <path d="M32 34.6C21.4 32 23.4 18.1 32 15.5C40.6 18.1 42.6 32 32 34.6Z" transform="rotate(324 32 32)"/>
+        <path d="M32 35.8C20.4 33 22.6 16.3 32 13.5C41.4 16.3 43.6 33 32 35.8Z" transform="rotate(36 32 33)"/>
+        <path d="M32 35.8C20.4 33 22.6 16.3 32 13.5C41.4 16.3 43.6 33 32 35.8Z" transform="rotate(108 32 33)"/>
+        <path d="M32 35.8C20.4 33 22.6 16.3 32 13.5C41.4 16.3 43.6 33 32 35.8Z" transform="rotate(180 32 33)"/>
+        <path d="M32 35.8C20.4 33 22.6 16.3 32 13.5C41.4 16.3 43.6 33 32 35.8Z" transform="rotate(252 32 33)"/>
+        <path d="M32 35.8C20.4 33 22.6 16.3 32 13.5C41.4 16.3 43.6 33 32 35.8Z" transform="rotate(324 32 33)"/>
       </g>
       <g fill="url(#eke-leaf-grad3)" stroke="#3A5A40" stroke-width="1.55" stroke-linejoin="round">
-        <path d="M32 33.3C24.7 31.3 26.1 21.4 32 18.8C37.9 21.4 39.3 31.3 32 33.3Z" transform="rotate(15 32 32)"/>
-        <path d="M32 33.3C24.7 31.3 26.1 21.4 32 18.8C37.9 21.4 39.3 31.3 32 33.3Z" transform="rotate(87 32 32)"/>
-        <path d="M32 33.3C24.7 31.3 26.1 21.4 32 18.8C37.9 21.4 39.3 31.3 32 33.3Z" transform="rotate(159 32 32)"/>
-        <path d="M32 33.3C24.7 31.3 26.1 21.4 32 18.8C37.9 21.4 39.3 31.3 32 33.3Z" transform="rotate(231 32 32)"/>
-        <path d="M32 33.3C24.7 31.3 26.1 21.4 32 18.8C37.9 21.4 39.3 31.3 32 33.3Z" transform="rotate(303 32 32)"/>
+        <path d="M32 34.5C24.2 32.3 25.8 21.3 32 18.5C38.2 21.3 39.8 32.3 32 34.5Z" transform="rotate(0 32 33)"/>
+        <path d="M32 34.5C24.2 32.3 25.8 21.3 32 18.5C38.2 21.3 39.8 32.3 32 34.5Z" transform="rotate(72 32 33)"/>
+        <path d="M32 34.5C24.2 32.3 25.8 21.3 32 18.5C38.2 21.3 39.8 32.3 32 34.5Z" transform="rotate(144 32 33)"/>
+        <path d="M32 34.5C24.2 32.3 25.8 21.3 32 18.5C38.2 21.3 39.8 32.3 32 34.5Z" transform="rotate(216 32 33)"/>
+        <path d="M32 34.5C24.2 32.3 25.8 21.3 32 18.5C38.2 21.3 39.8 32.3 32 34.5Z" transform="rotate(288 32 33)"/>
       </g>
     </svg>`
   },
@@ -182,41 +144,81 @@ const BOTANICAL_SVGS = {
           <stop offset="100%" stop-color="#6F9572" stop-opacity="1"/>
         </linearGradient>
       </defs>
-      <path d="M19 30.5C13 27 14 19 18 19C22 19 24.5 23.5 25.5 30.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M45 30.5C51 27 50 19 46 19C42 19 39.5 23.5 38.5 30.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M23 30.5C18.5 21.5 19 15 23.5 15C28 15 28.5 21.5 29.5 30.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M41 30.5C45.5 21.5 45 15 40.5 15C36 15 35.5 21.5 34.5 30.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M27 30.5C28 18 27.5 11.5 32 11.5C36.5 11.5 36 18 37 30.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M17.5 30H46.5L42.8 51.3A2 2 0 0 1 40.8 53H23.2A2 2 0 0 1 21.2 51.3L17.5 30Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19.5 36C12.5 31.5 13.5 20.5 18 20.5C22.2 20.5 24.5 26 25.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M44.5 36C51.5 31.5 50.5 20.5 46 20.5C41.8 20.5 39.5 26 38.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M23 36C18.5 24.5 19 14.5 23.5 14.5C28 14.5 28.5 24.5 29.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M41 36C45.5 24.5 45 14.5 40.5 14.5C36 14.5 35.5 24.5 34.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M27 36C28 20 27.5 10 32 10C36.5 10 36 20 37 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M18.5 35.5H45.5L42.2 52.3A2 2 0 0 1 40.25 54H23.75A2 2 0 0 1 21.8 52.3L18.5 35.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`
+  },
+  conophytum: {
+    label: 'メセン',
+    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cono-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#C7DAC8" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#88AE8B" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      <path d="M21.5 35.5C18.5 22.5 19.5 10 26.2 10C30 10 32 14 32 17.5C32 14 34 10 37.8 10C44.5 10 45.5 22.5 42.5 35.5Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 17.5V21" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M18.5 34.5H45.5L42.2 52.3A2 2 0 0 1 40.25 54H23.75A2 2 0 0 1 21.8 52.3L18.5 34.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`
+  },
+  agave: {
+    label: '硬葉多肉',
+    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <path d="M26 40C16.5 40 10.5 35.5 10 29C16.5 29 22.5 33 27 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 40C47.5 40 53.5 35.5 54 29C47.5 29 41.5 33 37 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30 40C20.5 39 15 31 14.5 20C22 22.5 27.5 29.5 29 40Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M34 40C43.5 39 49 31 49.5 20C42 22.5 36.5 29.5 35 40Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 11C26.5 20 25 30.5 27 40H37C39 30.5 37.5 20 32 11Z" fill="#88AE8B" fill-opacity="0.85" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 40H44L41.4 51.6A1.8 1.8 0 0 1 39.65 53H24.35A1.8 1.8 0 0 1 22.6 51.6L20 40Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   cactus: {
-    label: 'サボテン',
+    label: '球体多肉',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M26 32.5H20.5C16.5 32.5 14.5 30 14.5 26V22C14.5 20 16 18.5 18 18.5C20 18.5 21.5 20 21.5 22V26H26" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 28.5H43.5C47.5 28.5 49.5 26 49.5 22V18C49.5 16 48 14.5 46 14.5C44 14.5 42.5 16 42.5 18V22H38" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M26 42.5V19A6 6 0 0 1 38 19V42.5Z" fill="#88AE8B" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M32 18V39.5" stroke="#3A5A40" stroke-width="1.3" stroke-opacity="0.45" stroke-linecap="round"/>
-      <circle cx="32" cy="11.8" r="2.4" fill="#EAA1A7" stroke="#3A5A40" stroke-width="1.2"/>
-      <path d="M21 42.5H43L40.4 53.1A1.8 1.8 0 0 1 38.65 54.5H25.35A1.8 1.8 0 0 1 23.6 53.1L21 42.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M21 39.5C17 34.5 17 22 22 15.5C25 11.8 28.5 10.8 32 10.8C35.5 10.8 39 11.8 42 15.5C47 22 47 34.5 43 39.5Z" fill="#88AE8B" fill-opacity="0.78" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 11.5V39.5" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M26 39.5C23.5 31 24.5 19.5 30 11.4" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M38 39.5C40.5 31 39.5 19.5 34 11.4" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M20.5 22.5C24.5 24 39.5 24 43.5 22.5" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.32" stroke-linecap="round"/>
+      <path d="M19.5 29.5C24 31 40 31 44.5 29.5" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.32" stroke-linecap="round"/>
+      <circle cx="32" cy="11.5" r="1.5" fill="#EBC7B7" stroke="#3A5A40" stroke-width="1.1"/>
+      <path d="M19.5 39.5H44.5L41.8 52.5A1.8 1.8 0 0 1 40.05 54H23.95A1.8 1.8 0 0 1 22.2 52.5L19.5 39.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`
+  },
+  caudex: {
+    label: '塊根植物',
+    svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 42.5C18.5 37.5 19.5 28 26 25C27.5 20.5 31 18.5 34 21C40 23 45 30 42 42.5H22Z" fill="#EBC7B7" fill-opacity="0.7" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M29 21C27.5 16.5 24.5 14.5 21 14.5" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M34 21C35.5 16 39 14 43 14.5" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M32 20V15" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="17.5" cy="14" rx="4.2" ry="2.8" transform="rotate(-18 17.5 14)" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
+      <ellipse cx="46.5" cy="14" rx="4.2" ry="2.8" transform="rotate(18 46.5 14)" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
+      <ellipse cx="32" cy="11.8" rx="3.8" ry="2.3" fill="#A3C4A8" fill-opacity="0.8" stroke="#3A5A40" stroke-width="1.4"/>
+      <path d="M20 42.5H44L41.4 53.1A1.8 1.8 0 0 1 39.65 54.5H24.35A1.8 1.8 0 0 1 22.6 53.1L20 42.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   }
 };
 
 const LOG_TAG_SVGS = {
   growth: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M11.5 24.5h15l-2 9a1.5 1.5 0 0 1-1.46 1.2h-8.08A1.5 1.5 0 0 1 13.5 33.5l-2-9Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M19 24.5V12" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M19 18.5c-6 0-9.2-3.4-9.2-8.2 5.2 0 9.2 3 9.2 8.2Z" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M19 15.5c5.2 0 8.5-3 8.5-7.6-4.8 0-8.5 2.6-8.5 7.6Z" fill="#588157" fill-opacity="0.18" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M31 5.3l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1L31 5.3Z" fill="#D97757"/>
+    <path d="M9.4 24.5h15l-2 9a1.5 1.5 0 0 1-1.46 1.2h-8.08A1.5 1.5 0 0 1 11.4 33.5l-2-9Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M16.9 24.5V12" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M16.9 18.5c-6 0-9.2-3.4-9.2-8.2 5.2 0 9.2 3 9.2 8.2Z" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M16.9 15.5c5.2 0 8.5-3 8.5-7.6-4.8 0-8.5 2.6-8.5 7.6Z" fill="#588157" fill-opacity="0.18" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M28.9 5.3l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1L28.9 5.3Z" fill="#D97757"/>
   </svg>`,
   repot: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M8.5 22h16l-2 11.5a1.5 1.5 0 0 1-1.48 1.25h-9.04A1.5 1.5 0 0 1 10.5 33.5L8.5 22Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <rect x="7" y="19" width="19" height="3" rx="1.2" fill="#D97757" fill-opacity="0.2" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M11.5 19c1-3 3-4.5 5-4.5s4 1.5 5 4.5" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M29 12.5l4-4a1.8 1.8 0 0 0-2.55-2.55l-4 4" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M23.5 10l5.8 5.8-3.8 3.8a3.2 3.2 0 0 1-4.53 0l-1.27-1.27a3.2 3.2 0 0 1 0-4.53L23.5 10Z" fill="#588157" fill-opacity="0.24" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M8.25 21.9h16l-2 11.5a1.5 1.5 0 0 1-1.48 1.25h-9.04A1.5 1.5 0 0 1 10.25 33.4L8.25 21.9Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="6.75" y="18.9" width="19" height="3" rx="1.2" fill="#D97757" fill-opacity="0.2" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M11.25 18.9c1-3 3-4.5 5-4.5s4 1.5 5 4.5" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M28.75 12.4l4-4a1.8 1.8 0 0 0-2.55-2.55l-4 4" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M23.25 9.9l5.8 5.8-3.8 3.8a3.2 3.2 0 0 1-4.53 0l-1.27-1.27a3.2 3.2 0 0 1 0-4.53L23.25 9.9Z" fill="#588157" fill-opacity="0.24" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
   </svg>`,
   cut: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M12.7 32.2V8.8" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
@@ -235,11 +237,11 @@ const LOG_TAG_SVGS = {
     <path d="M20 24.2c-1.8 2.2-3.2 4-3.6 6.2M20 24.2c.2 2.5 0 4.8-.4 6.8M20 24.2c1.8 2 3.2 3.8 3.6 6" stroke="#3A5A40" stroke-width="1.2" stroke-linecap="round"/>
   </svg>`,
   check: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="16.8" cy="17.8" r="10.3" fill="#F2F5F3" stroke="#2F3E46" stroke-width="1.45"/>
-    <path d="M24.4 25.4L33.2 34.2" stroke="#2F3E46" stroke-width="1.9" stroke-linecap="round"/>
-    <path d="M16.8 11.8v5M16.8 16.8c-2.5 1.4-4 3.4-4.4 6M16.8 16.8c.2 2.2 0 4.4-.4 6.4M16.8 16.8c2.4 1.4 3.8 3.2 4.2 5.8" stroke="#3A5A40" stroke-width="1.25" stroke-linecap="round"/>
-    <circle cx="29.2" cy="10.4" r="4.6" fill="#E3EAE5" stroke="#3A5A40" stroke-width="1.3"/>
-    <path d="M27.1 10.4l1.4 1.4 2.9-2.9" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="16.65" cy="17.8" r="10.3" fill="#F2F5F3" stroke="#2F3E46" stroke-width="1.45"/>
+    <path d="M24.25 25.4L33.05 34.2" stroke="#2F3E46" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M16.65 11.8v5M16.65 16.8c-2.5 1.4-4 3.4-4.4 6M16.65 16.8c.2 2.2 0 4.4-.4 6.4M16.65 16.8c2.4 1.4 3.8 3.2 4.2 5.8" stroke="#3A5A40" stroke-width="1.25" stroke-linecap="round"/>
+    <circle cx="29.05" cy="10.4" r="4.6" fill="#E3EAE5" stroke="#3A5A40" stroke-width="1.3"/>
+    <path d="M26.95 10.4l1.4 1.4 2.9-2.9" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
   move: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M20 5.5a9.2 9.2 0 0 1 9.2 9.2c0 6.6-9.2 16.3-9.2 16.3S10.8 21.3 10.8 14.7A9.2 9.2 0 0 1 20 5.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
