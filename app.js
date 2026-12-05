@@ -1593,6 +1593,8 @@ function switchBatchEditTab(tab) {
   const isLoc = appState.activeBatchEditTab === 'location';
   document.getElementById('batchEditTabLocation')?.classList.toggle('hidden', !isLoc);
   document.getElementById('batchEditTabCalendar')?.classList.toggle('hidden', isLoc);
+  document.getElementById('batchEditFooterLocation')?.classList.toggle('hidden', !isLoc);
+  document.getElementById('batchEditFooterCalendar')?.classList.toggle('hidden', isLoc);
   resetModalScroll('batchEditModal');
 
   const locBtn = document.getElementById('batchEditTabBtnLocation');
@@ -1926,8 +1928,16 @@ function populateDetailModal(plantId) {
   document.getElementById('detailPlantName').textContent = plant.name;
 
   const daysOwned = plant.purchaseDate ? calcDaysBetween(plant.purchaseDate) : null;
-  document.getElementById('detailDaysOwnedBadge').textContent =
-    daysOwned !== null && daysOwned >= 0 ? `お迎えから ${daysOwned}日目` : '';
+  const daysOwnedEl = document.getElementById('detailDaysOwnedBadge');
+  if (daysOwnedEl) {
+    if (daysOwned !== null && daysOwned >= 0) {
+      daysOwnedEl.textContent = `お迎えから ${daysOwned}日目`;
+      daysOwnedEl.classList.remove('hidden');
+    } else {
+      daysOwnedEl.textContent = '';
+      daysOwnedEl.classList.add('hidden');
+    }
+  }
 
   SPEC_DEFINITIONS.forEach(spec => {
     const specEl = document.getElementById(spec.id);

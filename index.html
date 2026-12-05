@@ -435,21 +435,23 @@
   <!-- ================= MODAL 1: PLANT DETAIL & GROWTH ALBUM ================= -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-3 sm:px-5 py-4 border-b border-stoneborder bg-canvas">
-        <div class="flex items-center justify-between gap-2 mb-2 sm:mb-0">
-          <div class="flex items-center gap-2 min-w-0 flex-1">
+      <div class="px-3 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div id="detailSvgBadge" class="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-sage-50 border border-sage-200 flex items-center justify-center shrink-0"></div>
-            <h2 id="detailPlantName" class="font-bold text-base sm:text-lg text-charcoal truncate"></h2>
+            <div class="min-w-0 flex-1">
+              <h2 id="detailPlantName" class="font-bold text-base sm:text-lg text-charcoal truncate leading-tight"></h2>
+              <p id="detailDaysOwnedBadge" class="hidden text-[11px] text-gray-500 truncate mt-0.5 tabular-nums"></p>
+            </div>
           </div>
           <button data-action="closeDetailModal" class="p-1.5 sm:p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 shrink-0" id="detailCloseBtn">
             <span data-icon="x" data-icon-class="w-4 h-4"></span>
           </button>
         </div>
-        <div class="flex items-center justify-between gap-2 sm:gap-1.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="ui-chip ui-ss font-medium bg-sage-100 text-sage-700 border-transparent shrink-0"><span data-icon="map-pin" data-icon-class="text-sage-600"></span><span id="detailLocationBadge"></span></span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="ui-chip ui-ss font-medium bg-sage-100 text-sage-700 border-transparent min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-sage-600"></span><span id="detailLocationBadge" class="truncate"></span></span>
             <span id="detailStatusBadge" class="hidden ui-chip ui-ss font-bold shrink-0"></span>
-            <span id="detailDaysOwnedBadge" class="text-[10px] sm:text-[11px] text-gray-500 truncate"></span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新規登録">
@@ -655,7 +657,7 @@
   <!-- ================= MODAL 2: ADD / EDIT PLANT FORM ================= -->
   <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-2xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-5 py-4 border-b border-stoneborder flex items-center justify-between bg-canvas">
+      <div class="px-5 py-4 border-b border-stoneborder flex items-center justify-between bg-canvas shrink-0">
         <h2 id="formModalTitle" class="font-bold text-base sm:text-lg text-charcoal flex items-center gap-2">
           <span data-icon="sprout" data-icon-class="w-5 h-5 text-sage-600"></span>
           <span>植物を登録</span>
@@ -665,7 +667,8 @@
         </button>
       </div>
 
-      <form id="plantForm" class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1 min-h-0 overscroll-contain text-xs sm:text-sm">
+      <form id="plantForm" class="flex flex-col flex-1 min-h-0">
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1 min-h-0 overscroll-contain text-xs sm:text-sm">
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-medium text-charcoal mb-1">植物名 <span class="text-red-500">*</span></label>
@@ -786,8 +789,9 @@
             <textarea id="formNotes" rows="2" maxlength="5000" placeholder="根張り状況、肥料の相性、冬越しの注意点など" class="ui-field ui-lg"></textarea>
           </div>
         </div>
+        </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-stoneborder">
+        <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
           <input type="hidden" id="formPlantId" />
           <button type="button" data-action="closePlantFormModal" class="ui-btn ui-lg">キャンセル</button>
           <button type="submit" class="ui-btn ui-lg ui-primary">保存</button>
@@ -799,13 +803,13 @@
   <!-- ================= MODAL 3: QUICK LOG ENTRY ================= -->
   <div id="quickLogModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h3 id="quickLogPlantName" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0"></h3>
         <button type="button" data-action="closeQuickLogModal" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 shrink-0">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
-      <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto min-h-0 overscroll-contain">
+      <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
         <div>
           <label class="block text-xs font-medium text-charcoal mb-1">日付</label>
           <input type="date" id="quickLogDateInput" class="ui-field ui-lg" />
@@ -830,10 +834,10 @@
           <label class="block text-xs font-medium text-charcoal mb-1">メモ</label>
           <textarea id="quickLogNoteInput" rows="2" maxlength="1000" placeholder="例: 新葉展開、根張り良好など" class="ui-field ui-lg"></textarea>
         </div>
-        <div class="pt-1 flex items-center justify-end gap-2">
-          <button type="button" data-action="closeQuickLogModal" class="ui-btn ui-lg">キャンセル</button>
-          <button type="button" id="submitQuickLogBtn" data-action="submitQuickLog" class="ui-btn ui-lg ui-primary">記録</button>
-        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
+        <button type="button" data-action="closeQuickLogModal" class="ui-btn ui-lg">キャンセル</button>
+        <button type="button" id="submitQuickLogBtn" data-action="submitQuickLog" class="ui-btn ui-lg ui-primary">記録</button>
       </div>
     </div>
   </div>
@@ -842,7 +846,7 @@
   <!-- ================= MODAL 4: FILTER & SEARCH ================= -->
   <div id="filterModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h3 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
           <span data-icon="search" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>検索・絞り込み</span>
@@ -852,7 +856,7 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto min-h-0 overscroll-contain">
+      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
         <div>
           <label class="block text-xs font-medium text-charcoal mb-1.5">キーワード検索</label>
           <div class="ui-field ui-lg">
@@ -901,11 +905,11 @@
           <label class="block text-xs font-medium text-charcoal mb-1.5">今月の作業適期</label>
           <div id="calendarFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
+      </div>
 
-        <div class="pt-2 flex items-center justify-between gap-2 border-t border-stoneborder">
-          <button type="button" data-action="resetFilters" class="ui-btn ui-lg">リセット</button>
-          <button type="button" data-action="closeFilterModal" class="ui-btn ui-lg ui-primary">完了</button>
-        </div>
+      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <button type="button" data-action="resetFilters" class="ui-btn ui-lg">リセット</button>
+        <button type="button" data-action="closeFilterModal" class="ui-btn ui-lg ui-primary">完了</button>
       </div>
     </div>
   </div>
@@ -930,53 +934,52 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-xs flex flex-col">
+      <div class="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-xs">
         <!-- Tab 1: Location -->
-        <div id="batchEditTabLocation" class="flex-1 flex flex-col justify-between gap-4">
-          <div class="space-y-3.5">
-            <div class="space-y-2">
-              <label class="block text-xs font-medium text-charcoal">置き場所</label>
-              <div class="ui-select-wrap ui-lg">
-                <select id="batchEditLocationSelect" class="ui-field"></select>
-                <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
-              </div>
-              <input type="text" id="batchEditLocationInput" maxlength="200" placeholder="新しい置き場所を入力" class="hidden ui-field ui-lg" />
+        <div id="batchEditTabLocation" class="space-y-3.5">
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-charcoal">置き場所</label>
+            <div class="ui-select-wrap ui-lg">
+              <select id="batchEditLocationSelect" class="ui-field"></select>
+              <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
             </div>
-            <label class="flex items-center gap-2 text-xs text-charcoal cursor-pointer select-none">
-              <input type="checkbox" id="batchEditLocationAutoLog" class="accent-sage-600 cursor-pointer" />
-              <span>育成ログに場所変更を記録</span>
-            </label>
+            <input type="text" id="batchEditLocationInput" maxlength="200" placeholder="新しい置き場所を入力" class="hidden ui-field ui-lg" />
           </div>
-          <div class="pt-3 flex items-center justify-end gap-2 border-t border-stoneborder">
-            <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
-            <button type="button" id="submitBatchLocationBtn" data-action="submitBatchLocation" class="ui-btn ui-lg ui-primary">更新</button>
-          </div>
+          <label class="flex items-center gap-2 text-xs text-charcoal cursor-pointer select-none">
+            <input type="checkbox" id="batchEditLocationAutoLog" class="accent-sage-600 cursor-pointer" />
+            <span>育成ログに場所変更を記録</span>
+          </label>
         </div>
 
         <!-- Tab 2: Calendar -->
-        <div id="batchEditTabCalendar" class="hidden flex-1 flex flex-col justify-between gap-4">
-          <div class="space-y-3.5">
-            <div id="batchEditCalendarCopyWrap">
-              <label class="block text-xs font-medium text-charcoal mb-1">他の株からコピー</label>
-              <div class="ui-select-wrap ui-lg">
-                <select id="batchEditCalendarCopySelect" class="ui-field">
-                  <option value="">-- 株を選択 --</option>
-                </select>
-                <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
-              </div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-medium text-charcoal">栽培カレンダー</label>
-                <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-gray-400 hover:text-red-500 cursor-pointer">クリア</button>
-              </div>
-              <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl border border-stoneborder"></div>
+        <div id="batchEditTabCalendar" class="hidden space-y-3.5">
+          <div id="batchEditCalendarCopyWrap">
+            <label class="block text-xs font-medium text-charcoal mb-1">他の株からコピー</label>
+            <div class="ui-select-wrap ui-lg">
+              <select id="batchEditCalendarCopySelect" class="ui-field">
+                <option value="">-- 株を選択 --</option>
+              </select>
+              <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
             </div>
           </div>
-          <div class="pt-3 flex items-center justify-end gap-2 border-t border-stoneborder">
-            <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
-            <button type="button" id="submitBatchCalendarBtn" data-action="submitBatchCalendar" class="ui-btn ui-lg ui-primary">反映</button>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-charcoal">栽培カレンダー</label>
+              <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-gray-400 hover:text-red-500 cursor-pointer">クリア</button>
+            </div>
+            <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl border border-stoneborder"></div>
           </div>
+        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas shrink-0">
+        <div id="batchEditFooterLocation" class="flex items-center justify-end gap-2">
+          <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
+          <button type="button" id="submitBatchLocationBtn" data-action="submitBatchLocation" class="ui-btn ui-lg ui-primary">更新</button>
+        </div>
+        <div id="batchEditFooterCalendar" class="hidden flex items-center justify-end gap-2">
+          <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
+          <button type="button" id="submitBatchCalendarBtn" data-action="submitBatchCalendar" class="ui-btn ui-lg ui-primary">反映</button>
         </div>
       </div>
     </div>
@@ -985,22 +988,23 @@
   <!-- ================= MODAL 6: BATCH MATERIAL ================= -->
   <div id="batchMaterialModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-lg w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h3 id="batchMaterialTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">肥料・薬剤を記録</h3>
         <button type="button" data-action="closeBatchMaterialModal" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 shrink-0 cursor-pointer">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto min-h-0 overscroll-contain">
+      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
         <div id="batchMaterialChips" class="space-y-3"></div>
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-stoneborder">
-          <button type="button" data-action="closeBatchMaterialModal" class="ui-btn ui-lg">キャンセル</button>
-          <button type="button" id="batchMaterialBtn" data-action="executeBatchMaterial" class="ui-btn ui-lg ui-primary">
-            <span data-icon="flask-conical"></span>
-            <span id="batchMaterialBtnLabel">肥料・薬剤を記録</span>
-          </button>
-        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
+        <button type="button" data-action="closeBatchMaterialModal" class="ui-btn ui-lg">キャンセル</button>
+        <button type="button" id="batchMaterialBtn" data-action="executeBatchMaterial" class="ui-btn ui-lg ui-primary">
+          <span data-icon="flask-conical"></span>
+          <span id="batchMaterialBtnLabel">肥料・薬剤を記録</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1076,39 +1080,37 @@
 
   <!-- ================= FULLSCREEN IMAGE VIEWER (ZOOM & PAN) ================= -->
   <div id="imageViewerModal" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center overflow-hidden select-none">
-    <!-- Top Controls -->
-    <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-20 pointer-events-none">
-      <div class="flex items-center gap-1.5 bg-black/60 backdrop-blur-xs border border-white/15 rounded-full px-3 py-1.5 text-white text-xs pointer-events-auto">
-        <button type="button" data-action="zoomOutImage" class="px-1.5 hover:text-sage-200 font-bold" title="縮小">－</button>
-        <span id="imageZoomLevel" class="min-w-[3.2rem] text-center font-mono text-[11px]">100%</span>
-        <button type="button" data-action="zoomInImage" class="px-1.5 hover:text-sage-200 font-bold" title="拡大">＋</button>
-        <button type="button" data-action="resetImageZoom" class="ml-1 pl-2 border-l border-white/20 text-[11px] text-gray-300 hover:text-white">リセット</button>
+    <!-- Top Bar (Minimal) -->
+    <div class="absolute top-0 inset-x-0 px-4 py-3.5 flex items-center justify-between gap-3 z-20 pointer-events-none bg-gradient-to-b from-black/60 to-transparent">
+      <div class="pointer-events-auto">
+        <span id="imageViewerCounter" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-xs text-white/90 text-xs font-medium whitespace-nowrap tabular-nums"></span>
       </div>
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <span id="imageViewerCounter" class="hidden px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs border border-white/15 text-white font-mono text-[11px] tabular-nums"></span>
-        <button type="button" data-action="closeImageViewer" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" title="閉じる (ESC)">
-          <span data-icon="x" data-icon-class="w-6 h-6"></span>
-        </button>
-      </div>
+      <button type="button" data-action="closeImageViewer" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition pointer-events-auto cursor-pointer shrink-0" title="閉じる (ESC)" aria-label="閉じる">
+        <span data-icon="x" data-icon-class="w-5 h-5"></span>
+      </button>
     </div>
 
     <!-- Prev / Next Navigation Buttons -->
-    <button type="button" id="imageViewerPrevBtn" data-action="prevViewerImage" class="hidden absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 p-2 sm:p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition cursor-pointer" title="前の写真" aria-label="前の写真">
-      <span data-icon="chevron-left" data-icon-class="w-5 h-5 sm:w-6 sm:h-6"></span>
+    <button type="button" id="imageViewerPrevBtn" data-action="prevViewerImage" class="hidden absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/65 text-white/90 flex items-center justify-center transition cursor-pointer" title="前の写真" aria-label="前の写真">
+      <span data-icon="chevron-left" data-icon-class="w-5 h-5"></span>
     </button>
-    <button type="button" id="imageViewerNextBtn" data-action="nextViewerImage" class="hidden absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 p-2 sm:p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition cursor-pointer" title="次の写真" aria-label="次の写真">
-      <span data-icon="chevron-right" data-icon-class="w-5 h-5 sm:w-6 sm:h-6"></span>
+    <button type="button" id="imageViewerNextBtn" data-action="nextViewerImage" class="hidden absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/65 text-white/90 flex items-center justify-center transition cursor-pointer" title="次の写真" aria-label="次の写真">
+      <span data-icon="chevron-right" data-icon-class="w-5 h-5"></span>
     </button>
 
     <!-- Zoomable Stage -->
-    <div id="imageViewerStage" class="w-full h-full flex items-center justify-center p-2 sm:p-6 touch-none cursor-zoom-in">
+    <div id="imageViewerStage" class="w-full h-full flex items-center justify-center p-2 sm:p-8 touch-none cursor-zoom-in">
       <img id="imageViewerImg" src="" alt="拡大画像" class="max-w-full max-h-full object-contain transition-transform duration-150 ease-out origin-center will-change-transform" draggable="false" />
     </div>
 
-    <!-- Bottom Caption & Hint -->
-    <div class="absolute bottom-4 left-4 right-4 flex flex-col items-center gap-1 z-20 pointer-events-none">
-      <p id="imageViewerCaption" tabindex="0" class="hidden px-3.5 py-1.5 rounded-2xl bg-black/70 backdrop-blur-xs text-white text-xs w-full max-w-lg max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-center border border-white/10 pointer-events-auto"></p>
-      <p class="text-[11px] text-white/50">左右スワイプで切替／ダブルタップ・ピンチで拡大</p>
+    <!-- Bottom Caption & Compact Zoom Pill -->
+    <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-8 flex flex-col items-center gap-2 z-20 pointer-events-none bg-gradient-to-t from-black/70 via-black/35 to-transparent">
+      <p id="imageViewerCaption" tabindex="0" class="hidden px-3.5 py-1.5 rounded-xl bg-black/50 backdrop-blur-xs text-white/95 text-xs leading-relaxed w-full max-w-md max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
+      <div class="inline-flex items-center gap-1 bg-black/50 backdrop-blur-xs rounded-full px-2 py-1 text-white/90 text-xs pointer-events-auto whitespace-nowrap">
+        <button type="button" data-action="zoomOutImage" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
+        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-[3.25rem] h-7 px-1.5 rounded-full hover:bg-white/15 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
+        <button type="button" data-action="zoomInImage" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center font-medium transition cursor-pointer" title="拡大" aria-label="拡大">＋</button>
+      </div>
     </div>
   </div>
 
