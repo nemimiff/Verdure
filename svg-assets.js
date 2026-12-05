@@ -55,7 +55,7 @@ const ICON_PATHS = {
 
 const BOTANICAL_SVGS = {
   agave: {
-    label: 'アガベ・多肉',
+    label: 'アガベ',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M26 40C16.5 40 10.5 35.5 10 29C16.5 29 22.5 33 27 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M38 40C47.5 40 53.5 35.5 54 29C47.5 29 41.5 33 37 40Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -66,7 +66,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   monstera: {
-    label: 'モンステラ・アロイド',
+    label: 'モンステラ',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 42V18.5" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M32 10C22.5 10 15.5 15.5 14 23L22 24.5L14.5 28C14.8 31.5 16 34 17.5 35.7L24 33L19.5 38.3C23 40.3 28 40.5 32 39.5C36 40.5 41 40.3 44.5 38.3L40 33L46.5 35.7C48 34 49.2 31.5 49.5 28L42 24.5L50 23C48.5 15.5 41.5 10 32 10Z" fill="#A3C4A8" fill-opacity="0.65" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -75,7 +75,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   caudex: {
-    label: '塊根・コーデックス',
+    label: 'コーデックス',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M22 42.5C18.5 37.5 19.5 28 26 25C27.5 20.5 31 18.5 34 21C40 23 45 30 42 42.5H22Z" fill="#EBC7B7" fill-opacity="0.7" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
       <path d="M29 21C27.5 16.5 24.5 14.5 21 14.5" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
@@ -88,7 +88,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   hanging: {
-    label: 'ハンギング・シダ',
+    label: 'ハンギング',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 9.5L23 24.5M32 9.5L41 24.5" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
       <path d="M20.5 24.5H43.5L41 33.4A1.6 1.6 0 0 1 39.45 34.5H24.55A1.6 1.6 0 0 1 23 33.4L20.5 24.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
@@ -107,7 +107,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   tree: {
-    label: 'フィカス・枝物',
+    label: 'フィカス',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 42V21C32 17.5 34 15.5 36.8 14.5" stroke="#2F3E46" stroke-width="1.7" stroke-linecap="round"/>
       <path d="M32 22C31.5 19.5 30.5 18 29 16.5" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
@@ -135,7 +135,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   echeveria: {
-    label: 'エケベリア系',
+    label: 'エケベリア',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="eke-leaf-grad1" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -191,7 +191,7 @@ const BOTANICAL_SVGS = {
     </svg>`
   },
   cactus: {
-    label: 'サボテン・ユーフォルビア',
+    label: 'サボテン',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M26 32.5H20.5C16.5 32.5 14.5 30 14.5 26V22C14.5 20 16 18.5 18 18.5C20 18.5 21.5 20 21.5 22V26H26" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M38 28.5H43.5C47.5 28.5 49.5 26 49.5 22V18C49.5 16 48 14.5 46 14.5C44 14.5 42.5 16 42.5 18V22H38" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
