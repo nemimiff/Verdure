@@ -554,9 +554,10 @@
   <!-- ================= BATCH FLOATING BAR ================= -->
   <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-11 z-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
-      <!-- 上段: 選択数・全選択・全解除・閉じる(×) -->
+      <!-- 上段: モード表示・選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span id="batchModeLabel" class="ui-chip ui-ss font-bold bg-white/15 text-white shrink-0">一括ケア</span>
           <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sage-600 text-xs font-bold shrink-0 tabular-nums" id="batchSelectedCount">0</span>
           <span class="text-xs sm:text-sm font-medium whitespace-nowrap">株を選択中</span>
           <button type="button" data-action="selectAllVisibleInBatch" class="ui-btn ui-sm ui-dark ml-1">
@@ -573,8 +574,8 @@
         </button>
       </div>
 
-      <!-- 下段: 実行ボタン（均等3列） -->
-      <div class="grid grid-cols-3 gap-1.5">
+      <!-- 下段: モード別実行ボタン -->
+      <div id="batchCareActions" class="grid grid-cols-2 gap-1.5">
         <button type="button" data-action="executeBatchWater" id="batchWaterBtn" class="ui-btn ui-md ui-sky w-full">
           <span data-icon="droplets"></span>
           <span>水やり</span>
@@ -583,9 +584,19 @@
           <span data-icon="flask-conical"></span>
           <span>肥料・薬剤</span>
         </button>
-        <button type="button" data-action="openBatchEditModal" id="batchEditOpenBtn" class="ui-btn ui-md ui-soft w-full">
-          <span data-icon="pencil"></span>
-          <span>編集</span>
+      </div>
+      <div id="batchEditActions" class="hidden grid grid-cols-3 gap-1.5">
+        <button type="button" data-action="openBatchEditModal" data-tab="location" class="ui-btn ui-md ui-soft w-full">
+          <span data-icon="map-pin"></span>
+          <span>置き場所</span>
+        </button>
+        <button type="button" data-action="openBatchEditModal" data-tab="calendar" class="ui-btn ui-md ui-soft w-full">
+          <span data-icon="calendar"></span>
+          <span>栽培カレンダー</span>
+        </button>
+        <button type="button" data-action="openBatchEditModal" data-tab="ai" class="ui-btn ui-md ui-soft w-full">
+          <span data-icon="ai-sparkle"></span>
+          <span>AI補完</span>
         </button>
       </div>
     </div>
@@ -1198,29 +1209,39 @@
     </div>
   </dialog>
 
-  <!-- ================= MODAL 5: BATCH EDIT (LOCATION & CALENDAR) ================= -->
-  <dialog id="batchEditModal" aria-labelledby="batchEditTitle" class="ui-dialog max-w-lg">
-    <div class="ui-modal-panel w-full modal-box-fixed-md flex flex-col">
+  <!-- ================= MODAL 5: BATCH EDIT (LOCATION, CALENDAR & AI) ================= -->
+  <dialog id="batchEditModal" aria-labelledby="batchEditTitle" class="ui-dialog max-w-2xl">
+    <div class="ui-modal-panel w-full modal-box-fixed flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="batchEditTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">一括編集</h2>
+        <h2 id="batchEditTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 truncate min-w-0">
+          <span data-icon="list-checks" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span id="batchEditTitleText">一括編集</span>
+        </h2>
         <button type="button" data-action="closeBatchEditModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
 
       <!-- Tabs -->
-      <div role="tablist" aria-label="一括編集の項目切り替え" class="ui-modal-tabs">
-        <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
+      <div role="tablist" aria-label="一括編集の項目切り替え" class="ui-modal-tabs overflow-x-auto no-scrollbar">
+        <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer whitespace-nowrap">
           置き場所
         </button>
-        <button type="button" id="batchEditTabBtnCalendar" role="tab" aria-selected="false" aria-controls="batchEditTabCalendar" data-action="switchBatchEditTab" data-tab="calendar" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer">
+        <button type="button" id="batchEditTabBtnCalendar" role="tab" aria-selected="false" aria-controls="batchEditTabCalendar" data-action="switchBatchEditTab" data-tab="calendar" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer whitespace-nowrap">
           栽培カレンダー
+        </button>
+        <button type="button" id="batchEditTabBtnAi" role="tab" aria-selected="false" aria-controls="batchEditTabAi" data-action="switchBatchEditTab" data-tab="ai" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+          <span data-icon="ai-sparkle" data-icon-class="w-3.5 h-3.5"></span>
+          <span>AI補完</span>
         </button>
       </div>
 
       <div class="ui-modal-body text-xs">
         <!-- Tab 1: Location -->
         <div id="batchEditTabLocation" role="tabpanel" aria-labelledby="batchEditTabBtnLocation" class="space-y-3.5">
+          <div id="batchEditLocationNeedSelection" class="hidden bg-canvas rounded-2xl p-3 text-[11px] text-charcoal/70 leading-relaxed">
+            対象株が選択されていません。一覧で株を選択してから適用できます。
+          </div>
           <div class="space-y-2">
             <label for="batchEditLocationSelect" class="block text-xs font-medium text-charcoal">置き場所</label>
             <div class="ui-select-wrap ui-lg">
@@ -1237,6 +1258,9 @@
 
         <!-- Tab 2: Calendar -->
         <div id="batchEditTabCalendar" role="tabpanel" aria-labelledby="batchEditTabBtnCalendar" class="hidden space-y-3.5">
+          <div id="batchEditCalendarNeedSelection" class="hidden bg-canvas rounded-2xl p-3 text-[11px] text-charcoal/70 leading-relaxed">
+            対象株が選択されていません。一覧で株を選択してから反映できます。
+          </div>
           <div id="batchEditCalendarCopyWrap">
             <label for="batchEditCalendarCopySelect" class="block text-xs font-medium text-charcoal mb-1">他の株からコピー</label>
             <div class="ui-select-wrap ui-lg">
@@ -1254,6 +1278,91 @@
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
           </div>
         </div>
+
+        <!-- Tab 3: AI Plant Info Assist -->
+        <div id="batchEditTabAi" role="tabpanel" aria-labelledby="batchEditTabBtnAi" class="hidden space-y-4">
+          <div role="tablist" aria-label="AI補完のステップ切り替え" class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-xl">
+            <button type="button" id="aiAssistTabBtnExport" role="tab" aria-selected="true" aria-controls="aiAssistTabExport" data-action="switchAiAssistTab" data-tab="export" class="ui-btn ui-md ui-primary w-full">
+              1. AI用データ作成
+            </button>
+            <button type="button" id="aiAssistTabBtnImport" role="tab" aria-selected="false" aria-controls="aiAssistTabImport" data-action="switchAiAssistTab" data-tab="import" class="ui-btn ui-md w-full">
+              2. AI回答のインポート
+            </button>
+          </div>
+
+          <!-- Step 1: Export for AI -->
+          <div id="aiAssistTabExport" role="tabpanel" aria-labelledby="aiAssistTabBtnExport" class="space-y-4">
+            <p class="text-[11px] text-charcoal/65 leading-relaxed">
+              AIに埋めさせたい項目を選んでコピーし、GeminiなどのAIに貼り付けて植物の基礎情報を生成してもらいます。
+            </p>
+
+            <div class="space-y-1.5">
+              <p class="text-xs font-medium text-charcoal">AIに埋めさせたい項目（複数選択）</p>
+              <div id="aiExportFieldChips" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-medium text-charcoal">対象株</p>
+                <span id="aiExportMatchCount" class="text-[11px] font-bold text-sage-700 tabular-nums"></span>
+              </div>
+              <div id="aiExportScopeChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="bg-canvas rounded-2xl p-3 space-y-1">
+              <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
+                <input type="checkbox" id="aiExportIncludePrompt" checked class="accent-sage-600 cursor-pointer" />
+                <span>AIへの指示文（プロンプト）を含める</span>
+              </label>
+              <p class="text-[11px] text-charcoal/65 leading-relaxed pl-5">
+                ONにすると、Gemini等にそのまま貼り付けてVERDURE形式で返してもらうための指示文とJSON形式ルールを先頭に付けます。
+              </p>
+            </div>
+
+            <div id="aiExportEmptyState" class="hidden bg-canvas rounded-2xl p-5 text-center space-y-1.5">
+              <p id="aiExportEmptyMessage" class="text-xs font-medium text-charcoal leading-relaxed"></p>
+            </div>
+
+            <div id="aiExportPreviewWrap" class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="aiExportTextarea" class="text-xs font-medium text-charcoal">コピーされるテキスト</label>
+                <span id="aiExportCharCount" class="text-[11px] text-charcoal/55 tabular-nums"></span>
+              </div>
+              <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
+            </div>
+          </div>
+
+          <!-- Step 2: Import AI Result -->
+          <div id="aiAssistTabImport" role="tabpanel" aria-labelledby="aiAssistTabBtnImport" class="hidden space-y-4">
+            <p class="text-[11px] text-charcoal/65 leading-relaxed">
+              AIが作成したJSONを貼り付けて内容を確認してください。植物の基礎情報のみを反映し、写真・育成ログ・水やり履歴・購入情報・置き場所などは変更しません。
+            </p>
+
+            <div id="aiImportProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
+              データ保護モード中のためインポートを反映できません（設定の「インポート」からデータを読み込んでください）。
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
+                <button type="button" data-action="clearAiImportInput" class="text-[11px] text-charcoal/55 hover:text-red-600 cursor-pointer">クリア</button>
+              </div>
+              <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
+            </div>
+
+            <div class="bg-canvas rounded-2xl p-3 space-y-1">
+              <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
+                <input type="checkbox" id="aiImportOnlyEmpty" checked class="accent-sage-600 cursor-pointer" />
+                <span>すでに値がある項目は上書きしない（未設定の項目のみ反映）</span>
+              </label>
+              <p class="text-[11px] text-charcoal/65 leading-relaxed pl-5">
+                OFFにすると、JSONに含まれる基礎情報項目で既存の入力値を上書きします。
+              </p>
+            </div>
+
+            <div id="aiImportPreviewArea" class="space-y-2.5"></div>
+          </div>
+        </div>
       </div>
 
       <div class="ui-modal-footer">
@@ -1264,6 +1373,17 @@
         <div id="batchEditFooterCalendar" class="hidden flex items-center justify-end gap-2">
           <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
           <button type="button" id="submitBatchCalendarBtn" data-action="submitBatchCalendar" class="ui-btn ui-lg ui-primary">反映</button>
+        </div>
+        <div id="batchEditFooterAiExport" class="hidden flex items-center justify-end gap-2">
+          <button type="button" data-action="switchAiAssistTab" data-tab="import" class="ui-btn ui-lg ui-soft">インポートへ</button>
+          <button type="button" id="copyAiExportBtn" data-action="copyAiExportText" class="ui-btn ui-lg ui-primary">
+            <span data-icon="copy"></span>
+            <span>コピー</span>
+          </button>
+        </div>
+        <div id="batchEditFooterAiImport" class="hidden flex items-center justify-end gap-2">
+          <button type="button" id="previewAiImportBtn" data-action="previewAiImport" class="ui-btn ui-lg ui-soft">内容を確認</button>
+          <button type="button" id="applyAiImportBtn" data-action="applyAiImport" class="ui-btn ui-lg ui-primary" disabled>反映する</button>
         </div>
       </div>
     </div>
@@ -1309,120 +1429,6 @@
     </div>
   </dialog>
 
-  <!-- ================= MODAL 10: AI PLANT INFO ASSIST ================= -->
-  <dialog id="aiAssistModal" aria-labelledby="aiAssistModalTitle" class="ui-dialog max-w-2xl">
-    <div class="ui-modal-panel w-full modal-box-fixed flex flex-col">
-      <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="aiAssistModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
-          <span data-icon="ai-sparkle" data-icon-class="w-4 h-4 text-sage-600"></span>
-          <span>AI植物情報補完</span>
-        </h2>
-        <button type="button" data-action="closeAiAssistModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
-          <span data-icon="x" data-icon-class="w-4 h-4"></span>
-        </button>
-      </div>
-
-      <!-- Tabs -->
-      <div role="tablist" aria-label="AI補完のステップ切り替え" class="ui-modal-tabs">
-        <button type="button" id="aiAssistTabBtnExport" role="tab" aria-selected="true" aria-controls="aiAssistTabExport" data-action="switchAiAssistTab" data-tab="export" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
-          1. AI用データ作成
-        </button>
-        <button type="button" id="aiAssistTabBtnImport" role="tab" aria-selected="false" aria-controls="aiAssistTabImport" data-action="switchAiAssistTab" data-tab="import" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer">
-          2. AI回答のインポート
-        </button>
-      </div>
-
-      <div id="aiAssistScrollArea" class="ui-modal-body text-xs">
-        <!-- Tab 1: Export for AI -->
-        <div id="aiAssistTabExport" role="tabpanel" aria-labelledby="aiAssistTabBtnExport" class="space-y-4">
-          <p class="text-[11px] text-charcoal/65 leading-relaxed">
-            AIに埋めさせたい項目を選んでコピーし、GeminiなどのAIに貼り付けて植物の基礎情報を生成してもらいます。
-          </p>
-
-          <div class="space-y-1.5">
-            <p class="text-xs font-medium text-charcoal">AIに埋めさせたい項目（複数選択）</p>
-            <div id="aiExportFieldChips" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-medium text-charcoal">対象株</p>
-              <span id="aiExportMatchCount" class="text-[11px] font-bold text-sage-700 tabular-nums"></span>
-            </div>
-            <div id="aiExportScopeChips" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <div class="bg-canvas rounded-2xl p-3 space-y-1">
-            <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
-              <input type="checkbox" id="aiExportIncludePrompt" checked class="accent-sage-600 cursor-pointer" />
-              <span>AIへの指示文（プロンプト）を含める</span>
-            </label>
-            <p class="text-[11px] text-charcoal/65 leading-relaxed pl-5">
-              ONにすると、Gemini等にそのまま貼り付けてVERDURE形式で返してもらうための指示文とJSON形式ルールを先頭に付けます。
-            </p>
-          </div>
-
-          <div id="aiExportEmptyState" class="hidden bg-canvas rounded-2xl p-5 text-center space-y-1.5">
-            <p id="aiExportEmptyMessage" class="text-xs font-medium text-charcoal leading-relaxed"></p>
-          </div>
-
-          <div id="aiExportPreviewWrap" class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <label for="aiExportTextarea" class="text-xs font-medium text-charcoal">コピーされるテキスト</label>
-              <span id="aiExportCharCount" class="text-[11px] text-charcoal/55 tabular-nums"></span>
-            </div>
-            <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
-          </div>
-        </div>
-
-        <!-- Tab 2: Import AI Result -->
-        <div id="aiAssistTabImport" role="tabpanel" aria-labelledby="aiAssistTabBtnImport" class="hidden space-y-4">
-          <p class="text-[11px] text-charcoal/65 leading-relaxed">
-            AIが作成したJSONを貼り付けて内容を確認してください。植物の基礎情報のみを反映し、写真・育成ログ・水やり履歴・購入情報・置き場所などは変更しません。
-          </p>
-
-          <div id="aiImportProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
-            データ保護モード中のためインポートを反映できません（設定の「インポート」からデータを読み込んでください）。
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
-              <button type="button" data-action="clearAiImportInput" class="text-[11px] text-charcoal/55 hover:text-red-600 cursor-pointer">クリア</button>
-            </div>
-            <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
-          </div>
-
-          <div class="bg-canvas rounded-2xl p-3 space-y-1">
-            <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
-              <input type="checkbox" id="aiImportOnlyEmpty" checked class="accent-sage-600 cursor-pointer" />
-              <span>すでに値がある項目は上書きしない（未設定の項目のみ反映）</span>
-            </label>
-            <p class="text-[11px] text-charcoal/65 leading-relaxed pl-5">
-              OFFにすると、JSONに含まれる基礎情報項目で既存の入力値を上書きします。
-            </p>
-          </div>
-
-          <div id="aiImportPreviewArea" class="space-y-2.5"></div>
-        </div>
-      </div>
-
-      <div class="ui-modal-footer">
-        <div id="aiAssistFooterExport" class="flex items-center justify-end gap-2">
-          <button type="button" data-action="switchAiAssistTab" data-tab="import" class="ui-btn ui-lg ui-soft">インポートへ</button>
-          <button type="button" id="copyAiExportBtn" data-action="copyAiExportText" class="ui-btn ui-lg ui-primary">
-            <span data-icon="copy"></span>
-            <span>コピー</span>
-          </button>
-        </div>
-        <div id="aiAssistFooterImport" class="hidden flex items-center justify-end gap-2">
-          <button type="button" id="previewAiImportBtn" data-action="previewAiImport" class="ui-btn ui-lg ui-soft">内容を確認</button>
-          <button type="button" id="applyAiImportBtn" data-action="applyAiImport" class="ui-btn ui-lg ui-primary" disabled>反映する</button>
-        </div>
-      </div>
-    </div>
-  </dialog>
-  
   <!-- ================= CUSTOM CONFIRM / MESSAGE DIALOG ================= -->
   <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="ui-dialog max-w-sm">
     <div class="ui-modal-panel w-full p-5">
@@ -1505,6 +1511,10 @@
             <button type="button" data-action="startBatchEdit" class="ui-btn ui-lg w-full justify-start gap-2.5">
               <span data-icon="list-checks" data-icon-class="text-sage-600"></span>
               <span class="font-medium">一括編集（置き場所・カレンダー・AI補完）</span>
+            </button>
+            <button type="button" data-action="openBatchEditAiDirect" class="ui-btn ui-md ui-sage-soft w-full justify-start gap-2.5">
+              <span data-icon="ai-sparkle" data-icon-class="text-sage-700"></span>
+              <span class="font-medium">AI補完をすぐ開く（選択なしで全株・未設定対象）</span>
             </button>
           </div>
         </div>

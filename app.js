@@ -1547,12 +1547,23 @@ async function recordPlantCare(plantId, careType, toastMessage) {
   showToast(isUndo ? `今日の記録を取り消しました（${plant.name}）` : `${toastMessage}（${plant.name}）`);
 }
 
-function setBatchMode(enabled) {
-  appState.batchMode = enabled;
+function setBatchMode(mode) {
+  const nextMode = mode === 'care' || mode === 'edit' ? mode : (mode === true ? 'care' : false);
+  if (nextMode && appState.activeView !== 'plants') {
+    switchMainView('plants');
+  }
+  appState.batchMode = nextMode;
   appState.batchSelectedIds.clear();
   appState.batchSelectedMaterials.clear();
   renderBatchMaterialChips();
-  document.getElementById('batchActionBar').classList.toggle('hidden', !appState.batchMode);
+  document.getElementById('batchActionBar')?.classList.toggle('hidden', !appState.batchMode);
+
+  const modeLabel = document.getElementById('batchModeLabel');
+  if (modeLabel) {
+    modeLabel.textContent = appState.batchMode === 'edit' ? '一括編集' : '一括ケア';
+  }
+  document.getElementById('batchCareActions')?.classList.toggle('hidden', appState.batchMode !== 'care');
+  document.getElementById('batchEditActions')?.classList.toggle('hidden', appState.batchMode !== 'edit');
 
   updateBatchCountUI();
   updateFloatingActionVisibility();
@@ -1560,7 +1571,7 @@ function setBatchMode(enabled) {
 }
 
 function toggleBatchMode() {
-  setBatchMode(!appState.batchMode);
+  setBatchMode(appState.batchMode ? false : 'care');
 }
 
 function toggleSelectInBatch(plantId) {
@@ -1833,20 +1844,47 @@ async function executeBatchMaterial() {
   });
 }
 
-function openBatchEditModal() {
-  if (!canEditData()) return;
-  if (appState.batchSelectedIds.size === 0) {
-    showToast('対象の株カードをタップして選択してください');
-    return;
+function openBatchEditModal(initialTabOrEvent = 'location') {
+  let initialTab = 'location';
+  if (typeof initialTabOrEvent === 'string') {
+    initialTab = initialTabOrEvent;
+  } else if (initialTabOrEvent?.target instanceof Element) {
+    initialTab = initialTabOrEvent.target.closest('[data-tab]')?.dataset?.tab || 'location';
   }
-  document.getElementById('batchEditTitle').textContent = `${appState.batchSelectedIds.size}株を一括編集`;
+  if (!['location', 'calendar', 'ai'].includes(initialTab)) initialTab = 'location';
+
+  const selectedCount = appState.batchSelectedIds.size;
+  if (initialTab !== 'ai') {
+    if (!canEditData()) return;
+    if (selectedCount === 0) {
+      showToast('対象の株カードをタップして選択してください');
+      return;
+    }
+  }
+
+  const titleTextEl = document.getElementById('batchEditTitleText');
+  if (titleTextEl) {
+    titleTextEl.textContent = selectedCount > 0 ? `${selectedCount}株を一括編集` : '一括編集';
+  }
+
   document.getElementById('batchEditLocationInput').value = '';
   document.getElementById('batchEditLocationInput').classList.add('hidden');
   document.getElementById('batchEditLocationAutoLog').checked = false;
   populateBatchEditLocationSelect();
   populateBatchCalendarCopySelect();
   renderCalendarEditorGrid('batchEditCalendarGrid', {});
-  switchBatchEditTab('location');
+
+  appState.aiImportPlan = null;
+  const onlyEmptyCb = document.getElementById('aiImportOnlyEmpty');
+  if (onlyEmptyCb) onlyEmptyCb.checked = appState.aiImportOnlyEmpty;
+  document.getElementById('aiImportProtectionNotice')?.classList.toggle('hidden', !appState.dbLoadError);
+  if (selectedCount > 0) {
+    appState.aiExportScope = 'selected';
+  } else if (appState.aiExportScope === 'selected') {
+    appState.aiExportScope = 'missing';
+  }
+
+  switchBatchEditTab(initialTab);
   openNativeDialog('batchEditModal');
 }
 
@@ -1855,28 +1893,48 @@ function closeBatchEditModal() {
 }
 
 function switchBatchEditTab(tab) {
-  appState.activeBatchEditTab = tab === 'calendar' ? 'calendar' : 'location';
-  const isLoc = appState.activeBatchEditTab === 'location';
+  const nextTab = ['location', 'calendar', 'ai'].includes(tab) ? tab : 'location';
+  appState.activeBatchEditTab = nextTab;
+  const isLoc = nextTab === 'location';
+  const isCal = nextTab === 'calendar';
+  const isAi = nextTab === 'ai';
+  const hasSelection = appState.batchSelectedIds.size > 0;
+
   document.getElementById('batchEditTabLocation')?.classList.toggle('hidden', !isLoc);
-  document.getElementById('batchEditTabCalendar')?.classList.toggle('hidden', isLoc);
+  document.getElementById('batchEditTabCalendar')?.classList.toggle('hidden', !isCal);
+  document.getElementById('batchEditTabAi')?.classList.toggle('hidden', !isAi);
+
+  document.getElementById('batchEditLocationNeedSelection')?.classList.toggle('hidden', hasSelection);
+  document.getElementById('batchEditCalendarNeedSelection')?.classList.toggle('hidden', hasSelection);
+  const submitLocBtn = document.getElementById('submitBatchLocationBtn');
+  if (submitLocBtn) submitLocBtn.disabled = !hasSelection;
+  const submitCalBtn = document.getElementById('submitBatchCalendarBtn');
+  if (submitCalBtn) submitCalBtn.disabled = !hasSelection;
+
   document.getElementById('batchEditFooterLocation')?.classList.toggle('hidden', !isLoc);
-  document.getElementById('batchEditFooterCalendar')?.classList.toggle('hidden', isLoc);
+  document.getElementById('batchEditFooterCalendar')?.classList.toggle('hidden', !isCal);
+  if (isAi) {
+    switchAiAssistTab(appState.activeAiAssistTab || 'export');
+  } else {
+    document.getElementById('batchEditFooterAiExport')?.classList.add('hidden');
+    document.getElementById('batchEditFooterAiImport')?.classList.add('hidden');
+  }
   resetModalScroll('batchEditModal');
 
-  const locBtn = document.getElementById('batchEditTabBtnLocation');
-  const calBtn = document.getElementById('batchEditTabBtnCalendar');
-  if (locBtn) {
-    locBtn.setAttribute('aria-selected', String(isLoc));
-    locBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
-      isLoc ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
+  const tabBtns = [
+    { id: 'batchEditTabBtnLocation', active: isLoc },
+    { id: 'batchEditTabBtnCalendar', active: isCal },
+    { id: 'batchEditTabBtnAi', active: isAi }
+  ];
+  tabBtns.forEach(({ id, active }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('aria-selected', String(active));
+    const extraFlex = id === 'batchEditTabBtnAi' ? ' flex items-center gap-1.5' : '';
+    el.className = `px-3.5 py-2.5 text-xs transition cursor-pointer whitespace-nowrap border-b-2${extraFlex} ${
+      active ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
     }`;
-  }
-  if (calBtn) {
-    calBtn.setAttribute('aria-selected', String(!isLoc));
-    calBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
-      !isLoc ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
-  }
+  });
 }
 
 function populateBatchEditLocationSelect() {
@@ -1906,6 +1964,10 @@ function populateBatchEditLocationSelect() {
 
 async function submitBatchLocation() {
   if (!canEditData()) return;
+  if (appState.batchSelectedIds.size === 0) {
+    showToast('対象の株カードをタップして選択してください');
+    return;
+  }
   const submitBtn = document.getElementById('submitBatchLocationBtn');
   await runWithButtonDisabled(submitBtn, async () => {
     const selectVal = document.getElementById('batchEditLocationSelect')?.value || '';
@@ -2007,6 +2069,10 @@ async function applyBatchCalendar(calData) {
 
 async function submitBatchCalendar() {
   if (!canEditData()) return;
+  if (appState.batchSelectedIds.size === 0) {
+    showToast('対象の株カードをタップして選択してください');
+    return;
+  }
   const calData = readCalendarEditorData('batchEditCalendarGrid');
   const hasAny = Object.values(calData).some(months => months.length > 0);
   if (!hasAny) {
@@ -3469,10 +3535,18 @@ function renderCalendarView() {
   });
 
   if (!hasAnyCalendarSetting) {
-    const guide = createElement('div', 'bg-sage-50 rounded-2xl p-4 text-center space-y-2');
+    const guide = createElement('div', 'bg-sage-50 rounded-2xl p-4 text-center space-y-2.5');
+    const actionBtn = createElement('button', 'ui-btn ui-md ui-primary mx-auto');
+    actionBtn.type = 'button';
+    actionBtn.dataset.action = 'openBatchEditAiDirect';
+    actionBtn.append(
+      createLucideIcon('ai-sparkle'),
+      createElement('span', '', 'AI補完でまとめて設定')
+    );
     guide.append(
       createElement('p', 'text-xs font-medium text-charcoal', '栽培カレンダーが設定されている株がまだありません'),
-      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '各株の編集画面や設定の「一括編集」から、植替え・肥料・剪定・休眠の適期月を設定できます。')
+      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '各株の編集画面や設定の「一括編集」から、植替え・肥料・剪定・休眠の適期月を設定できます。'),
+      actionBtn
     );
     content.appendChild(guide);
   }
@@ -3753,6 +3827,12 @@ function getAiExportTargetPlants() {
     .filter(k => appState.aiExportSelectedFields.has(k));
   if (selectedKeys.length === 0) return [];
 
+  if (appState.batchSelectedIds.size === 0 && appState.aiExportScope === 'selected') {
+    appState.aiExportScope = 'missing';
+  }
+  if (appState.aiExportScope === 'selected') {
+    return appState.plants.filter(p => appState.batchSelectedIds.has(p.id));
+  }
   if (appState.aiExportScope === 'missing') {
     return appState.plants.filter(p => selectedKeys.some(k => AI_ASSIST_FIELD_MAP[k]?.isEmpty(p)));
   }
@@ -3851,7 +3931,14 @@ function renderAiExportScopeChips() {
   if (!container) return;
   container.replaceChildren();
 
-  AI_EXPORT_SCOPES.forEach(scopeDef => {
+  const scopes = appState.batchSelectedIds.size > 0
+    ? [{ key: 'selected', label: `選択中の株 (${appState.batchSelectedIds.size})` }, ...AI_EXPORT_SCOPES]
+    : AI_EXPORT_SCOPES;
+  if (appState.batchSelectedIds.size === 0 && appState.aiExportScope === 'selected') {
+    appState.aiExportScope = 'missing';
+  }
+
+  scopes.forEach(scopeDef => {
     const active = appState.aiExportScope === scopeDef.key;
     const btn = createElement('button', active ? 'ui-btn ui-md ui-soft !border-sage-600 font-semibold' : 'ui-btn ui-md', scopeDef.label);
     btn.type = 'button';
@@ -3896,6 +3983,8 @@ function renderAiExportTab() {
     if (emptyMsg) {
       if (selectedKeys.length === 0) {
         emptyMsg.textContent = 'AIに埋めさせたい項目を1つ以上選択してください。';
+      } else if (appState.aiExportScope === 'selected') {
+        emptyMsg.textContent = '選択中の株がありません。対象を「未設定がある株」や「すべての株」に切り替えてください。';
       } else if (appState.aiExportScope === 'missing') {
         emptyMsg.textContent = '選択した項目はすべて設定済みのため対象がありません。「表示中の株」や「すべての株」に切り替えると既存株も出力できます。';
       } else {
@@ -4027,7 +4116,7 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
   }
 
   if (!Array.isArray(parsed) && parsed && typeof parsed === 'object' && parsed.appName === APP_NAME) {
-    result.errors.push('これは全データバックアップJSONです。ヘッダーの「インポート」から全データを復元してください');
+    result.errors.push('これは全データバックアップJSONです。設定の「インポート」から全データを復元してください');
     return result;
   }
 
@@ -4374,8 +4463,12 @@ async function applyAiImport() {
     const importTextarea = document.getElementById('aiImportTextarea');
     if (importTextarea) importTextarea.value = '';
 
-    closeAiAssistModal();
-    renderApp();
+    closeBatchEditModal();
+    if (appState.batchMode === 'edit') {
+      setBatchMode(false);
+    } else {
+      renderApp();
+    }
     if (appState.activeDetailPlantId && patchMap.has(appState.activeDetailPlantId)) {
       populateDetailModal(appState.activeDetailPlantId);
     }
@@ -4393,26 +4486,23 @@ function clearAiImportInput() {
 function switchAiAssistTab(tab) {
   appState.activeAiAssistTab = tab === 'import' ? 'import' : 'export';
   const isExport = appState.activeAiAssistTab === 'export';
+  const isAiTabActive = appState.activeBatchEditTab === 'ai';
 
   document.getElementById('aiAssistTabExport')?.classList.toggle('hidden', !isExport);
   document.getElementById('aiAssistTabImport')?.classList.toggle('hidden', isExport);
-  document.getElementById('aiAssistFooterExport')?.classList.toggle('hidden', !isExport);
-  document.getElementById('aiAssistFooterImport')?.classList.toggle('hidden', isExport);
-  resetModalScroll('aiAssistModal');
+  document.getElementById('batchEditFooterAiExport')?.classList.toggle('hidden', !(isAiTabActive && isExport));
+  document.getElementById('batchEditFooterAiImport')?.classList.toggle('hidden', !(isAiTabActive && !isExport));
+  resetModalScroll('batchEditModal');
 
   const exportBtn = document.getElementById('aiAssistTabBtnExport');
   const importBtn = document.getElementById('aiAssistTabBtnImport');
   if (exportBtn) {
     exportBtn.setAttribute('aria-selected', String(isExport));
-    exportBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
-      isExport ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
+    exportBtn.className = isExport ? 'ui-btn ui-md ui-primary w-full' : 'ui-btn ui-md w-full';
   }
   if (importBtn) {
     importBtn.setAttribute('aria-selected', String(!isExport));
-    importBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
-      !isExport ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
+    importBtn.className = !isExport ? 'ui-btn ui-md ui-primary w-full' : 'ui-btn ui-md w-full';
   }
 
   if (isExport) {
@@ -4421,21 +4511,6 @@ function switchAiAssistTab(tab) {
     document.getElementById('aiImportProtectionNotice')?.classList.toggle('hidden', !appState.dbLoadError);
     renderAiImportPreview(appState.aiImportPlan);
   }
-  resetModalScroll('aiAssistModal');
-}
-
-function openAiAssistModal(initialTab = 'export') {
-  appState.aiImportPlan = null;
-  const onlyEmptyCb = document.getElementById('aiImportOnlyEmpty');
-  if (onlyEmptyCb) onlyEmptyCb.checked = appState.aiImportOnlyEmpty;
-  document.getElementById('aiImportProtectionNotice')?.classList.toggle('hidden', !appState.dbLoadError);
-  renderAiExportTab();
-  switchAiAssistTab(initialTab);
-  openNativeDialog('aiAssistModal');
-}
-
-function closeAiAssistModal() {
-  closeNativeDialog('aiAssistModal');
 }
 
 function updateActiveFilterDot() {
@@ -5971,11 +6046,15 @@ function initializeUIEvents() {
     scrollToTop,
     startBatchCare: () => {
       closeSettingsModal();
-      setBatchMode(true);
+      setBatchMode('care');
     },
     startBatchEdit: () => {
       closeSettingsModal();
-      setBatchMode(true);
+      setBatchMode('edit');
+    },
+    openBatchEditAiDirect: () => {
+      closeSettingsModal();
+      openBatchEditModal('ai');
     },
     toggleBatchMode,
     exportData,
@@ -6030,8 +6109,6 @@ function initializeUIEvents() {
     openSortModal,
     closeSortModal,
     loadMoreTimeline,
-    openAiAssistModal: () => openAiAssistModal('export'),
-    closeAiAssistModal,
     switchAiAssistTab: (event) => {
       const btn = event?.target?.closest('[data-tab]');
       if (btn) switchAiAssistTab(btn.dataset.tab);
@@ -6121,7 +6198,6 @@ function initializeUIEvents() {
   document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
-  bindDialogBackdropClose('aiAssistModal', closeAiAssistModal);
   document.getElementById('aiExportIncludePrompt')?.addEventListener('change', (e) => {
     appState.aiExportIncludePrompt = Boolean(e.target.checked);
     renderAiExportTab();
