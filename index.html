@@ -251,6 +251,40 @@
       border-color: var(--color-sage-600);
       box-shadow: 0 0 0 2px rgba(58, 90, 64, 0.2);
     }
+    .ui-modal-header {
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--color-stoneborder);
+      background-color: var(--color-canvas);
+      flex-shrink: 0;
+    }
+    .ui-modal-tabs {
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--color-stoneborder);
+      background-color: var(--color-canvas);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+    .ui-modal-body {
+      padding: 1rem;
+      overflow-y: auto;
+      flex: 1 1 0%;
+      min-height: 0;
+      overscroll-behavior: contain;
+    }
+    .ui-modal-footer {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--color-stoneborder);
+      background-color: var(--color-canvas);
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .ui-modal-header { padding: 1rem 1.25rem; }
+      .ui-modal-tabs { padding: 0 1.25rem; }
+      .ui-modal-body { padding: 1.25rem; }
+      .ui-modal-footer { padding: 0.75rem 1.25rem; }
+    }
     .modal-box-responsive {
       max-height: calc(var(--modal-viewport-height, 100dvh) - 1.5rem);
     }
@@ -289,6 +323,31 @@
       background-color: rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
+    }
+    :where(dialog.ui-dialog-fullscreen) {
+      padding: 0;
+      border: 0;
+      margin: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: rgba(0, 0, 0, 0.95);
+      color: inherit;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+    }
+    dialog.ui-dialog-fullscreen[open] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    dialog.ui-dialog-fullscreen:not([open]) {
+      display: none;
+    }
+    dialog.ui-dialog-fullscreen::backdrop {
+      background-color: rgba(0, 0, 0, 0.95);
     }
     #toastContainer[popover] {
       margin: 0;
@@ -544,9 +603,9 @@
   </main>
 
   <!-- ================= MODAL 1: PLANT DETAIL & GROWTH ALBUM ================= -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas shrink-0">
+  <dialog id="detailModal" aria-labelledby="detailPlantName" class="ui-dialog max-w-3xl">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header">
         <div class="flex items-start justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div id="detailSvgBadge" class="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-sage-50 border border-sage-200 flex items-center justify-center shrink-0"></div>
@@ -581,7 +640,7 @@
       </div>
 
       <!-- Detail Modal Tabs -->
-      <div role="tablist" aria-label="株詳細の表示切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+      <div role="tablist" aria-label="株詳細の表示切り替え" class="ui-modal-tabs">
         <button type="button" id="detailTabBtnLog" role="tab" aria-selected="true" aria-controls="detailTabLog" data-action="switchDetailTab" data-tab="log" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer flex items-center gap-1.5">
           <span data-icon="images" data-icon-class="w-3.5 h-3.5"></span>
           <span>育成ログ</span>
@@ -593,7 +652,7 @@
         </button>
       </div>
 
-      <div id="detailModalScrollArea" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+      <div id="detailModalScrollArea" class="ui-modal-body">
         <!-- TAB 1: 育成ログ（トランザクション） -->
         <div id="detailTabLog" role="tabpanel" aria-labelledby="detailTabBtnLog" class="space-y-5">
           <!-- Add / Edit Log Box -->
@@ -657,7 +716,7 @@
           </div>
 
           <!-- Timeline -->
-          <div id="growthTimelineGrid" class="space-y-0"></div>
+          <div id="growthTimelineGrid"></div>
         </div>
 
         <!-- TAB 2: 基本情報・カレンダー（マスタ＆振り返り） -->
@@ -763,12 +822,12 @@
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 2: ADD / EDIT PLANT FORM ================= -->
-  <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-2xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder flex items-center justify-between gap-2 bg-canvas shrink-0">
+  <dialog id="formModal" aria-labelledby="formModalTitle" class="ui-dialog max-w-2xl">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="formModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="sprout" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>植物を登録</span>
@@ -779,7 +838,7 @@
       </div>
 
       <form id="plantForm" class="flex flex-col flex-1 min-h-0">
-        <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1 min-h-0 overscroll-contain text-xs sm:text-sm">
+        <div class="ui-modal-body space-y-5 text-xs sm:text-sm">
         <div class="space-y-3">
           <div>
             <label for="formName" class="block text-xs font-medium text-charcoal mb-1">植物名 <span class="text-red-500">*</span></label>
@@ -902,25 +961,25 @@
         </div>
         </div>
 
-        <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
+        <div class="ui-modal-footer flex items-center justify-end gap-2">
           <input type="hidden" id="formPlantId" />
           <button type="button" data-action="closePlantFormModal" class="ui-btn ui-lg">キャンセル</button>
           <button type="submit" class="ui-btn ui-lg ui-primary">保存</button>
         </div>
       </form>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 3: QUICK LOG ENTRY ================= -->
-  <div id="quickLogModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+  <dialog id="quickLogModal" aria-labelledby="quickLogPlantName" class="ui-dialog max-w-md">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="quickLogPlantName" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0"></h2>
         <button type="button" data-action="closeQuickLogModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
-      <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
+      <div class="ui-modal-body space-y-3.5 text-xs">
         <div>
           <label for="quickLogDateInput" class="block text-xs font-medium text-charcoal mb-1">日付</label>
           <input type="date" id="quickLogDateInput" class="ui-field ui-lg" />
@@ -946,19 +1005,19 @@
           <textarea id="quickLogNoteInput" rows="2" maxlength="1000" placeholder="例: 新葉展開、根張り良好など" class="ui-field ui-lg"></textarea>
         </div>
       </div>
-      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
+      <div class="ui-modal-footer flex items-center justify-end gap-2">
         <button type="button" data-action="closeQuickLogModal" class="ui-btn ui-lg">キャンセル</button>
         <button type="button" id="submitQuickLogBtn" data-action="submitQuickLog" class="ui-btn ui-lg ui-primary">記録</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
 
   <!-- ================= MODAL 4: FILTER & SEARCH ================= -->
-  <div id="filterModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
-        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
+  <dialog id="filterModal" aria-labelledby="filterModalTitle" class="ui-dialog max-w-md">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="filterModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
           <span data-icon="search" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>検索・絞り込み</span>
         </h2>
@@ -967,7 +1026,7 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
+      <div class="ui-modal-body space-y-4 text-xs">
         <div>
           <label for="searchInput" class="block text-xs font-medium text-charcoal mb-1.5">キーワード検索</label>
           <div class="ui-field ui-lg">
@@ -1019,17 +1078,17 @@
         </div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="ui-modal-footer flex items-center justify-between gap-2">
         <button type="button" data-action="resetFilters" class="ui-btn ui-lg">リセット</button>
         <button type="button" data-action="closeFilterModal" class="ui-btn ui-lg ui-primary">完了</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 5: BATCH EDIT (LOCATION & CALENDAR) ================= -->
-  <div id="batchEditModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-lg w-full modal-box-fixed-md flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+  <dialog id="batchEditModal" aria-labelledby="batchEditTitle" class="ui-dialog max-w-lg">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-fixed-md flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="batchEditTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">一括編集</h2>
         <button type="button" data-action="closeBatchEditModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
@@ -1037,7 +1096,7 @@
       </div>
 
       <!-- Tabs -->
-      <div role="tablist" aria-label="一括編集の項目切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+      <div role="tablist" aria-label="一括編集の項目切り替え" class="ui-modal-tabs">
         <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
           置き場所
         </button>
@@ -1046,7 +1105,7 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-xs">
+      <div class="ui-modal-body text-xs">
         <!-- Tab 1: Location -->
         <div id="batchEditTabLocation" role="tabpanel" aria-labelledby="batchEditTabBtnLocation" class="space-y-3.5">
           <div class="space-y-2">
@@ -1084,7 +1143,7 @@
         </div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas shrink-0">
+      <div class="ui-modal-footer">
         <div id="batchEditFooterLocation" class="flex items-center justify-end gap-2">
           <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
           <button type="button" id="submitBatchLocationBtn" data-action="submitBatchLocation" class="ui-btn ui-lg ui-primary">更新</button>
@@ -1095,23 +1154,23 @@
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 6: BATCH MATERIAL ================= -->
-  <div id="batchMaterialModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-lg w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+  <dialog id="batchMaterialModal" aria-labelledby="batchMaterialTitle" class="ui-dialog max-w-lg">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="batchMaterialTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">肥料・薬剤を記録</h2>
         <button type="button" data-action="closeBatchMaterialModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0 overscroll-contain">
+      <div class="ui-modal-body space-y-4 text-xs">
         <div id="batchMaterialChips" class="space-y-3"></div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas flex items-center justify-end gap-2 shrink-0">
+      <div class="ui-modal-footer flex items-center justify-end gap-2">
         <button type="button" data-action="closeBatchMaterialModal" class="ui-btn ui-lg">キャンセル</button>
         <button type="button" id="batchMaterialBtn" data-action="executeBatchMaterial" class="ui-btn ui-lg ui-primary">
           <span data-icon="flask-conical"></span>
@@ -1119,12 +1178,12 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 7: SORT ================= -->
   <dialog id="sortModal" aria-labelledby="sortModalTitle" class="ui-dialog max-w-sm">
     <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="sortModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
           <span data-icon="arrow-up-down" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>並び替え</span>
@@ -1133,15 +1192,15 @@
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
-      <div id="sortOptionsList" class="p-4 sm:p-5 space-y-1.5 text-xs overflow-y-auto min-h-0 overscroll-contain"></div>
+      <div id="sortOptionsList" class="ui-modal-body space-y-1.5 text-xs"></div>
     </div>
   </dialog>
 
   <!-- ================= MODAL 8: ALL PLANTS TIMELINE ================= -->
-  <div id="timelineModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
-        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+  <dialog id="timelineModal" aria-labelledby="timelineModalTitle" class="ui-dialog max-w-3xl">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="timelineModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>育成タイムライン</span>
           <span id="timelineTotalBadge" class="text-xs font-normal text-gray-500 tabular-nums"></span>
@@ -1153,19 +1212,19 @@
       <div class="border-b border-stoneborder bg-canvas px-4 sm:px-5 py-2 shrink-0">
         <div id="timelineFilterControls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-3">
-        <div id="timelineList" class="space-y-0"></div>
+      <div class="ui-modal-body space-y-3">
+        <div id="timelineList"></div>
         <div id="timelineLoadMoreWrap" class="hidden pt-2 text-center">
           <button type="button" id="timelineLoadMoreBtn" data-action="loadMoreTimeline" class="ui-btn ui-md"></button>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 9: COLLECTION SUMMARY ================= -->
   <dialog id="summaryModal" aria-labelledby="summaryModalTitle" class="ui-dialog max-w-2xl">
     <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="summaryModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>コレクション統計・容量</span>
@@ -1174,14 +1233,14 @@
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
-      <div id="summaryContent" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-4 text-xs"></div>
+      <div id="summaryContent" class="ui-modal-body space-y-4 text-xs"></div>
     </div>
   </dialog>
 
   <!-- ================= MODAL 10: AI PLANT INFO ASSIST ================= -->
   <dialog id="aiAssistModal" aria-labelledby="aiAssistModalTitle" class="ui-dialog max-w-2xl">
     <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="aiAssistModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="sparkles" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>AI植物情報補完</span>
@@ -1192,7 +1251,7 @@
       </div>
 
       <!-- Tabs -->
-      <div role="tablist" aria-label="AI補完のステップ切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+      <div role="tablist" aria-label="AI補完のステップ切り替え" class="ui-modal-tabs">
         <button type="button" id="aiAssistTabBtnExport" role="tab" aria-selected="true" aria-controls="aiAssistTabExport" data-action="switchAiAssistTab" data-tab="export" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
           1. AI用データ作成
         </button>
@@ -1201,7 +1260,7 @@
         </button>
       </div>
 
-      <div id="aiAssistScrollArea" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain text-xs">
+      <div id="aiAssistScrollArea" class="ui-modal-body text-xs">
         <!-- Tab 1: Export for AI -->
         <div id="aiAssistTabExport" role="tabpanel" aria-labelledby="aiAssistTabBtnExport" class="space-y-4">
           <p class="text-[11px] text-gray-500 leading-relaxed">
@@ -1279,7 +1338,7 @@
         </div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas shrink-0">
+      <div class="ui-modal-footer">
         <div id="aiAssistFooterExport" class="flex items-center justify-between gap-2">
           <button type="button" data-action="closeAiAssistModal" class="ui-btn ui-lg">閉じる</button>
           <div class="flex items-center gap-2">
@@ -1314,7 +1373,7 @@
   </dialog>
 
   <!-- ================= FULLSCREEN IMAGE VIEWER (ZOOM & PAN) ================= -->
-  <div id="imageViewerModal" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center overflow-hidden select-none">
+  <dialog id="imageViewerModal" aria-label="画像拡大ビューアー" class="ui-dialog-fullscreen select-none">
     <!-- Top Bar (Minimal) -->
     <div class="absolute top-0 inset-x-0 px-4 py-3.5 flex items-center justify-between gap-3 z-20 pointer-events-none bg-gradient-to-b from-black/60 to-transparent">
       <div class="pointer-events-auto">
@@ -1347,7 +1406,7 @@
         <button type="button" data-action="zoomInImage" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center font-medium transition cursor-pointer" title="拡大" aria-label="拡大">＋</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= TOAST NOTIFICATION ================= -->
   <div id="toastContainer" popover="manual" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>

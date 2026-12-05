@@ -1589,12 +1589,11 @@ function openBatchMaterialModal() {
   appState.batchSelectedMaterials.clear();
   document.getElementById('batchMaterialTitle').textContent = `${appState.batchSelectedIds.size}株に肥料・薬剤を記録`;
   renderBatchMaterialChips();
-  document.getElementById('batchMaterialModal').classList.remove('hidden');
-  resetModalScroll('batchMaterialModal');
+  openNativeDialog('batchMaterialModal');
 }
 
 function closeBatchMaterialModal() {
-  document.getElementById('batchMaterialModal').classList.add('hidden');
+  closeNativeDialog('batchMaterialModal');
 }
 
 function renderBatchMaterialChips() {
@@ -1707,12 +1706,11 @@ function openBatchEditModal() {
   populateBatchCalendarCopySelect();
   renderCalendarEditorGrid('batchEditCalendarGrid', {});
   switchBatchEditTab('location');
-  document.getElementById('batchEditModal').classList.remove('hidden');
-  resetModalScroll('batchEditModal');
+  openNativeDialog('batchEditModal');
 }
 
 function closeBatchEditModal() {
-  document.getElementById('batchEditModal').classList.add('hidden');
+  closeNativeDialog('batchEditModal');
 }
 
 function switchBatchEditTab(tab) {
@@ -1914,13 +1912,22 @@ function openDetailModal(plantId, initialTab = 'log') {
   cancelEditGrowthLog();
   switchDetailTab(initialTab);
   populateDetailModal(plantId);
-  document.getElementById('detailModal').classList.remove('hidden');
-  resetModalScroll('detailModal');
+  openNativeDialog('detailModal');
 }
 
 function closeDetailModal() {
   appState.activeDetailPlantId = null;
-  document.getElementById('detailModal').classList.add('hidden');
+  closeNativeDialog('detailModal');
+}
+
+function createTimelineDivider(label, isFirst) {
+  const divider = createElement('div', `flex items-center gap-2.5 ${isFirst ? 'mb-3' : 'mt-2 mb-3'}`);
+  divider.append(
+    createElement('span', 'h-px flex-1 bg-stoneborder/80'),
+    createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas border border-stoneborder text-[11px] font-bold text-sage-700 tabular-nums', label),
+    createElement('span', 'h-px flex-1 bg-stoneborder/80')
+  );
+  return divider;
 }
 
 function renderDetailCalendar(plant) {
@@ -2217,13 +2224,7 @@ function populateDetailModal(plantId) {
     const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : dateStr;
 
     if (year && year !== lastYear) {
-      const yearDivider = createElement('div', `flex items-center gap-2.5 ${idx === 0 ? 'mb-3' : 'mt-1 mb-3'}`);
-      yearDivider.append(
-        createElement('span', 'h-px flex-1 bg-stoneborder/80'),
-        createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas border border-stoneborder text-[11px] font-bold text-sage-700 tabular-nums', `${year}年`),
-        createElement('span', 'h-px flex-1 bg-stoneborder/80')
-      );
-      timelineGrid.appendChild(yearDivider);
+      timelineGrid.appendChild(createTimelineDivider(`${year}年`, idx === 0));
       lastYear = year;
     }
 
@@ -2821,16 +2822,11 @@ function updateQuickLogPhotoPreviewUI() {
 }
 
 function openFilterModal() {
-  const modal = document.getElementById('filterModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    resetModalScroll(modal);
-  }
+  openNativeDialog('filterModal');
 }
 
 function closeFilterModal() {
-  const modal = document.getElementById('filterModal');
-  if (modal) modal.classList.add('hidden');
+  closeNativeDialog('filterModal');
   updateActiveFilterDot();
 }
 
@@ -3048,13 +3044,7 @@ function renderTimelineModal() {
     const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (dateStr || '-');
 
     if (monthKey !== lastMonthKey) {
-      const divider = createElement('div', `flex items-center gap-2.5 ${lastMonthKey === null ? 'mb-3' : 'mt-2 mb-3'}`);
-      divider.append(
-        createElement('span', 'h-px flex-1 bg-stoneborder/80'),
-        createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas border border-stoneborder text-[11px] font-bold text-sage-700 tabular-nums', monthKey),
-        createElement('span', 'h-px flex-1 bg-stoneborder/80')
-      );
-      listEl.appendChild(divider);
+      listEl.appendChild(createTimelineDivider(monthKey, lastMonthKey === null));
       lastMonthKey = monthKey;
       lastDateStr = null;
     }
@@ -3153,15 +3143,11 @@ function renderTimelineModal() {
 function openTimelineModal() {
   appState.timelineLimit = TIMELINE_PAGE_SIZE;
   renderTimelineModal();
-  const modal = document.getElementById('timelineModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    resetModalScroll(modal);
-  }
+  openNativeDialog('timelineModal');
 }
 
 function closeTimelineModal() {
-  document.getElementById('timelineModal')?.classList.add('hidden');
+  closeNativeDialog('timelineModal');
 }
 
 function loadMoreTimeline() {
@@ -4161,14 +4147,17 @@ function openQuickLogModal(plantId) {
   document.getElementById('quickLogPlantName').textContent = plant.name;
   document.getElementById('quickLogDateInput').value = getTodayStr();
   document.getElementById('quickLogNoteInput').value = '';
-  document.getElementById('quickLogModal').classList.remove('hidden');
-  resetModalScroll('quickLogModal');
+  openNativeDialog('quickLogModal');
+}
+
+function resetQuickLogModalState() {
+  appState.activeQuickLogPlantId = null;
+  clearQuickLogPhoto();
 }
 
 function closeQuickLogModal() {
-  appState.activeQuickLogPlantId = null;
-  clearQuickLogPhoto();
-  document.getElementById('quickLogModal').classList.add('hidden');
+  resetQuickLogModalState();
+  closeNativeDialog('quickLogModal');
 }
 
 async function previewQuickLogPhoto(event) {
@@ -4439,8 +4428,7 @@ function finalizePlantFormOpen() {
   renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
   renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
   renderSvgSelector();
-  document.getElementById('formModal').classList.remove('hidden');
-  resetModalScroll('formModal');
+  openNativeDialog('formModal');
 }
 
 function applyTemplateFieldsToForm(plant) {
@@ -4523,13 +4511,21 @@ function setPlantFormTitle(iconName, title) {
   );
 }
 
-function closePlantFormModal() {
+function handlePlantFormClosed() {
   clearFormPhoto();
-  document.getElementById('formModal').classList.add('hidden');
   const returnId = appState.returnToDetailPlantId;
   appState.returnToDetailPlantId = null;
   if (returnId && appState.plants.some(p => p.id === returnId)) {
     openDetailModal(returnId, appState.activeDetailTab || 'log');
+  }
+}
+
+function closePlantFormModal() {
+  const modal = document.getElementById('formModal');
+  if (modal?.open) {
+    closeNativeDialog(modal);
+  } else {
+    handlePlantFormClosed();
   }
 }
 
@@ -5172,16 +5168,20 @@ function viewImageFullscreen(event) {
   }
 
   renderViewerCurrentImage();
-  document.getElementById('imageViewerModal').classList.remove('hidden');
+  openNativeDialog('imageViewerModal');
 }
 
-function closeImageViewer() {
-  document.getElementById('imageViewerModal').classList.add('hidden');
+function resetImageViewerState() {
   document.getElementById('imageViewerImg').removeAttribute('src');
   imageViewerState.items = [];
   imageViewerState.currentIndex = -1;
   imageViewerState.swipeActive = false;
   resetImageZoom();
+}
+
+function closeImageViewer() {
+  resetImageViewerState();
+  closeNativeDialog('imageViewerModal');
 }
 
 function initializeImageViewerEvents() {
@@ -5504,7 +5504,7 @@ function initializeUIEvents() {
   });
 
   document.addEventListener('keydown', event => {
-    const viewerOpen = !document.getElementById('imageViewerModal').classList.contains('hidden');
+    const viewerOpen = Boolean(document.getElementById('imageViewerModal')?.open);
     if (viewerOpen && event.key === 'ArrowLeft') {
       event.preventDefault();
       stepViewerImage(-1);
@@ -5515,27 +5515,6 @@ function initializeUIEvents() {
       stepViewerImage(1);
       return;
     }
-    if (event.key !== 'Escape') return;
-    if (!document.getElementById('imageViewerModal').classList.contains('hidden')) {
-      closeImageViewer();
-      return;
-    }
-    if (document.querySelector('dialog[open]')) return;
-    if (!document.getElementById('batchMaterialModal').classList.contains('hidden')) {
-      closeBatchMaterialModal();
-    } else if (!document.getElementById('batchEditModal').classList.contains('hidden')) {
-      closeBatchEditModal();
-    } else if (!document.getElementById('timelineModal').classList.contains('hidden')) {
-      closeTimelineModal();
-    } else if (!document.getElementById('filterModal').classList.contains('hidden')) {
-      closeFilterModal();
-    } else if (!document.getElementById('quickLogModal').classList.contains('hidden')) {
-      closeQuickLogModal();
-    } else if (!document.getElementById('formModal').classList.contains('hidden')) {
-      closePlantFormModal();
-    } else if (!document.getElementById('detailModal').classList.contains('hidden')) {
-      closeDetailModal();
-    }
   });
 
   document.getElementById('searchInput').addEventListener('input', debounce(renderApp, 150));
@@ -5545,14 +5524,17 @@ function initializeUIEvents() {
   document.getElementById('formPhotoInput').addEventListener('change', handleFormPhotoSelect);
   document.getElementById('newGrowthPhotoInput').addEventListener('change', previewGrowthPhoto);
   document.getElementById('quickLogPhotoInput').addEventListener('change', previewQuickLogPhoto);
-  document.getElementById('filterModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'filterModal') closeFilterModal();
+  document.getElementById('detailModal')?.addEventListener('close', () => {
+    appState.activeDetailPlantId = null;
   });
+  document.getElementById('formModal')?.addEventListener('close', handlePlantFormClosed);
+  document.getElementById('quickLogModal')?.addEventListener('close', resetQuickLogModalState);
+  document.getElementById('imageViewerModal')?.addEventListener('close', resetImageViewerState);
+  bindDialogBackdropClose('filterModal', closeFilterModal);
+  document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
-  document.getElementById('timelineModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'timelineModal') closeTimelineModal();
-  });
+  bindDialogBackdropClose('timelineModal', closeTimelineModal);
   bindDialogBackdropClose('summaryModal', closeSummaryModal);
   bindDialogBackdropClose('aiAssistModal', closeAiAssistModal);
   document.getElementById('aiExportIncludePrompt')?.addEventListener('change', (e) => {
@@ -5580,12 +5562,8 @@ function initializeUIEvents() {
     const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
     if (plant) renderGrowthComparison(plant);
   });
-  document.getElementById('batchMaterialModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'batchMaterialModal') closeBatchMaterialModal();
-  });
-  document.getElementById('batchEditModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'batchEditModal') closeBatchEditModal();
-  });
+  bindDialogBackdropClose('batchMaterialModal', closeBatchMaterialModal);
+  bindDialogBackdropClose('batchEditModal', closeBatchEditModal);
   document.getElementById('batchEditLocationSelect')?.addEventListener('change', (e) => {
     const input = document.getElementById('batchEditLocationInput');
     if (!input) return;
