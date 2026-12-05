@@ -30,7 +30,11 @@ const SPEC_DEFINITIONS = [
     label: '最終植替え',
     formatValue: (plant) => formatCareDateWithDays(plant.lastRepotted)
   },
+  { key: 'growthType', id: 'specGrowthType', label: '生育型' },
   { key: 'lightLevel', id: 'specLight', label: '光量目安' },
+  { key: 'humidity', id: 'specHumidity', label: '湿度・葉水' },
+  { key: 'airflow', id: 'specAirflow', label: '風通し・送風' },
+  { key: 'temperature', id: 'specTemperature', label: '耐寒・適温' },
   { key: 'soil', id: 'specSoil', label: '用土・鉢' },
   {
     key: 'waterIntervalDays',
@@ -174,6 +178,10 @@ const CALENDAR_TASK_DEFS = {
 const AI_PATCH_FORMAT = 'verdure-plant-info-v1';
 const MAX_AI_IMPORT_CHARS = 5 * 1024 * 1024;
 const WATER_METHOD_OPTIONS = ['通常水やり', '底面給水(ドボン)', '葉水＋辛め管理', '腰水管理'];
+const GROWTH_TYPE_PRESETS = ['夏型', '春秋型', '冬型', '通年(熱帯)'];
+const HUMIDITY_PRESETS = ['高湿度(60%〜)・毎日葉水', '通常湿度・週2〜3回葉水', '乾燥好み・葉水不要', '葉水NG(蒸れ注意)'];
+const AIRFLOW_PRESETS = ['強めの送風必須(葉を動かす)', 'サーキュレーター循環', '緩やかな風(直風NG)'];
+const TEMPERATURE_PRESETS = ['最低10℃(適温20〜28℃)', '最低5℃(適温15〜28℃)', '最低15℃(寒さ弱い)', '耐寒あり(0℃前後・霜NG)'];
 const AI_EXPORT_SCOPES = [
   { key: 'missing', label: '未設定がある株' },
   { key: 'visible', label: '表示中の株' },
@@ -191,6 +199,16 @@ const AI_ASSIST_FIELDS = [
     promptSpec: '栽培カレンダー。キーは repot(植替え), fertilizer(肥料), prune(剪定), dormant(休眠) の4つのみとし、該当月を1〜12の整数配列で指定（該当なしは []）'
   },
   {
+    key: 'growthType',
+    label: '生育型',
+    isEmpty: (plant) => !(plant.growthType || '').trim(),
+    formatValue: (plant) => (plant.growthType || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.growthType || '').trim() || null,
+    promptSpec: `生育型を簡潔に（20文字程度まで）。基本は ${GROWTH_TYPE_PRESETS.map(v => `"${v}"`).join(' / ')} のいずれか（必要なら補足可）`
+  },
+  {
     key: 'lightLevel',
     label: '光量目安',
     isEmpty: (plant) => !(plant.lightLevel || '').trim(),
@@ -199,6 +217,36 @@ const AI_ASSIST_FIELDS = [
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.lightLevel || '').trim() || null,
     promptSpec: '光量の目安を1行で簡潔に（60文字程度まで）。照度と日当たりの強さ、必要なら夏の遮光率だけを書く（例: "20,000 lx (強光・夏は30%遮光)" や "4,000 lx (明るい半日陰)"）'
+  },
+  {
+    key: 'humidity',
+    label: '湿度・葉水',
+    isEmpty: (plant) => !(plant.humidity || '').trim(),
+    formatValue: (plant) => (plant.humidity || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.humidity || '').trim() || null,
+    promptSpec: '空中湿度の目安と葉水の必要性・頻度を1行で簡潔に（60文字程度まで。例: "高湿度(60%〜)・毎日葉水" / "通常湿度・週2〜3回葉水" / "乾燥好み・葉水不要" / "葉水NG(蒸れ注意)"）'
+  },
+  {
+    key: 'airflow',
+    label: '風通し・送風',
+    isEmpty: (plant) => !(plant.airflow || '').trim(),
+    formatValue: (plant) => (plant.airflow || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.airflow || '').trim() || null,
+    promptSpec: '風通し・サーキュレーター送風の目安を1行で簡潔に（60文字程度まで。例: "強めの送風必須(葉を動かす)" / "サーキュレーター循環" / "緩やかな風(直風NG)"）'
+  },
+  {
+    key: 'temperature',
+    label: '耐寒・適温',
+    isEmpty: (plant) => !(plant.temperature || '').trim(),
+    formatValue: (plant) => (plant.temperature || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.temperature || '').trim() || null,
+    promptSpec: '冬越しの最低温度と生育適温を1行で簡潔に（60文字程度まで。例: "最低10℃(適温20〜28℃)" / "最低5℃・霜NG(適温15〜28℃)"）'
   },
   {
     key: 'waterIntervalDays',
@@ -238,7 +286,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.notes || '').trim() || null,
-    promptSpec: '育成メモ（400文字程度まで、「・」始まりの短い箇条書き）。株の特徴、耐寒・耐暑温度、冬越し・夏越しの注意、病害虫、増やし方など、他の専用欄では表せない情報だけを書く'
+    promptSpec: '育成メモ（400文字程度まで、「・」始まりの短い箇条書き）。株の特徴、季節ごとの管理のコツ、病害虫、増やし方など、他の専用欄では表せない情報だけを書く'
   }
 ];
 const AI_ASSIST_FIELD_MAP = Object.fromEntries(AI_ASSIST_FIELDS.map(field => [field.key, field]));
@@ -624,6 +672,10 @@ function getInitialSamplePlants() {
       location: 'ライト棚・直下',
       soil: '無機質土・スリット鉢',
       lightLevel: '25,000 lx (強光)',
+      growthType: '夏型',
+      humidity: '乾燥好み・葉水不要',
+      airflow: '強めの送風必須(葉を動かす)',
+      temperature: '最低5℃(適温20〜30℃)',
       waterIntervalDays: 7,
       waterMethod: '底面給水(ドボン)',
       purchaseDate: getDaysAgoStr(95),
@@ -645,6 +697,10 @@ function getInitialSamplePlants() {
       location: '窓際・室内',
       soil: 'ベラボン / ねこチップ',
       lightLevel: '4,000 lx (中光)',
+      growthType: '通年(熱帯)',
+      humidity: '高湿度(60%〜)・毎日葉水',
+      airflow: '緩やかな風(直風NG)',
+      temperature: '最低10℃(適温20〜28℃)',
       waterIntervalDays: 5,
       waterMethod: '通常水やり',
       purchaseDate: getDaysAgoStr(140),
@@ -666,6 +722,10 @@ function getInitialSamplePlants() {
       location: 'ライト棚・直下',
       soil: '無機質土・プレステラ',
       lightLevel: '28,000 lx (強光)',
+      growthType: '夏型',
+      humidity: '乾燥好み・葉水不要',
+      airflow: '強めの送風必須(葉を動かす)',
+      temperature: '最低10℃(適温20〜32℃)',
       waterIntervalDays: 6,
       waterMethod: '底面給水(ドボン)',
       purchaseDate: getDaysAgoStr(210),
@@ -687,6 +747,10 @@ function getInitialSamplePlants() {
       location: 'キッチンレール',
       soil: '観葉植物ブレンド土',
       lightLevel: '2,000 lx (弱〜中光)',
+      growthType: '春秋型',
+      humidity: '通常湿度・週2〜3回葉水',
+      airflow: '緩やかな風(直風NG)',
+      temperature: '最低10℃(適温18〜26℃)',
       waterIntervalDays: 6,
       waterMethod: '通常水やり',
       purchaseDate: getDaysAgoStr(45),
@@ -965,6 +1029,41 @@ function getAllLightOptions() {
   return list;
 }
 
+function getFieldOptionsWithPresets(fieldKey, presets = []) {
+  const seen = new Set();
+  const list = [];
+  presets.forEach(val => {
+    if (val && !seen.has(val)) {
+      seen.add(val);
+      list.push(val);
+    }
+  });
+  appState.plants.forEach(p => {
+    const val = (p[fieldKey] || '').trim();
+    if (val && !seen.has(val)) {
+      seen.add(val);
+      list.push(val);
+    }
+  });
+  return list;
+}
+
+function getAllGrowthTypeOptions() {
+  return getFieldOptionsWithPresets('growthType', GROWTH_TYPE_PRESETS);
+}
+
+function getAllHumidityOptions() {
+  return getFieldOptionsWithPresets('humidity', HUMIDITY_PRESETS);
+}
+
+function getAllAirflowOptions() {
+  return getFieldOptionsWithPresets('airflow', AIRFLOW_PRESETS);
+}
+
+function getAllTemperatureOptions() {
+  return getFieldOptionsWithPresets('temperature', TEMPERATURE_PRESETS);
+}
+
 function renderLocationTabs() {
   const container = document.getElementById('locationFilterChips');
   if (!container) return;
@@ -1115,7 +1214,7 @@ function getFilteredAndSortedPlants() {
     if (q) {
       const typeLabel = BOTANICAL_SVGS[p.svgType]?.label || '';
       const logNotes = Array.isArray(p.growthLogs) ? p.growthLogs.map(g => g.note || '').join(' ') : '';
-      const hay = `${p.name || ''} ${typeLabel} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.lightLevel || ''} ${p.waterMethod || ''} ${p.notes || ''} ${logNotes}`.toLowerCase();
+      const hay = `${p.name || ''} ${typeLabel} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.lightLevel || ''} ${p.growthType || ''} ${p.humidity || ''} ${p.airflow || ''} ${p.temperature || ''} ${p.waterMethod || ''} ${p.notes || ''} ${logNotes}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -3846,7 +3945,15 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
         nextValue = trimmedVal;
         isSameAsCurrent = (plant.waterMethod || '').trim() === nextValue;
       } else {
-        const maxMap = { lightLevel: 300, soil: 300, notes: 5000 };
+        const maxMap = {
+          growthType: 100,
+          lightLevel: 300,
+          humidity: 300,
+          airflow: 300,
+          temperature: 300,
+          soil: 300,
+          notes: 5000
+        };
         const maxLen = maxMap[key] || 300;
         if (typeof rawVal !== 'string') {
           result.errors.push(`「${plant.name}」の${def.label}(${key})が文字列ではありません`);
@@ -4423,6 +4530,10 @@ function finalizePlantFormOpen() {
   renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions());
   renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
   renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
+  renderFieldSuggestions('formGrowthTypeSuggestions', 'formGrowthType', getAllGrowthTypeOptions());
+  renderFieldSuggestions('formHumiditySuggestions', 'formHumidity', getAllHumidityOptions());
+  renderFieldSuggestions('formAirflowSuggestions', 'formAirflow', getAllAirflowOptions());
+  renderFieldSuggestions('formTemperatureSuggestions', 'formTemperature', getAllTemperatureOptions());
   renderSvgSelector();
   openNativeDialog('formModal');
 }
@@ -4432,6 +4543,10 @@ function applyTemplateFieldsToForm(plant) {
   document.getElementById('formLocation').value = plant.location && plant.location !== '未設定' ? plant.location : '';
   document.getElementById('formSoil').value = plant.soil || '';
   document.getElementById('formLight').value = plant.lightLevel || '';
+  document.getElementById('formGrowthType').value = plant.growthType || '';
+  document.getElementById('formHumidity').value = plant.humidity || '';
+  document.getElementById('formAirflow').value = plant.airflow || '';
+  document.getElementById('formTemperature').value = plant.temperature || '';
   document.getElementById('formWaterInterval').value = plant.waterIntervalDays || '';
   document.getElementById('formWaterMethod').value = plant.waterMethod || '通常水やり';
   document.getElementById('formShop').value = plant.shop || '';
@@ -4595,6 +4710,10 @@ async function savePlantForm(event) {
     const location = document.getElementById('formLocation').value.trim() || '未設定';
     const soil = document.getElementById('formSoil').value.trim();
     const lightLevel = document.getElementById('formLight').value.trim();
+    const growthType = document.getElementById('formGrowthType').value.trim();
+    const humidity = document.getElementById('formHumidity').value.trim();
+    const airflow = document.getElementById('formAirflow').value.trim();
+    const temperature = document.getElementById('formTemperature').value.trim();
     const waterIntervalDays = document.getElementById('formWaterInterval').value
       ? Number(document.getElementById('formWaterInterval').value)
       : null;
@@ -4633,6 +4752,10 @@ async function savePlantForm(event) {
         location,
         soil,
         lightLevel,
+        growthType,
+        humidity,
+        airflow,
+        temperature,
         waterIntervalDays,
         waterMethod,
         purchaseDate,
@@ -4675,6 +4798,10 @@ async function savePlantForm(event) {
         location,
         soil,
         lightLevel,
+        growthType,
+        humidity,
+        airflow,
+        temperature,
         waterIntervalDays,
         waterMethod,
         purchaseDate,
@@ -4935,6 +5062,10 @@ function validatePlantRecords(records) {
       location: readStr(record.location, `${name}の置き場所`, 200),
       soil: readStr(record.soil, `${name}の用土`, 300),
       lightLevel: readStr(record.lightLevel, `${name}の光量`, 300),
+      growthType: readStr(record.growthType, `${name}の生育型`, 100),
+      humidity: readStr(record.humidity, `${name}の湿度・葉水`, 300),
+      airflow: readStr(record.airflow, `${name}の風通し・送風`, 300),
+      temperature: readStr(record.temperature, `${name}の耐寒・適温`, 300),
       waterIntervalDays: readNum(record.waterIntervalDays, `${name}の水やり頻度`),
       waterMethod: readStr(record.waterMethod, `${name}の水やり方法`, 100),
       purchaseDate: readDate(record.purchaseDate, `${name}の購入日`),
