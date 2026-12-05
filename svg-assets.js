@@ -161,9 +161,9 @@ const BOTANICAL_SVGS = {
           <stop offset="100%" stop-color="#88AE8B" stop-opacity="0.9"/>
         </linearGradient>
       </defs>
-      <path d="M21.5 35.5C18.5 22.5 19.5 10 26.2 10C30 10 32 14 32 17.5C32 14 34 10 37.8 10C44.5 10 45.5 22.5 42.5 35.5Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M32 17.5V21" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M18.5 34.5H45.5L42.2 52.3A2 2 0 0 1 40.25 54H23.75A2 2 0 0 1 21.8 52.3L18.5 34.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M22.5 27.5C20.5 20 22 13 27.2 13C30 13 31.4 15.2 32 17.5C32.6 15.2 34 13 36.8 13C42 13 43.5 20 41.5 27.5Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 17.5V20" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M18 26.5H46L42.5 49.3A2 2 0 0 1 40.55 51H23.45A2 2 0 0 1 21.5 49.3L18 26.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   agave: {
@@ -180,14 +180,13 @@ const BOTANICAL_SVGS = {
   cactus: {
     label: '球体多肉',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M21 39.5C17 34.5 17 22 22 15.5C25 11.8 28.5 10.8 32 10.8C35.5 10.8 39 11.8 42 15.5C47 22 47 34.5 43 39.5Z" fill="#88AE8B" fill-opacity="0.78" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M32 11.5V39.5" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
-      <path d="M26 39.5C23.5 31 24.5 19.5 30 11.4" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
-      <path d="M38 39.5C40.5 31 39.5 19.5 34 11.4" stroke="#3A5A40" stroke-width="1.25" stroke-opacity="0.55" stroke-linecap="round"/>
-      <path d="M20.5 22.5C24.5 24 39.5 24 43.5 22.5" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.32" stroke-linecap="round"/>
-      <path d="M19.5 29.5C24 31 40 31 44.5 29.5" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.32" stroke-linecap="round"/>
-      <circle cx="32" cy="11.5" r="1.5" fill="#EBC7B7" stroke="#3A5A40" stroke-width="1.1"/>
-      <path d="M19.5 39.5H44.5L41.8 52.5A1.8 1.8 0 0 1 40.05 54H23.95A1.8 1.8 0 0 1 22.2 52.5L19.5 39.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M22.5 28.5C20.8 24 21.8 17.2 26 14.4C27.8 13.3 29.9 13 32 13C34.1 13 36.2 13.3 38 14.4C42.2 17.2 43.2 24 41.5 28.5Z" fill="#88AE8B" fill-opacity="0.78" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 13.2V28" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M26.8 28C25.5 23 26.5 16.8 30.2 13.4" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M37.2 28C38.5 23 37.5 16.8 33.8 13.4" stroke="#3A5A40" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+      <path d="M22.8 20.5C26 21.8 38 21.8 41.2 20.5" stroke="#3A5A40" stroke-width="1.1" stroke-opacity="0.32" stroke-linecap="round"/>
+      <path d="M22.5 24.5C26 25.6 38 25.6 41.5 24.5" stroke="#3A5A40" stroke-width="1.1" stroke-opacity="0.32" stroke-linecap="round"/>
+      <path d="M18 28H46L42.5 49.3A2 2 0 0 1 40.55 51H23.45A2 2 0 0 1 21.5 49.3L18 28Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   caudex: {
