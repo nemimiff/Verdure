@@ -26,7 +26,7 @@ const SPEC_DEFINITIONS = [
       return `${plant.lastRepotted} (${days === 0 ? '今日' : `${days}日前`})`;
     }
   },
-  { key: 'lightLevel', id: 'specLight', label: '光量・ライト' },
+  { key: 'lightLevel', id: 'specLight', label: '光量目安' },
   { key: 'soil', id: 'specSoil', label: '用土・鉢' },
   {
     key: 'waterIntervalDays',
@@ -36,7 +36,7 @@ const SPEC_DEFINITIONS = [
       ? `${plant.waterIntervalDays}日ごと / ${plant.waterMethod || '通常'}`
       : (plant.waterMethod || '未設定')
   },
-  { key: 'shop', id: 'specShop', label: '購入店・入手先' },
+  { key: 'shop', id: 'specShop', label: '購入店' },
   {
     key: 'price',
     id: 'specPrice',
@@ -136,28 +136,11 @@ const MATERIAL_DEFS = {
 };
 
 const CALENDAR_TASK_DEFS = {
-  repot:      { label: '植替', cellClass: 'bg-sage-500/80',  btnActiveClass: 'bg-sage-600 text-white border-sage-600' },
-  fertilizer: { label: '肥料', cellClass: 'bg-rose-400/80',  btnActiveClass: 'bg-rose-500 text-white border-rose-500' },
-  prune:      { label: '剪定', cellClass: 'bg-amber-400/80', btnActiveClass: 'bg-amber-500 text-white border-amber-500' },
-  dormant:    { label: '休眠',     cellClass: 'bg-stone-400/80', btnActiveClass: 'bg-stone-500 text-white border-stone-500' }
+  repot:      { label: '植替え', cellClass: 'bg-sage-500/80',  btnActiveClass: 'bg-sage-600 text-white border-sage-600' },
+  fertilizer: { label: '肥料',   cellClass: 'bg-rose-400/80',  btnActiveClass: 'bg-rose-500 text-white border-rose-500' },
+  prune:      { label: '剪定',   cellClass: 'bg-amber-400/80', btnActiveClass: 'bg-amber-500 text-white border-amber-500' },
+  dormant:    { label: '休眠',   cellClass: 'bg-stone-400/80', btnActiveClass: 'bg-stone-500 text-white border-stone-500' }
 };
-
-const LOCATION_PRESETS = [
-  'ライト棚・直下',
-  'ライト棚・周辺',
-  '窓際・室内',
-  'キッチンレール',
-  'ダイニングレール',
-  'ベランダ・屋外'
-];
-
-const SOIL_PRESETS = [
-  '無機質土・スリット鉢',
-  '無機質土・プレステラ',
-  'ベラボン / ねこチップ',
-  '観葉植物ブレンド土',
-  '水苔・板付け'
-];
 
 const LOG_TAGS = {
   growth:   { label: '成長記録', badgeClass: 'bg-sage-100 text-sage-800' },
@@ -538,6 +521,10 @@ function createLucideIcon(name, className = '') {
 }
 
 function initializeIconPlaceholders() {
+  const brandWrap = document.getElementById('brandLogoWrap');
+  if (brandWrap && typeof BRAND_LOGO_SVG === 'string') {
+    appendBotanicalSvg(brandWrap, BRAND_LOGO_SVG);
+  }
   document.querySelectorAll('span[data-icon]').forEach(element => {
     const iconName = element.dataset.icon;
     const iconClasses = element.dataset.iconClass || '';
@@ -634,12 +621,6 @@ function getAllLocationOptions() {
       list.push(loc);
     }
   });
-  LOCATION_PRESETS.forEach(loc => {
-    if (!seen.has(loc)) {
-      seen.add(loc);
-      list.push(loc);
-    }
-  });
   return list;
 }
 
@@ -653,10 +634,17 @@ function getAllSoilOptions() {
       list.push(soil);
     }
   });
-  SOIL_PRESETS.forEach(soil => {
-    if (!seen.has(soil)) {
-      seen.add(soil);
-      list.push(soil);
+  return list;
+}
+
+function getAllLightOptions() {
+  const seen = new Set();
+  const list = [];
+  appState.plants.forEach(p => {
+    const light = (p.lightLevel || '').trim();
+    if (light && !seen.has(light)) {
+      seen.add(light);
+      list.push(light);
     }
   });
   return list;
@@ -946,7 +934,7 @@ function createPlantCard(plant) {
 
   const quickLogBtn = createElement('button', 'ui-btn ui-md ui-sage-soft card-action');
   quickLogBtn.type = 'button';
-  quickLogBtn.title = '写真やひとことメモをサッと追加';
+  quickLogBtn.title = '育成ログを追加';
   quickLogBtn.append(
     createLucideIcon('square-pen'),
     createElement('span', '', '記録')
@@ -1350,7 +1338,7 @@ function populateBatchEditLocationSelect() {
   if (!select) return;
   select.replaceChildren();
 
-  const placeholder = createElement('option', '', '-- 移動先・統一する場所を選択 --');
+  const placeholder = createElement('option', '', '-- 置き場所を選択 --');
   placeholder.value = '';
   select.appendChild(placeholder);
 
@@ -1379,7 +1367,7 @@ async function submitBatchLocation() {
       ? document.getElementById('batchEditLocationInput').value.trim()
       : selectVal.trim();
     if (!newLoc) {
-      showToast('移動先・統一する場所名を入力してください');
+      showToast('置き場所を入力してください');
       return;
     }
     const autoLog = document.getElementById('batchEditLocationAutoLog').checked;
@@ -1423,7 +1411,7 @@ function populateBatchCalendarCopySelect() {
   const wrap = document.getElementById('batchEditCalendarCopyWrap');
   const select = document.getElementById('batchEditCalendarCopySelect');
   if (!select) return;
-  select.replaceChildren(createElement('option', '', '-- 株を選んでカレンダーを読み込む --'));
+  select.replaceChildren(createElement('option', '', '-- 株を選択 --'));
   select.firstChild.value = '';
 
   let count = 0;
@@ -1582,6 +1570,24 @@ function renderDetailCalendar(plant) {
   grid.replaceChildren(table);
 }
 
+function getPlantPhotoGallery(plant) {
+  const items = [];
+  const logs = getSortedGrowthLogs(plant);
+  logs.forEach(entry => {
+    const photos = getLogPhotos(entry);
+    if (!photos.length) return;
+    const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
+    photos.forEach((src, photoIdx) => {
+      const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
+      items.push({
+        src,
+        caption: `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim()
+      });
+    });
+  });
+  return items;
+}
+
 function populateDetailModal(plantId) {
   const plant = appState.plants.find(p => p.id === plantId);
   if (!plant) return;
@@ -1682,6 +1688,16 @@ function populateDetailModal(plantId) {
 
   const logs = getSortedGrowthLogs(plant);
   const photoLogs = logs.filter(g => getLogPhotos(g).length > 0);
+  const galleryItems = getPlantPhotoGallery(plant);
+  const logStartIndexMap = new Map();
+  let runningPhotoIdx = 0;
+  logs.forEach(entry => {
+    const photos = getLogPhotos(entry);
+    if (photos.length > 0) {
+      logStartIndexMap.set(entry.id, runningPhotoIdx);
+      runningPhotoIdx += photos.length;
+    }
+  });
   document.getElementById('growthCountBadge').textContent = `(${logs.length}件)`;
 
   const compSec = document.getElementById('growthComparisonSection');
@@ -1693,6 +1709,8 @@ function populateDetailModal(plantId) {
     const firstImg = document.getElementById('compareFirstImg');
     firstImg.src = getLogPhotos(first)[0];
     firstImg.dataset.caption = `BEFORE (${first.date}) ${first.note || ''}`.trim();
+    firstImg.dataset.plantId = plant.id;
+    firstImg.dataset.photoIndex = '0';
     document.getElementById('compareFirstDate').textContent = first.date;
     document.getElementById('compareFirstNote').textContent = first.note || '初回記録';
 
@@ -1700,6 +1718,8 @@ function populateDetailModal(plantId) {
     const latestImg = document.getElementById('compareLatestImg');
     latestImg.src = latestPhotos[latestPhotos.length - 1];
     latestImg.dataset.caption = `NOW (${latest.date}) ${latest.note || ''}`.trim();
+    latestImg.dataset.plantId = plant.id;
+    latestImg.dataset.photoIndex = String(Math.max(0, galleryItems.length - 1));
     document.getElementById('compareLatestDate').textContent = latest.date;
     document.getElementById('compareLatestNote').textContent = latest.note || '最新記録';
 
@@ -1718,7 +1738,7 @@ function populateDetailModal(plantId) {
     timelineGrid.appendChild(createElement(
       'div',
       'py-8 text-center text-xs text-gray-400 border border-dashed border-stoneborder rounded-2xl',
-      'まだ育成ログがありません。上のフォームから写真やひとことメモを記録してみましょう。'
+      'まだ育成ログがありません。上のフォームから写真やメモを記録してみましょう。'
     ));
     return;
   }
@@ -1797,11 +1817,14 @@ function populateDetailModal(plantId) {
     if (photos.length > 0) {
       const imgWrap = createElement('div', photos.length === 1 ? 'mt-2' : 'mt-2 flex flex-wrap gap-1.5');
       const thumbSize = photos.length === 1 ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-20 h-20 sm:w-24 sm:h-24';
+      const basePhotoIdx = logStartIndexMap.get(entry.id) ?? 0;
       photos.forEach((src, photoIdx) => {
         const image = createElement('img', `${thumbSize} rounded-xl object-cover border border-stoneborder cursor-zoom-in shadow-2xs`);
         image.src = src;
         image.alt = 'Growth log';
         image.dataset.action = 'viewImageFullscreen';
+        image.dataset.plantId = plant.id;
+        image.dataset.photoIndex = String(basePhotoIdx + photoIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
         image.dataset.caption = `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
@@ -2029,7 +2052,8 @@ function updateGrowthTagFormUI() {
     dynamicBox.classList.remove('hidden');
     dynamicBox.appendChild(createElement('label', 'block text-[11px] font-semibold text-charcoal', '新しい用土・鉢（変更すると基本情報にも反映）'));
 
-    const select = createElement('select', 'ui-field ui-md');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
+    const select = createElement('select', 'ui-field');
     select.id = 'growthRepotSoilSelect';
     const emptyOpt = createElement('option', '', '-- 未設定 --');
     emptyOpt.value = '';
@@ -2069,7 +2093,8 @@ function updateGrowthTagFormUI() {
     });
     customInput.addEventListener('input', syncSoilNote);
 
-    dynamicBox.append(select, customInput);
+    selectWrap.append(select, createLucideIcon('chevron-down', 'ui-select-chevron'));
+    dynamicBox.append(selectWrap, customInput);
     return;
   }
 
@@ -2078,7 +2103,8 @@ function updateGrowthTagFormUI() {
     dynamicBox.classList.remove('hidden');
     dynamicBox.appendChild(createElement('label', 'block text-[11px] font-semibold text-charcoal', `移動先の置き場所（現在: ${currentLoc}）`));
 
-    const select = createElement('select', 'ui-field ui-md');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
+    const select = createElement('select', 'ui-field');
     select.id = 'growthMoveLocationSelect';
     const emptyOpt = createElement('option', '', '-- 移動先を選択 --');
     emptyOpt.value = '';
@@ -2119,7 +2145,8 @@ function updateGrowthTagFormUI() {
     });
     customInput.addEventListener('input', syncLocNote);
 
-    dynamicBox.append(select, customInput);
+    selectWrap.append(select, createLucideIcon('chevron-down', 'ui-select-chevron'));
+    dynamicBox.append(selectWrap, customInput);
     return;
   }
 
@@ -2242,7 +2269,7 @@ async function addGrowthLogEntry() {
     }
 
     if (appState.tempGrowthPhotos.length === 0 && !noteVal) {
-      showToast('写真またはひとことメモを入力してください');
+      showToast('写真またはメモを入力してください');
       return;
     }
 
@@ -2482,7 +2509,7 @@ async function submitQuickLog() {
     const noteVal = document.getElementById('quickLogNoteInput').value.trim();
 
     if (appState.tempQuickLogPhotos.length === 0 && !noteVal) {
-      showToast('写真またはひとことメモを入力してください');
+      showToast('写真またはメモを入力してください');
       return;
     }
 
@@ -2641,6 +2668,27 @@ function readFormCalendarData() {
   return readCalendarEditorData('formCalendarGrid');
 }
 
+function renderFieldSuggestions(containerId, inputId, options) {
+  const container = document.getElementById(containerId);
+  const input = document.getElementById(inputId);
+  if (!container || !input) return;
+  container.replaceChildren();
+  if (!options.length) {
+    container.classList.add('hidden');
+    return;
+  }
+  container.classList.remove('hidden');
+  options.forEach(val => {
+    const chip = createElement('button', 'ui-btn ui-sm', val);
+    chip.type = 'button';
+    chip.addEventListener('click', () => {
+      input.value = val;
+      input.focus();
+    });
+    container.appendChild(chip);
+  });
+}
+
 function openPlantFormModal(editPlantId = null) {
   const form = document.getElementById('plantForm');
   form.reset();
@@ -2684,6 +2732,9 @@ function openPlantFormModal(editPlantId = null) {
     }
   }
 
+  renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions());
+  renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
+  renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
   renderSvgSelector();
   document.getElementById('formModal').classList.remove('hidden');
 }
@@ -3210,7 +3261,12 @@ const imageViewerState = {
   dragStartX: 0,
   dragStartY: 0,
   initialPinchDistance: 0,
-  initialPinchScale: 1
+  initialPinchScale: 1,
+  items: [],
+  currentIndex: -1,
+  swipeStartX: 0,
+  swipeStartY: 0,
+  swipeActive: false
 };
 
 function applyImageTransform(animate = false) {
@@ -3252,31 +3308,79 @@ function resetImageZoom() {
   applyImageTransform(true);
 }
 
-function viewImageFullscreen(event) {
-  const target = event?.target;
-  const imgSrc = target?.src;
-  if (!imgSrc) return;
+function renderViewerCurrentImage() {
+  const item = imageViewerState.items[imageViewerState.currentIndex];
+  if (!item) return;
 
   const viewerImg = document.getElementById('imageViewerImg');
   const captionEl = document.getElementById('imageViewerCaption');
-  viewerImg.src = imgSrc;
+  const counterEl = document.getElementById('imageViewerCounter');
+  const prevBtn = document.getElementById('imageViewerPrevBtn');
+  const nextBtn = document.getElementById('imageViewerNextBtn');
 
-  const caption = target.dataset?.caption || '';
-  if (caption) {
-    captionEl.textContent = caption;
+  viewerImg.src = item.src;
+  if (item.caption) {
+    captionEl.textContent = item.caption;
     captionEl.classList.remove('hidden');
   } else {
     captionEl.textContent = '';
     captionEl.classList.add('hidden');
   }
 
+  const total = imageViewerState.items.length;
+  const idx = imageViewerState.currentIndex;
+  if (counterEl) {
+    if (total > 1) {
+      counterEl.textContent = `${idx + 1} / ${total}`;
+      counterEl.classList.remove('hidden');
+    } else {
+      counterEl.classList.add('hidden');
+    }
+  }
+  prevBtn?.classList.toggle('hidden', total <= 1 || idx <= 0);
+  nextBtn?.classList.toggle('hidden', total <= 1 || idx >= total - 1);
+
   resetImageZoom();
+}
+
+function stepViewerImage(delta) {
+  const nextIdx = imageViewerState.currentIndex + delta;
+  if (nextIdx < 0 || nextIdx >= imageViewerState.items.length) return;
+  imageViewerState.currentIndex = nextIdx;
+  renderViewerCurrentImage();
+}
+
+function viewImageFullscreen(event) {
+  const target = event?.target;
+  const imgSrc = target?.src;
+  if (!imgSrc) return;
+
+  const plantId = target.dataset?.plantId;
+  const plant = plantId ? appState.plants.find(p => p.id === plantId) : null;
+  const gallery = plant ? getPlantPhotoGallery(plant) : [];
+
+  if (gallery.length > 0) {
+    const requestedIdx = Number(target.dataset?.photoIndex);
+    imageViewerState.items = gallery;
+    imageViewerState.currentIndex =
+      Number.isInteger(requestedIdx) && requestedIdx >= 0 && requestedIdx < gallery.length
+        ? requestedIdx
+        : Math.max(0, gallery.findIndex(item => item.src === imgSrc));
+  } else {
+    imageViewerState.items = [{ src: imgSrc, caption: target.dataset?.caption || '' }];
+    imageViewerState.currentIndex = 0;
+  }
+
+  renderViewerCurrentImage();
   document.getElementById('imageViewerModal').classList.remove('hidden');
 }
 
 function closeImageViewer() {
   document.getElementById('imageViewerModal').classList.add('hidden');
   document.getElementById('imageViewerImg').src = '';
+  imageViewerState.items = [];
+  imageViewerState.currentIndex = -1;
+  imageViewerState.swipeActive = false;
   resetImageZoom();
 }
 
@@ -3328,10 +3432,18 @@ function initializeImageViewerEvents() {
       imageViewerState.initialPinchDistance = Math.hypot(dx, dy);
       imageViewerState.initialPinchScale = imageViewerState.scale;
       imageViewerState.isDragging = false;
-    } else if (e.touches.length === 1 && imageViewerState.scale > 1) {
-      imageViewerState.isDragging = true;
-      imageViewerState.dragStartX = e.touches[0].clientX - imageViewerState.translateX;
-      imageViewerState.dragStartY = e.touches[0].clientY - imageViewerState.translateY;
+      imageViewerState.swipeActive = false;
+    } else if (e.touches.length === 1) {
+      if (imageViewerState.scale > 1) {
+        imageViewerState.isDragging = true;
+        imageViewerState.swipeActive = false;
+        imageViewerState.dragStartX = e.touches[0].clientX - imageViewerState.translateX;
+        imageViewerState.dragStartY = e.touches[0].clientY - imageViewerState.translateY;
+      } else if (imageViewerState.items.length > 1) {
+        imageViewerState.swipeActive = true;
+        imageViewerState.swipeStartX = e.touches[0].clientX;
+        imageViewerState.swipeStartY = e.touches[0].clientY;
+      }
     }
   }, { passive: true });
 
@@ -3352,6 +3464,14 @@ function initializeImageViewerEvents() {
   }, { passive: false });
 
   stage.addEventListener('touchend', (e) => {
+    if (imageViewerState.swipeActive && e.changedTouches.length === 1 && imageViewerState.scale <= 1) {
+      const dx = e.changedTouches[0].clientX - imageViewerState.swipeStartX;
+      const dy = e.changedTouches[0].clientY - imageViewerState.swipeStartY;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepViewerImage(dx < 0 ? 1 : -1);
+      }
+    }
+    imageViewerState.swipeActive = false;
     imageViewerState.initialPinchDistance = 0;
     imageViewerState.isDragging = e.touches.length === 1 && imageViewerState.scale > 1;
     if (imageViewerState.isDragging) {
@@ -3362,6 +3482,7 @@ function initializeImageViewerEvents() {
   });
 
   stage.addEventListener('touchcancel', () => {
+    imageViewerState.swipeActive = false;
     imageViewerState.initialPinchDistance = 0;
     imageViewerState.isDragging = false;
     applyImageTransform(false);
@@ -3499,6 +3620,8 @@ function initializeUIEvents() {
     applyFormPhotoDate,
     viewImageFullscreen,
     closeImageViewer,
+    prevViewerImage: () => stepViewerImage(-1),
+    nextViewerImage: () => stepViewerImage(1),
     zoomInImage: () => setImageZoom(imageViewerState.scale + 0.5, true),
     zoomOutImage: () => setImageZoom(imageViewerState.scale - 0.5, true),
     resetImageZoom
@@ -3535,6 +3658,17 @@ function initializeUIEvents() {
   });
 
   document.addEventListener('keydown', event => {
+    const viewerOpen = !document.getElementById('imageViewerModal').classList.contains('hidden');
+    if (viewerOpen && event.key === 'ArrowLeft') {
+      event.preventDefault();
+      stepViewerImage(-1);
+      return;
+    }
+    if (viewerOpen && event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepViewerImage(1);
+      return;
+    }
     if (event.key !== 'Escape') return;
     if (!document.getElementById('imageViewerModal').classList.contains('hidden')) {
       closeImageViewer();
