@@ -1645,7 +1645,7 @@ function resetModalScroll(modalOrId) {
   const modal = typeof modalOrId === 'string' ? document.getElementById(modalOrId) : modalOrId;
   if (!modal) return;
   modal.scrollTop = 0;
-  modal.querySelectorAll('.overflow-y-auto').forEach(el => {
+  modal.querySelectorAll('.ui-modal-body, .overflow-y-auto, .overflow-auto').forEach(el => {
     el.scrollTop = 0;
   });
 }
@@ -4183,6 +4183,7 @@ function switchAiAssistTab(tab) {
   document.getElementById('aiAssistTabImport')?.classList.toggle('hidden', isExport);
   document.getElementById('aiAssistFooterExport')?.classList.toggle('hidden', !isExport);
   document.getElementById('aiAssistFooterImport')?.classList.toggle('hidden', isExport);
+  resetModalScroll('aiAssistModal');
 
   const exportBtn = document.getElementById('aiAssistTabBtnExport');
   const importBtn = document.getElementById('aiAssistTabBtnImport');
@@ -5169,6 +5170,9 @@ function validatePlantRecords(records) {
 /********************************************************************
 - 10. FULLSCREEN IMAGE VIEWER (ZOOM & PAN ENGINE)
  ********************************************************************/
+const IMAGE_VIEWER_SLIDE_GAP = 16;
+const IMAGE_VIEWER_SLIDE_MS = 240;
+
 const imageViewerState = {
   scale: 1,
   minScale: 1,
@@ -5184,8 +5188,82 @@ const imageViewerState = {
   currentIndex: -1,
   swipeStartX: 0,
   swipeStartY: 0,
-  swipeActive: false
+  swipeStartTime: 0,
+  swipeActive: false,
+  swipeLocked: null,
+  swipeOffsetX: 0,
+  isSliding: false,
+  pendingSlideDelta: 0,
+  slideTimer: null
 };
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+function clearViewerSlideTimer() {
+  if (imageViewerState.slideTimer !== null) {
+    clearTimeout(imageViewerState.slideTimer);
+    imageViewerState.slideTimer = null;
+  }
+}
+
+function applyTrackOffset(offsetX, animate = false) {
+  const track = document.getElementById('imageViewerTrack');
+  if (!track) return;
+  track.style.transition = animate
+    ? `transform ${IMAGE_VIEWER_SLIDE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
+    : 'none';
+  track.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+}
+
+function finishViewerSlide() {
+  if (!imageViewerState.isSliding) return;
+  clearViewerSlideTimer();
+  const delta = imageViewerState.pendingSlideDelta;
+  imageViewerState.isSliding = false;
+  imageViewerState.pendingSlideDelta = 0;
+  imageViewerState.swipeOffsetX = 0;
+  applyTrackOffset(0, false);
+
+  if (delta !== 0) {
+    const nextIdx = imageViewerState.currentIndex + delta;
+    if (nextIdx >= 0 && nextIdx < imageViewerState.items.length) {
+      imageViewerState.currentIndex = nextIdx;
+      renderViewerCurrentImage();
+    }
+  }
+}
+
+function animateViewerTrackTo(targetX, pendingDelta) {
+  const track = document.getElementById('imageViewerTrack');
+  if (!track || prefersReducedMotion()) {
+    clearViewerSlideTimer();
+    imageViewerState.isSliding = false;
+    imageViewerState.pendingSlideDelta = 0;
+    imageViewerState.swipeOffsetX = 0;
+    applyTrackOffset(0, false);
+    if (pendingDelta !== 0) {
+      const nextIdx = imageViewerState.currentIndex + pendingDelta;
+      if (nextIdx >= 0 && nextIdx < imageViewerState.items.length) {
+        imageViewerState.currentIndex = nextIdx;
+        renderViewerCurrentImage();
+      }
+    }
+    return;
+  }
+
+  clearViewerSlideTimer();
+  if (imageViewerState.swipeOffsetX === 0 && targetX !== 0) {
+    applyTrackOffset(0, false);
+    void track.offsetWidth;
+  }
+  imageViewerState.isSliding = true;
+  imageViewerState.pendingSlideDelta = pendingDelta;
+  imageViewerState.swipeOffsetX = targetX;
+  applyTrackOffset(targetX, true);
+  imageViewerState.slideTimer = setTimeout(finishViewerSlide, IMAGE_VIEWER_SLIDE_MS + 60);
+}
 
 function applyImageTransform(animate = false) {
   const img = document.getElementById('imageViewerImg');
@@ -5218,12 +5296,12 @@ function setImageZoom(nextScale, animate = true) {
   applyImageTransform(animate);
 }
 
-function resetImageZoom() {
+function resetImageZoom(animate = true) {
   imageViewerState.scale = 1;
   imageViewerState.translateX = 0;
   imageViewerState.translateY = 0;
   imageViewerState.isDragging = false;
-  applyImageTransform(true);
+  applyImageTransform(animate);
 }
 
 function renderViewerCurrentImage() {
@@ -5231,12 +5309,38 @@ function renderViewerCurrentImage() {
   if (!item) return;
 
   const viewerImg = document.getElementById('imageViewerImg');
+  const prevImg = document.getElementById('imageViewerPrevImg');
+  const nextImg = document.getElementById('imageViewerNextImg');
   const captionEl = document.getElementById('imageViewerCaption');
   const counterEl = document.getElementById('imageViewerCounter');
   const prevBtn = document.getElementById('imageViewerPrevBtn');
   const nextBtn = document.getElementById('imageViewerNextBtn');
 
+  const total = imageViewerState.items.length;
+  const idx = imageViewerState.currentIndex;
+
   viewerImg.src = item.src;
+  if (prevImg) {
+    const prevItem = idx > 0 ? imageViewerState.items[idx - 1] : null;
+    if (prevItem) {
+      prevImg.src = prevItem.src;
+      prevImg.classList.remove('hidden');
+    } else {
+      prevImg.removeAttribute('src');
+      prevImg.classList.add('hidden');
+    }
+  }
+  if (nextImg) {
+    const nextItem = idx < total - 1 ? imageViewerState.items[idx + 1] : null;
+    if (nextItem) {
+      nextImg.src = nextItem.src;
+      nextImg.classList.remove('hidden');
+    } else {
+      nextImg.removeAttribute('src');
+      nextImg.classList.add('hidden');
+    }
+  }
+
   if (item.caption) {
     captionEl.textContent = item.caption;
     captionEl.classList.remove('hidden');
@@ -5245,8 +5349,6 @@ function renderViewerCurrentImage() {
     captionEl.classList.add('hidden');
   }
 
-  const total = imageViewerState.items.length;
-  const idx = imageViewerState.currentIndex;
   if (counterEl) {
     if (total > 1) {
       counterEl.textContent = `${idx + 1} / ${total}`;
@@ -5258,20 +5360,33 @@ function renderViewerCurrentImage() {
   prevBtn?.classList.toggle('hidden', total <= 1 || idx <= 0);
   nextBtn?.classList.toggle('hidden', total <= 1 || idx >= total - 1);
 
-  resetImageZoom();
+  imageViewerState.swipeOffsetX = 0;
+  applyTrackOffset(0, false);
+  resetImageZoom(false);
 }
 
 function stepViewerImage(delta) {
+  if (imageViewerState.isSliding) {
+    finishViewerSlide();
+  }
   const nextIdx = imageViewerState.currentIndex + delta;
   if (nextIdx < 0 || nextIdx >= imageViewerState.items.length) return;
-  imageViewerState.currentIndex = nextIdx;
-  renderViewerCurrentImage();
+  if (imageViewerState.scale > 1) {
+    resetImageZoom(false);
+  }
+  const stage = document.getElementById('imageViewerStage');
+  const stepDistance = (stage?.clientWidth || window.innerWidth || 360) + IMAGE_VIEWER_SLIDE_GAP;
+  animateViewerTrackTo(delta > 0 ? -stepDistance : stepDistance, delta);
 }
 
 function viewImageFullscreen(event) {
   const target = event?.target;
   const imgSrc = target?.src;
   if (!imgSrc) return;
+
+  clearViewerSlideTimer();
+  imageViewerState.isSliding = false;
+  imageViewerState.pendingSlideDelta = 0;
 
   let gallery = [];
   if (target.dataset?.galleryScope === 'timeline' && appState.timelineGalleryItems.length > 0) {
@@ -5299,11 +5414,27 @@ function viewImageFullscreen(event) {
 }
 
 function resetImageViewerState() {
-  document.getElementById('imageViewerImg').removeAttribute('src');
+  clearViewerSlideTimer();
+  imageViewerState.isSliding = false;
+  imageViewerState.pendingSlideDelta = 0;
+  imageViewerState.swipeActive = false;
+  imageViewerState.swipeLocked = null;
+  imageViewerState.swipeOffsetX = 0;
+  applyTrackOffset(0, false);
+  document.getElementById('imageViewerImg')?.removeAttribute('src');
+  const prevImg = document.getElementById('imageViewerPrevImg');
+  if (prevImg) {
+    prevImg.removeAttribute('src');
+    prevImg.classList.add('hidden');
+  }
+  const nextImg = document.getElementById('imageViewerNextImg');
+  if (nextImg) {
+    nextImg.removeAttribute('src');
+    nextImg.classList.add('hidden');
+  }
   imageViewerState.items = [];
   imageViewerState.currentIndex = -1;
-  imageViewerState.swipeActive = false;
-  resetImageZoom();
+  resetImageZoom(false);
 }
 
 function closeImageViewer() {
@@ -5313,12 +5444,23 @@ function closeImageViewer() {
 
 function initializeImageViewerEvents() {
   const stage = document.getElementById('imageViewerStage');
+  const track = document.getElementById('imageViewerTrack');
   if (!stage) return;
+
+  track?.addEventListener('transitionend', (e) => {
+    if (e.target !== track || e.propertyName !== 'transform') return;
+    if (imageViewerState.isSliding) {
+      finishViewerSlide();
+    }
+  });
 
   stage.addEventListener('dblclick', (e) => {
     e.preventDefault();
+    if (imageViewerState.isSliding) {
+      finishViewerSlide();
+    }
     if (imageViewerState.scale > 1) {
-      resetImageZoom();
+      resetImageZoom(true);
     } else {
       setImageZoom(2.5, true);
     }
@@ -5353,23 +5495,35 @@ function initializeImageViewerEvents() {
   });
 
   stage.addEventListener('touchstart', (e) => {
+    if (imageViewerState.isSliding) {
+      finishViewerSlide();
+    }
     if (e.touches.length === 2) {
+      if (imageViewerState.swipeOffsetX !== 0) {
+        imageViewerState.swipeOffsetX = 0;
+        applyTrackOffset(0, false);
+      }
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       imageViewerState.initialPinchDistance = Math.hypot(dx, dy);
       imageViewerState.initialPinchScale = imageViewerState.scale;
       imageViewerState.isDragging = false;
       imageViewerState.swipeActive = false;
+      imageViewerState.swipeLocked = null;
     } else if (e.touches.length === 1) {
       if (imageViewerState.scale > 1) {
         imageViewerState.isDragging = true;
         imageViewerState.swipeActive = false;
+        imageViewerState.swipeLocked = null;
         imageViewerState.dragStartX = e.touches[0].clientX - imageViewerState.translateX;
         imageViewerState.dragStartY = e.touches[0].clientY - imageViewerState.translateY;
       } else if (imageViewerState.items.length > 1) {
         imageViewerState.swipeActive = true;
+        imageViewerState.swipeLocked = null;
         imageViewerState.swipeStartX = e.touches[0].clientX;
         imageViewerState.swipeStartY = e.touches[0].clientY;
+        imageViewerState.swipeStartTime = Date.now();
+        imageViewerState.swipeOffsetX = 0;
       }
     }
   }, { passive: true });
@@ -5387,18 +5541,46 @@ function initializeImageViewerEvents() {
       imageViewerState.translateX = e.touches[0].clientX - imageViewerState.dragStartX;
       imageViewerState.translateY = e.touches[0].clientY - imageViewerState.dragStartY;
       applyImageTransform(false);
+    } else if (e.touches.length === 1 && imageViewerState.swipeActive && imageViewerState.scale <= 1) {
+      const dx = e.touches[0].clientX - imageViewerState.swipeStartX;
+      const dy = e.touches[0].clientY - imageViewerState.swipeStartY;
+      if (imageViewerState.swipeLocked === null) {
+        if (Math.hypot(dx, dy) < 8) return;
+        imageViewerState.swipeLocked = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'horizontal' : 'vertical';
+      }
+      if (imageViewerState.swipeLocked !== 'horizontal') return;
+      e.preventDefault();
+      const atStart = imageViewerState.currentIndex <= 0 && dx > 0;
+      const atEnd = imageViewerState.currentIndex >= imageViewerState.items.length - 1 && dx < 0;
+      const offsetX = (atStart || atEnd) ? dx * 0.22 : dx;
+      imageViewerState.swipeOffsetX = offsetX;
+      applyTrackOffset(offsetX, false);
     }
   }, { passive: false });
 
   stage.addEventListener('touchend', (e) => {
     if (imageViewerState.swipeActive && e.changedTouches.length === 1 && imageViewerState.scale <= 1) {
       const dx = e.changedTouches[0].clientX - imageViewerState.swipeStartX;
-      const dy = e.changedTouches[0].clientY - imageViewerState.swipeStartY;
-      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        stepViewerImage(dx < 0 ? 1 : -1);
+      const elapsed = Date.now() - imageViewerState.swipeStartTime;
+      const stageWidth = stage.clientWidth || window.innerWidth || 360;
+      const distanceThreshold = Math.min(80, stageWidth * 0.18);
+      const isFlick = Math.abs(dx) >= 24 && elapsed < 260;
+
+      if (imageViewerState.swipeLocked === 'horizontal') {
+        const delta = dx < 0 ? 1 : -1;
+        const canStep =
+          (delta > 0 && imageViewerState.currentIndex < imageViewerState.items.length - 1) ||
+          (delta < 0 && imageViewerState.currentIndex > 0);
+        if (canStep && (Math.abs(dx) >= distanceThreshold || isFlick)) {
+          const stepDistance = stageWidth + IMAGE_VIEWER_SLIDE_GAP;
+          animateViewerTrackTo(delta > 0 ? -stepDistance : stepDistance, delta);
+        } else if (imageViewerState.swipeOffsetX !== 0) {
+          animateViewerTrackTo(0, 0);
+        }
       }
     }
     imageViewerState.swipeActive = false;
+    imageViewerState.swipeLocked = null;
     imageViewerState.initialPinchDistance = 0;
     imageViewerState.isDragging = e.touches.length === 1 && imageViewerState.scale > 1;
     if (imageViewerState.isDragging) {
@@ -5409,7 +5591,11 @@ function initializeImageViewerEvents() {
   });
 
   stage.addEventListener('touchcancel', () => {
+    if (imageViewerState.swipeLocked === 'horizontal' && imageViewerState.swipeOffsetX !== 0) {
+      animateViewerTrackTo(0, 0);
+    }
     imageViewerState.swipeActive = false;
+    imageViewerState.swipeLocked = null;
     imageViewerState.initialPinchDistance = 0;
     imageViewerState.isDragging = false;
     applyImageTransform(false);
@@ -5474,7 +5660,7 @@ function openConfirmDialog(title, message, onConfirm) {
     cleanup();
     onConfirm();
   }, { signal: controller.signal });
-  if (!dialog.open) dialog.showModal();
+  openNativeDialog(dialog);
 }
 
 function showToast(message, persistent = false) {
@@ -5596,7 +5782,7 @@ function initializeUIEvents() {
     nextViewerImage: () => stepViewerImage(1),
     zoomInImage: () => setImageZoom(imageViewerState.scale + 0.5, true),
     zoomOutImage: () => setImageZoom(imageViewerState.scale - 0.5, true),
-    resetImageZoom
+    resetImageZoom: () => resetImageZoom(true)
   };
 
   function debounce(func, delay = 150) {
