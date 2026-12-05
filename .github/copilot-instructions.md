@@ -2,6 +2,7 @@
 
 ## アーキテクチャ・技術制約
 - **環境・構成**: Windows（VS Code）。Node.js・ビルドツール・外部 `.exe` は導入せず、GitHub Pages で動作する Vanilla HTML / CSS（ローカルTailwind）/ JS 構成を維持する。ファイル参照は相対パス（`./`）を使う。
+- **使用アセット・バージョン**: Tailwind CSS **v3.4.17**（`./vendor/tailwindcss-3.4.17.js`、v4 専用クラス `shadow-xs` / `shadow-2xs` / `backdrop-blur-xs` 等は動作しないため禁止し、`shadow-sm` / `backdrop-blur-sm` を使用）、`./tailwind-config.js`、ローカルフォント `./fonts/ZenKakuGothicNew-{Regular,Medium,Bold}.ttf`、`./svg-assets.js`、`./favicon.svg`、`./manifest.json`、`./sw.js`、IndexedDB（`BotanicalLogDB` v1）。
 - **プライバシー・ローカル完結**: 開発者本人の単一ブラウザ利用（ポリフィルや過剰な互換処理は不要）。プライバシー保護のため、データは端末内（IndexedDB とローカル JSON）に完全完結させ、外部API通信・外部CDN読み込み・勝手な `localStorage` 利用は一切行わない。
 - **CSP・責務分離**: `index.html` の `script-src 'self'` 制約に従い、インラインJS・`onclick` 属性・`innerHTML` による生文字列挿入を禁止する。イベントは `app.js` の `data-action` 属性委譲または `addEventListener` で実装し、DOM描画は既存ヘルパー（`createElement` 等）を使う。
 - **既存ロジック保護**: `appState` の設計を踏襲し、`dbLoadError` によるDB上書き防止ロジック、および `validatePlantRecords` の旧JSON互換性を壊さない。
