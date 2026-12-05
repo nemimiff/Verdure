@@ -778,12 +778,15 @@ function createElement(tagName, className = '', text = null) {
   return element;
 }
 
-function createLucideIcon(name, className = '') {
+const lucidePathCache = new Map();
+const botanicalSvgCache = new Map();
+
+function createLucideIcon(name, className = '', strokeWidth = '2') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-width', String(strokeWidth));
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
@@ -792,15 +795,20 @@ function createLucideIcon(name, className = '') {
 
   const paths = ICON_PATHS[name];
   if (paths) {
-    const parsed = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg">${paths}</svg>`,
-      'image/svg+xml'
-    );
-    if (parsed.documentElement.tagName === 'svg') {
-      Array.from(parsed.documentElement.childNodes).forEach(node => {
-        svg.appendChild(document.importNode(node, true));
-      });
+    let cachedNodes = lucidePathCache.get(name);
+    if (!cachedNodes) {
+      const parsed = new DOMParser().parseFromString(
+        `<svg xmlns="http://www.w3.org/2000/svg">${paths}</svg>`,
+        'image/svg+xml'
+      );
+      cachedNodes = parsed.documentElement.tagName === 'svg'
+        ? Array.from(parsed.documentElement.childNodes).map(node => document.importNode(node, true))
+        : [];
+      lucidePathCache.set(name, cachedNodes);
     }
+    cachedNodes.forEach(node => {
+      svg.appendChild(node.cloneNode(true));
+    });
   }
   return svg;
 }
@@ -813,18 +821,26 @@ function initializeIconPlaceholders() {
   document.querySelectorAll('span[data-icon]').forEach(element => {
     const iconName = element.dataset.icon;
     const iconClasses = element.dataset.iconClass || '';
+    const iconStroke = element.dataset.iconStroke || '2';
     if (iconName && ICON_PATHS[iconName]) {
-      element.replaceWith(createLucideIcon(iconName, iconClasses));
+      element.replaceWith(createLucideIcon(iconName, iconClasses, iconStroke));
     }
   });
 }
 
 function appendBotanicalSvg(container, svgMarkup) {
-  const parsed = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
-  if (parsed.documentElement.tagName !== 'svg') {
-    throw new Error('Invalid built-in botanical SVG');
+  let templateSvg = botanicalSvgCache.get(svgMarkup);
+  if (!templateSvg) {
+    const parsed = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+    if (parsed.documentElement.tagName !== 'svg') {
+      throw new Error('Invalid built-in botanical SVG');
+    }
+    templateSvg = document.importNode(parsed.documentElement, true);
+    botanicalSvgCache.set(svgMarkup, templateSvg);
   }
-  const svgEl = document.importNode(parsed.documentElement, true);
+  const svgEl = templateSvg.cloneNode(true);
+  svgEl.setAttribute('aria-hidden', 'true');
+  svgEl.setAttribute('focusable', 'false');
   const idElements = svgEl.querySelectorAll('[id]');
   if (idElements.length > 0) {
     const suffix = `_${++svgUniqueCounter}`;
@@ -2301,7 +2317,7 @@ function populateDetailModal(plantId) {
   if (reversed.length === 0) {
     const emptyBox = createElement('div', 'py-8 px-4 text-center bg-canvas border border-dashed border-stoneborder rounded-2xl space-y-2');
     const emptyIcon = createElement('div', 'w-10 h-10 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5'));
+    emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5', '1.75'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', 'まだ育成ログがありません'),
@@ -3087,7 +3103,7 @@ function renderTimelineModal() {
     loadMoreWrap?.classList.add('hidden');
     const emptyBox = createElement('div', 'py-10 px-4 text-center bg-canvas border border-dashed border-stoneborder rounded-2xl space-y-2.5');
     const emptyIcon = createElement('div', 'w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6'));
+    emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6', '1.65'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', allEntries.length === 0 ? 'まだ育成ログがありません' : '条件に一致する育成ログがありません'),
