@@ -261,5 +261,9 @@ const LOG_TAG_SVGS = {
     <circle cx="17.8" cy="26.75" r="1.4" fill="#3A5A40"/>
     <circle cx="22.8" cy="28.25" r="1.1" fill="#3A5A40"/>
     <circle cx="21.2" cy="24.25" r="1" fill="#3A5A40"/>
+  </svg>`,
+  dormant: `<svg viewBox="0 0 40 40" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M26.5 24.5A10.5 10.5 0 0 1 15.5 10a10.5 10.5 0 1 0 14.5 14.5 10.4 10.4 0 0 1-3.5 0Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M25 11.5h5l-4.5 5h4.5" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`
 };

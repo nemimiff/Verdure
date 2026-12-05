@@ -5,7 +5,7 @@ tailwind.config = {
         sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
       },
       colors: {
-        canvas: '#F2F2EE',
+        canvas: '#F6F7F6',
         surface: '#FFFFFF',
         sage: {
           50: '#F2F5F3',

@@ -169,10 +169,10 @@ const MATERIAL_DEFS = {
 };
 
 const CALENDAR_TASK_DEFS = {
-  repot:      { label: '植替え', cellClass: 'bg-sage-500/80',    btnActiveClass: 'bg-sage-600 text-white' },
-  fertilizer: { label: '肥料',   cellClass: 'bg-terracotta/75',  btnActiveClass: 'bg-terracotta text-white' },
-  prune:      { label: '剪定',   cellClass: 'bg-amber-500/75',   btnActiveClass: 'bg-amber-600 text-white' },
-  dormant:    { label: '休眠',   cellClass: 'bg-charcoal/35',    btnActiveClass: 'bg-charcoal/75 text-white' }
+  repot:      { label: '植替え', svgKey: 'repot',    cellClass: 'bg-sage-500/80',    btnActiveClass: 'bg-sage-600 text-white' },
+  fertilizer: { label: '肥料',   svgKey: 'material', cellClass: 'bg-terracotta/75',  btnActiveClass: 'bg-terracotta text-white' },
+  prune:      { label: '剪定',   svgKey: 'cut',      cellClass: 'bg-amber-500/75',   btnActiveClass: 'bg-amber-600 text-white' },
+  dormant:    { label: '休眠',   svgKey: 'dormant',  cellClass: 'bg-charcoal/35',    btnActiveClass: 'bg-charcoal/75 text-white' }
 };
 
 const AI_PATCH_FORMAT = 'verdure-plant-info-v1';
@@ -1300,7 +1300,7 @@ function createPlantCard(plant) {
   }
 
   const isBatchSelected = appState.batchSelectedIds.has(plant.id);
-  const card = createElement('article', `group bg-surface rounded-2xl transition-all duration-200 flex flex-col overflow-hidden ${
+  const card = createElement('article', `group bg-canvas rounded-2xl transition-all duration-200 flex flex-col overflow-hidden ${
     isBatchSelected ? 'ring-2 ring-sage-600' : ''
   }${appState.batchMode ? ' cursor-pointer' : ''}`);
   card.id = `card_${plant.id}`;
@@ -1323,7 +1323,7 @@ function createPlantCard(plant) {
 
   // 一括操作モード時のみ選択チェックを左上に表示
   if (appState.batchMode) {
-    const checkWrap = createElement('div', `absolute top-2 left-2 w-6 h-6 rounded-lg ${isBatchSelected ? 'bg-sage-600 text-white' : 'bg-surface/90 backdrop-blur-sm text-charcoal/45'} flex items-center justify-center pointer-events-none`);
+    const checkWrap = createElement('div', `absolute top-2 left-2 w-6 h-6 rounded-lg ${isBatchSelected ? 'bg-sage-600 text-white' : 'bg-surface/90 backdrop-blur-sm text-charcoal/50'} flex items-center justify-center pointer-events-none`);
     checkWrap.appendChild(createLucideIcon('check', 'w-3.5 h-3.5'));
     visual.appendChild(checkWrap);
   }
@@ -1342,8 +1342,8 @@ function createPlantCard(plant) {
   const body = createElement('div', 'px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
   const details = createElement('div', 'space-y-1.5 min-w-0');
 
-  // 1行目: [品種SVGアイコン] 植物名
-  const titleRow = createElement('div', 'flex items-center gap-1.5 min-w-0 cursor-pointer');
+  // 1行目: [品種SVGアイコン] 植物名（下のメタ行と左軸・隙間感を統一）
+  const titleRow = createElement('div', 'flex items-center gap-0.5 min-w-0 cursor-pointer');
   titleRow.addEventListener('click', event => {
     event.stopPropagation();
     if (appState.batchMode) {
@@ -1352,7 +1352,7 @@ function createPlantCard(plant) {
     }
     openDetailModal(plant.id);
   });
-  const titleSvg = createElement('span', 'w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 inline-flex items-center justify-center');
+  const titleSvg = createElement('span', 'w-4 h-4 sm:w-[18px] sm:h-[18px] -ml-0.5 shrink-0 inline-flex items-center justify-center');
   titleSvg.title = svgInfo.label;
   appendBotanicalSvg(titleSvg, svgInfo.svg);
   const name = createElement('h3', 'font-medium text-[13px] sm:text-sm text-charcoal group-hover:text-sage-700 transition truncate leading-snug min-w-0', plant.name);
@@ -1361,9 +1361,9 @@ function createPlantCard(plant) {
 
   // 2行目: 置き場所・水やり/ステータス（静かなメタ情報行）
   const metaRow = createElement('div', 'flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] leading-none min-w-0');
-  const locMeta = createElement('span', 'inline-flex items-center gap-0.5 text-charcoal/55 min-w-0 truncate');
+  const locMeta = createElement('span', 'inline-flex items-center gap-0.5 text-charcoal/65 min-w-0 truncate');
   locMeta.append(
-    createLucideIcon('map-pin', 'w-3 h-3 shrink-0 text-charcoal/45'),
+    createLucideIcon('map-pin', 'w-3 h-3 shrink-0 text-charcoal/55'),
     createElement('span', 'truncate', plant.location || '未設定')
   );
 
@@ -1381,7 +1381,7 @@ function createPlantCard(plant) {
       ? 'text-terracotta font-semibold'
       : daysSinceWater === 0
         ? 'text-sage-600 font-medium'
-        : 'text-charcoal/55';
+        : 'text-charcoal/65';
     statusMeta = createElement('span', `shrink-0 inline-flex items-center gap-0.5 tabular-nums ${toneClass}`);
     statusMeta.append(
       createLucideIcon('droplets', 'w-3 h-3 shrink-0'),
@@ -1393,16 +1393,16 @@ function createPlantCard(plant) {
 
   body.appendChild(details);
 
-  // Quick Care & Log Buttons（枠線なしの静かなトーナル面）
+  // Quick Care & Log Buttons（淡グレーカード上で清潔な白面ボタン）
   const actions = createElement('div', 'grid grid-cols-[1.15fr_1fr] gap-1.5');
 
   const waterCard = QUICK_CARE_CARDS[0];
   const isWateredToday = plant.lastWatered === getTodayStr();
-  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : ''} card-action`);
+  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : 'bg-surface hover:bg-sage-50'} card-action`);
   waterBtn.type = 'button';
   waterBtn.title = isWateredToday ? '今日の水やり記録を取り消す' : '今日水やりしたとして記録';
   waterBtn.append(
-    createLucideIcon(waterCard.icon, isWateredToday ? 'text-sage-700' : 'text-charcoal/60'),
+    createLucideIcon(waterCard.icon, isWateredToday ? 'text-sage-700' : 'text-charcoal/65'),
     createElement('span', '', waterCard.label)
   );
   waterBtn.addEventListener('click', event => {
@@ -1410,11 +1410,11 @@ function createPlantCard(plant) {
     recordPlantCare(plant.id, waterCard.careType, `${waterCard.label}を記録しました`);
   });
 
-  const quickLogBtn = createElement('button', 'ui-btn ui-md card-action');
+  const quickLogBtn = createElement('button', 'ui-btn ui-md bg-surface hover:bg-sage-50 card-action');
   quickLogBtn.type = 'button';
   quickLogBtn.title = '育成ログを追加';
   quickLogBtn.append(
-    createLucideIcon('square-pen', 'text-charcoal/60'),
+    createLucideIcon('square-pen', 'text-charcoal/65'),
     createElement('span', '', '記録')
   );
   quickLogBtn.addEventListener('click', event => {
@@ -2504,7 +2504,10 @@ async function previewGrowthPhoto(event) {
       appState.growthAutoDetectedDate = detectedDateInfo.date;
       if (hintEl) {
         const srcLabel = detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
-        hintEl.textContent = `📅 写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`;
+        hintEl.replaceChildren(
+          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createElement('span', '', `写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`)
+        );
         hintEl.classList.remove('hidden');
       }
     }
@@ -2591,6 +2594,7 @@ function updateGrowthTagFormUI() {
   const showMaterialChips = tagKey === 'material' && !isEditing;
   matWrap?.classList.toggle('hidden', !showMaterialChips);
   normalWrap?.classList.toggle('hidden', showMaterialChips);
+  document.getElementById('newGrowthDateWrap')?.classList.toggle('hidden', showMaterialChips);
 
   if (!dynamicBox) return;
   dynamicBox.replaceChildren();
@@ -3382,8 +3386,10 @@ function renderSummaryModal() {
       renderApp();
     });
     const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
+    const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    appendBotanicalSvg(svgWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
     left.append(
-      createElement('span', `w-2.5 h-2.5 rounded-sm shrink-0 ${def.cellClass}`),
+      svgWrap,
       createElement('span', 'font-medium text-charcoal truncate', def.label)
     );
     btn.append(
@@ -4325,7 +4331,10 @@ async function previewQuickLogPhoto(event) {
       appState.quickLogAutoDetectedDate = detectedDateInfo.date;
       if (hintEl) {
         const srcLabel = detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
-        hintEl.textContent = `📅 写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`;
+        hintEl.replaceChildren(
+          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createElement('span', '', `写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`)
+        );
         hintEl.classList.remove('hidden');
       }
     }
@@ -4681,10 +4690,16 @@ async function handleFormPhotoSelect(event) {
       const purchaseInput = document.getElementById('formPurchaseDate');
       if (isNew && purchaseInput && (!purchaseInput.value || purchaseInput.value === getTodayStr())) {
         purchaseInput.value = dateInfo.date;
-        hintText.textContent = `📅 写真の${srcLabel}（${dateInfo.date}）をお迎え日に自動反映しました`;
+        hintText.replaceChildren(
+          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createElement('span', '', `写真の${srcLabel}（${dateInfo.date}）をお迎え日に自動反映しました`)
+        );
         applyBtn?.classList.add('hidden');
       } else {
-        hintText.textContent = `📅 写真の${srcLabel}: ${dateInfo.date}`;
+        hintText.replaceChildren(
+          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createElement('span', '', `写真の${srcLabel}: ${dateInfo.date}`)
+        );
         applyBtn?.classList.remove('hidden');
       }
       hintWrap.classList.remove('hidden');
