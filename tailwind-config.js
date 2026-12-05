@@ -17,7 +17,7 @@ tailwind.config = {
           800: '#1F3323',
         },
         charcoal: '#2F3E46',
-        stoneborder: '#E5E5E0',
+        stoneborder: '#E8EAE8',
         terracotta: '#D97757',
       }
     }

@@ -145,7 +145,7 @@ const SORT_OPTIONS = [
   { value: 'fertilized_desc', label: '肥料・薬剤の経過が長い順' },
   { value: 'repotted_desc', label: '植替えの経過が長い順' },
   { value: 'log_count_desc', label: '育成ログが多い順' },
-  { value: 'name_asc', label: '植物名順 (A-Z)' },
+  { value: 'name_asc', label: '植物名順（A-Z）' },
   { value: 'purchase_desc', label: 'お迎えが新しい順' },
   { value: 'purchase_asc', label: 'お迎えが古い順' },
   { value: 'price_desc', label: '価格が高い順' }
@@ -466,7 +466,7 @@ function renderSettingsBackupStatus() {
     'div',
     `rounded-2xl p-3 space-y-1.5 ${status.shouldRemind ? 'bg-terracotta/10' : 'bg-canvas'}`
   );
-  const titleRow = createElement('div', 'flex items-center justify-between gap-2');
+  const titleRow = createElement('div', 'flex items-center justify-between flex-wrap gap-2');
   const left = createElement('div', 'flex items-center gap-1.5 min-w-0');
   left.append(
     createLucideIcon('download', status.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
@@ -474,9 +474,9 @@ function renderSettingsBackupStatus() {
   );
   titleRow.appendChild(left);
   if (status.shouldRemind) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta shrink-0', 'エクスポート推奨'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-sm font-bold bg-terracotta/15 text-terracotta shrink-0', 'エクスポート推奨'));
   } else if (status.hasUnsavedChanges) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-terracotta/10 text-terracotta shrink-0', '未エクスポートの変更あり'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-sm font-medium bg-terracotta/10 text-terracotta shrink-0', '未エクスポートの変更あり'));
   }
 
   const exportDateText = status.lastExportedAt
@@ -952,7 +952,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
     createElement('span', '', 'すべて'),
-    createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
+    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
   );
   container.appendChild(allBtn);
 
@@ -980,7 +980,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
     }
     if (showCount) {
       btn.appendChild(
-        createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+        createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
       );
     }
     container.appendChild(btn);
@@ -1018,10 +1018,10 @@ function updateHeaderBadges() {
     btn.setAttribute('aria-pressed', String(appState.onlyNeedsWater));
     if (appState.onlyNeedsWater) {
       btn.className = 'ui-btn ui-md ui-amber';
-      badge.className = 'px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold leading-none tabular-nums';
+      badge.className = 'ui-count bg-white/20 text-white';
     } else {
       btn.className = 'ui-btn ui-md';
-      badge.className = 'px-1.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-[10px] font-bold leading-none tabular-nums';
+      badge.className = 'ui-count bg-terracotta/15 text-terracotta';
     }
   }
 }
@@ -1133,7 +1133,7 @@ function renderLocationTabs() {
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
     createElement('span', '', 'すべて'),
-    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
+    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
   );
   container.appendChild(allBtn);
 
@@ -1154,7 +1154,7 @@ function renderLocationTabs() {
     button.append(
       createLucideIcon('map-pin', active ? 'text-white/85' : 'text-charcoal/55'),
       createElement('span', 'truncate', loc),
-      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
     );
     container.appendChild(button);
   });
@@ -1197,7 +1197,7 @@ function renderCalendarFilterChips() {
   container.replaceChildren();
 
   const isAll = appState.selectedCalendarTasks.size === 0;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', '指定なし');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', 'すべて');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1364,7 +1364,7 @@ function createPlantCard(plant) {
     }
     openDetailModal(plant.id);
   });
-  const titleSvg = createElement('span', 'w-4 h-4 sm:w-[18px] sm:h-[18px] -ml-0.5 shrink-0 inline-flex items-center justify-center');
+  const titleSvg = createElement('span', 'w-5 h-5 -ml-0.5 shrink-0 inline-flex items-center justify-center');
   titleSvg.title = svgInfo.label;
   appendBotanicalSvg(titleSvg, svgInfo.svg);
   const name = createElement('h3', 'font-medium text-[13px] sm:text-sm text-charcoal group-hover:text-sage-700 transition truncate leading-snug min-w-0', plant.name);
@@ -1644,7 +1644,7 @@ async function recordMaterialUsage(plantId, code) {
   }
   renderApp();
   if (appState.activeDetailPlantId === plantId) populateDetailModal(plantId);
-  showToast(isUndo ? `${def.label}の記録を取り消しました（${plant.name}）` : `🧪 ${def.label}を記録しました（${plant.name}）`);
+  showToast(isUndo ? `${def.label}の記録を取り消しました（${plant.name}）` : `${def.label}を記録しました（${plant.name}）`);
 }
 
 function resetModalScroll(modalOrId) {
@@ -1722,7 +1722,7 @@ function renderBatchMaterialChips() {
       const chip = createElement(
         'button',
         selected
-          ? (def.updatesWatered ? 'ui-btn ui-md ui-sky font-semibold' : 'ui-btn ui-md ui-primary font-semibold')
+          ? (def.updatesWatered ? 'ui-btn ui-md ui-sky font-bold' : 'ui-btn ui-md ui-primary font-bold')
           : (def.updatesWatered ? 'ui-btn ui-md ui-sky-soft' : 'ui-btn ui-md')
       );
       chip.type = 'button';
@@ -1730,7 +1730,7 @@ function renderBatchMaterialChips() {
       if (selected) {
         chip.appendChild(createLucideIcon('check', 'text-white'));
       } else if (def.updatesWatered) {
-        chip.appendChild(createLucideIcon('droplets', 'text-sky-600'));
+        chip.appendChild(createLucideIcon('droplets', 'text-sage-600'));
       }
       chip.appendChild(createElement('span', '', def.label));
       chip.addEventListener('click', () => {
@@ -1756,8 +1756,8 @@ function renderBatchMaterialChips() {
     } else {
       const hasWater = codes.some(c => MATERIAL_DEFS[c]?.updatesWatered);
       labelEl.textContent = hasWater
-        ? `水やり＋肥料・薬剤(${codes.length})を記録`
-        : `肥料・薬剤(${codes.length})を記録`;
+        ? `水やり＋肥料・薬剤（${codes.length}）を記録`
+        : `肥料・薬剤（${codes.length}）を記録`;
     }
   }
 }
@@ -1791,7 +1791,7 @@ async function executeBatchMaterial() {
     }
     closeBatchMaterialModal();
     const names = codes.map(c => MATERIAL_DEFS[c]?.label).filter(Boolean).join('・');
-    showToast(`🧪 ${count}株に「${names}」を一括記録しました`);
+    showToast(`${count}株に「${names}」を一括記録しました`);
     setBatchMode(false);
   });
 }
@@ -1832,9 +1832,9 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
 
   const titleTextEl = document.getElementById('batchEditTitleText');
   if (titleTextEl) {
-    if (mode === 'location') titleTextEl.textContent = `置き場所を一括編集 (${selectedCount}株)`;
-    else if (mode === 'calendar') titleTextEl.textContent = `定期作業を一括編集 (${selectedCount}株)`;
-    else titleTextEl.textContent = selectedCount > 0 ? `AI補完 (${selectedCount}株)` : 'クイックAI補完';
+    if (mode === 'location') titleTextEl.textContent = `置き場所を一括編集（${selectedCount}株）`;
+    else if (mode === 'calendar') titleTextEl.textContent = `定期作業を一括編集（${selectedCount}株）`;
+    else titleTextEl.textContent = selectedCount > 0 ? `AI補完（${selectedCount}株）` : 'クイックAI補完';
   }
 
   document.getElementById('batchEditLocationInput').value = '';
@@ -1957,7 +1957,7 @@ async function submitBatchLocation() {
     }
 
     closeBatchEditModal();
-    showToast(`📍 ${count}株の置き場所を「${newLoc}」に更新しました`);
+    showToast(`${count}株の置き場所を「${newLoc}」に更新しました`);
     setBatchMode(false);
   });
 }
@@ -2009,7 +2009,7 @@ async function applyBatchCalendar(calData) {
     }
 
     closeBatchEditModal();
-    showToast(`📅 ${count}株の定期作業を一括反映しました`);
+    showToast(`${count}株の定期作業を一括適用しました`);
     setBatchMode(false);
   });
 }
@@ -2026,7 +2026,8 @@ async function submitBatchCalendar() {
     openConfirmDialog(
       '定期作業の一括クリア',
       `月が1つも選択されていません。選択中の ${appState.batchSelectedIds.size}株 の定期作業をすべてクリアしますか？`,
-      () => applyBatchCalendar(calData)
+      () => applyBatchCalendar(calData),
+      { confirmLabel: 'クリア', danger: true }
     );
     return;
   }
@@ -2078,7 +2079,7 @@ function createTimelineDivider(label, isFirst) {
   const divider = createElement('div', `flex items-center gap-2.5 ${isFirst ? 'mb-3' : 'mt-2 mb-3'}`);
   divider.append(
     createElement('span', 'h-px flex-1 bg-stoneborder/80'),
-    createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas text-[11px] font-bold text-sage-700 tabular-nums', label),
+    createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas text-xs font-bold text-sage-700 tabular-nums', label),
     createElement('span', 'h-px flex-1 bg-stoneborder/80')
   );
   return divider;
@@ -2108,13 +2109,13 @@ function renderDetailCalendar(plant) {
   const table = createElement('table', 'w-full table-fixed border-collapse text-[10px] sm:text-[11px] min-w-[320px]');
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  headRow.appendChild(createElement('th', 'text-left font-semibold text-charcoal/55 pb-1.5 pr-2 w-10 sm:w-24', '作業'));
+  headRow.appendChild(createElement('th', 'text-left font-medium text-charcoal/55 pb-1.5 pr-2 w-10 sm:w-24', '作業'));
 
   for (let m = 1; m <= 12; m++) {
     const isNow = m === currentMonth;
     headRow.appendChild(createElement(
       'th',
-      `text-center pb-1.5 font-semibold tabular-nums ${isNow ? 'text-sage-700 bg-sage-100/80 rounded-t-md' : 'text-charcoal/55'}`,
+      `text-center pb-1.5 font-medium tabular-nums ${isNow ? 'text-sage-700 bg-sage-100/80 rounded-t-md' : 'text-charcoal/55'}`,
       `${m}`
     ));
   }
@@ -2177,7 +2178,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   firstImg.dataset.caption = `BEFORE ${before.caption}`.trim();
   firstImg.dataset.plantId = plant.id;
   firstImg.dataset.photoIndex = String(beforeIdx);
-  document.getElementById('compareFirstDate').textContent = before.date || '日付なし';
+  document.getElementById('compareFirstDate').textContent = before.date || '日付未設定';
   document.getElementById('compareFirstNote').textContent = before.note || `[${before.tagLabel}]`;
 
   const latestImg = document.getElementById('compareLatestImg');
@@ -2185,11 +2186,11 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   latestImg.dataset.caption = `NOW ${now.caption}`.trim();
   latestImg.dataset.plantId = plant.id;
   latestImg.dataset.photoIndex = String(nowIdx);
-  document.getElementById('compareLatestDate').textContent = now.date || '日付なし';
+  document.getElementById('compareLatestDate').textContent = now.date || '日付未設定';
   document.getElementById('compareLatestNote').textContent = now.note || `[${now.tagLabel}]`;
 
   const diffDays = (before.date && now.date) ? calcDaysBetween(before.date, now.date) : null;
-  let spanText = '成長記録比較';
+  let spanText = '成長変化の比較';
   if (diffDays !== null) {
     if (diffDays > 0) spanText = `${diffDays}日間`;
     else if (diffDays === 0) spanText = '同日比較';
@@ -2204,16 +2205,16 @@ function populateDetailModal(plantId) {
 
   const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
   appendBotanicalSvg(document.getElementById('detailSvgBadge'), svgInfo.svg);
-  document.getElementById('detailLocationBadge').textContent = plant.location || '場所未設定';
+  document.getElementById('detailLocationBadge').textContent = plant.location || '未設定';
   const statusEl = document.getElementById('detailStatusBadge');
   const stKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
   if (statusEl) {
     if (stKey !== 'normal') {
       const stInfo = PLANT_STATUSES[stKey];
-      statusEl.className = `ui-chip ui-ss font-bold shrink-0 ${stInfo.badgeClass}`;
+      statusEl.className = `ui-chip ui-sm font-bold shrink-0 ${stInfo.badgeClass}`;
       statusEl.textContent = stInfo.label;
     } else {
-      statusEl.className = 'hidden ui-chip ui-ss font-bold shrink-0';
+      statusEl.className = 'hidden ui-chip ui-sm font-bold shrink-0';
       statusEl.textContent = '';
     }
   }
@@ -2266,7 +2267,7 @@ function populateDetailModal(plantId) {
       const entries = Object.entries(MATERIAL_DEFS).filter(([, def]) => def.group === grp.key);
       if (!entries.length) return;
       const section = createElement('div', 'space-y-1.5');
-      section.appendChild(createElement('p', 'text-[10px] font-semibold text-charcoal/60', grp.title));
+      section.appendChild(createElement('p', 'text-[10px] font-medium text-charcoal/60', grp.title));
       const row = createElement('div', 'flex flex-wrap gap-1.5');
 
       entries.forEach(([code, def]) => {
@@ -2289,7 +2290,7 @@ function populateDetailModal(plantId) {
           chip.appendChild(createLucideIcon('file-check', 'text-sage-600'));
         }
         chip.append(
-          createElement('span', 'font-semibold', def.label),
+          createElement('span', 'font-bold', def.label),
           createElement('span', `text-[10px] tabular-nums ${isToday ? 'text-white/85' : 'text-charcoal/55'}`, dateLabel)
         );
         chip.addEventListener('click', () => recordMaterialUsage(plant.id, code));
@@ -2313,7 +2314,7 @@ function populateDetailModal(plantId) {
       runningPhotoIdx += photos.length;
     }
   });
-  document.getElementById('growthCountBadge').textContent = `(${logs.length}件)`;
+  document.getElementById('growthCountBadge').textContent = `（${logs.length}件）`;
 
   const compSec = document.getElementById('growthComparisonSection');
   if (galleryItems.length >= 2) {
@@ -2335,7 +2336,7 @@ function populateDetailModal(plantId) {
       galleryItems.forEach((item, idx) => {
         const suffix = item.photoCount > 1 ? ` (${item.photoIdx + 1}/${item.photoCount})` : '';
         const noteSnippet = item.note ? ` ${item.note.slice(0, 12)}` : '';
-        const opt = createElement('option', '', `${item.date || '日付なし'}${suffix} [${item.tagLabel}]${noteSnippet}`);
+        const opt = createElement('option', '', `${item.date || '日付未設定'}${suffix} [${item.tagLabel}]${noteSnippet}`);
         opt.value = String(idx);
         sel.appendChild(opt);
       });
@@ -2358,8 +2359,8 @@ function populateDetailModal(plantId) {
     emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5', '1.5'));
     emptyBox.append(
       emptyIcon,
-      createElement('p', 'text-xs font-bold text-charcoal', 'まだ育成ログがありません'),
-      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '上のフォームから成長写真や作業メモを記録すると、ここに時系列で並びます。')
+      createElement('p', 'text-[13px] font-bold text-charcoal', 'まだ育成ログがありません'),
+      createElement('p', 'text-xs text-charcoal/65 leading-relaxed', '上のフォームから成長写真や作業メモを記録すると、ここに時系列で並びます。')
     );
     timelineGrid.appendChild(emptyBox);
     return;
@@ -2389,13 +2390,13 @@ function populateDetailModal(plantId) {
     // Left: Date (M/D)
     const dateCol = createElement(
       'div',
-      'w-10 sm:w-11 shrink-0 text-[11px] font-semibold text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
+      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-1.5 pr-2 text-right tabular-nums',
       shortDate
     );
 
     // Center: Dot & Vertical Line
     const axisCol = createElement('div', 'flex flex-col items-center shrink-0');
-    axisCol.appendChild(createElement('span', 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-1.5 shrink-0 z-10'));
+    axisCol.appendChild(createElement('span', 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[9px] shrink-0 z-10'));
     if (!isYearLast) {
       axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
     }
@@ -2403,24 +2404,24 @@ function populateDetailModal(plantId) {
     // Right: Content
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : 'pb-5'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const tagBadge = createElement('span', `ui-chip ui-ss font-bold ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-sm font-bold ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'chip-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
     const controlsWrap = createElement('div', 'flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0');
-    const editButton = createElement('button', 'p-1.5 rounded-lg text-charcoal/50 hover:text-charcoal hover:bg-canvas cursor-pointer');
+    const editButton = createElement('button', 'ui-btn ui-sm ui-ghost w-7 px-0 text-charcoal/55 hover:text-charcoal');
     editButton.type = 'button';
     editButton.title = 'この記録を編集';
     editButton.setAttribute('aria-label', 'この記録を編集');
-    editButton.appendChild(createLucideIcon('pencil', 'w-3.5 h-3.5'));
+    editButton.appendChild(createLucideIcon('pencil'));
     editButton.addEventListener('click', () => editGrowthLogEntry(plant.id, entry.id));
 
-    const deleteButton = createElement('button', 'p-1.5 rounded-lg text-charcoal/50 hover:text-red-700 hover:bg-red-50 cursor-pointer');
+    const deleteButton = createElement('button', 'ui-btn ui-sm ui-ghost w-7 px-0 text-charcoal/55 hover:text-red-700 hover:bg-red-50');
     deleteButton.type = 'button';
     deleteButton.title = 'この記録を削除';
     deleteButton.setAttribute('aria-label', 'この記録を削除');
-    deleteButton.appendChild(createLucideIcon('trash-2', 'w-3.5 h-3.5'));
+    deleteButton.appendChild(createLucideIcon('trash-2'));
     deleteButton.addEventListener('click', () => deleteGrowthLogEntry(plant.id, entry.id));
 
     controlsWrap.append(editButton, deleteButton);
@@ -2428,7 +2429,7 @@ function populateDetailModal(plantId) {
     contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      contentCol.appendChild(createElement('p', 'text-xs text-charcoal mt-1 whitespace-pre-line leading-relaxed', entry.note));
+      contentCol.appendChild(createElement('p', 'text-[13px] text-charcoal mt-1 whitespace-pre-line leading-relaxed', entry.note));
     }
 
     const photos = getLogPhotos(entry);
@@ -2461,13 +2462,14 @@ function renderPhotoPreviewList(listEl, photos, onRemove) {
   listEl.replaceChildren();
   photos.forEach((src, idx) => {
     const wrap = createElement('div', 'relative w-14 h-14 shrink-0');
-    const img = createElement('img', 'w-full h-full rounded-lg object-cover');
+    const img = createElement('img', 'w-full h-full rounded-xl object-cover');
     img.src = src;
     img.alt = `選択した写真 ${idx + 1}`;
-    const removeBtn = createElement('button', 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-charcoal/85 hover:bg-red-700 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer', '×');
+    const removeBtn = createElement('button', 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-charcoal/85 hover:bg-red-700 text-white flex items-center justify-center transition cursor-pointer');
     removeBtn.type = 'button';
     removeBtn.title = 'この写真を外す';
     removeBtn.setAttribute('aria-label', 'この写真を外す');
+    removeBtn.appendChild(createLucideIcon('x', 'w-3.5 h-3.5'));
     removeBtn.addEventListener('click', () => onRemove(idx));
     wrap.append(img, removeBtn);
     listEl.appendChild(wrap);
@@ -2489,8 +2491,8 @@ function updateGrowthPhotoPreviewUI() {
   }
 
   box.classList.remove('hidden');
-  info.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中（軽量化完了）`;
-  label.textContent = photos.length >= MAX_PHOTOS_PER_LOG ? `上限(${MAX_PHOTOS_PER_LOG}枚)` : `さらに追加 (${photos.length}/${MAX_PHOTOS_PER_LOG})`;
+  info.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中（軽量化済）`;
+  label.textContent = photos.length >= MAX_PHOTOS_PER_LOG ? `上限（${MAX_PHOTOS_PER_LOG}枚）` : `さらに追加（${photos.length}/${MAX_PHOTOS_PER_LOG}）`;
   renderPhotoPreviewList(list, photos, idx => {
     appState.tempGrowthPhotos.splice(idx, 1);
     updateGrowthPhotoPreviewUI();
@@ -2597,7 +2599,7 @@ function renderGrowthTagButtons() {
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[key] || LOG_TAG_SVGS.growth);
     btn.append(
       iconWrap,
-      createElement('span', 'text-[10px] font-medium text-charcoal text-center leading-tight', info.label)
+      createElement('span', 'text-[11px] font-medium text-charcoal text-center leading-tight whitespace-nowrap', info.label)
     );
     container.appendChild(btn);
   });
@@ -2651,12 +2653,12 @@ function updateGrowthTagFormUI() {
     const currentStatus = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
     const selectedStatus = appState.growthSelectedStatus || currentStatus;
     dynamicBox.classList.remove('hidden');
-    dynamicBox.appendChild(createElement('p', 'text-[11px] font-semibold text-charcoal', `変更後のステータスを選択（現在: ${PLANT_STATUSES[currentStatus].label}）`));
+    dynamicBox.appendChild(createElement('p', 'text-[11px] font-medium text-charcoal', `変更後のステータスを選択（現在: ${PLANT_STATUSES[currentStatus].label}）`));
     const row = createElement('div', 'flex flex-wrap gap-1.5');
 
     Object.entries(PLANT_STATUSES).forEach(([stKey, stInfo]) => {
       const active = selectedStatus === stKey;
-      const chip = createElement('button', active ? 'ui-btn ui-sm ui-primary font-semibold' : 'ui-btn ui-sm');
+      const chip = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
       chip.type = 'button';
       chip.setAttribute('aria-pressed', String(active));
       chip.textContent = stInfo.label;
@@ -2678,11 +2680,11 @@ function updateGrowthTagFormUI() {
   if (tagKey === 'repot') {
     const currentSoil = plant.soil || '';
     dynamicBox.classList.remove('hidden');
-    const soilLabel = createElement('label', 'block text-[11px] font-semibold text-charcoal', '新しい用土・鉢（変更すると基本情報にも反映）');
+    const soilLabel = createElement('label', 'block text-[11px] font-medium text-charcoal', '新しい用土・鉢（変更すると基本情報にも反映）');
     soilLabel.htmlFor = 'growthRepotSoilSelect';
     dynamicBox.appendChild(soilLabel);
 
-    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-lg');
     const select = createElement('select', 'ui-field');
     select.id = 'growthRepotSoilSelect';
     const emptyOpt = createElement('option', '', '-- 未設定 --');
@@ -2700,7 +2702,7 @@ function updateGrowthTagFormUI() {
     select.appendChild(customOpt);
     select.value = currentSoil && soilOptions.includes(currentSoil) ? currentSoil : '';
 
-    const customInput = createElement('input', 'hidden ui-field ui-md mt-1.5');
+    const customInput = createElement('input', 'hidden ui-field ui-lg mt-1.5');
     customInput.type = 'text';
     customInput.id = 'growthRepotSoilInput';
     customInput.maxLength = 300;
@@ -2731,11 +2733,11 @@ function updateGrowthTagFormUI() {
   if (tagKey === 'move') {
     const currentLoc = plant.location || '未設定';
     dynamicBox.classList.remove('hidden');
-    const moveLabel = createElement('label', 'block text-[11px] font-semibold text-charcoal', `移動先の置き場所（現在: ${currentLoc}）`);
+    const moveLabel = createElement('label', 'block text-[11px] font-medium text-charcoal', `移動先の置き場所（現在: ${currentLoc}）`);
     moveLabel.htmlFor = 'growthMoveLocationSelect';
     dynamicBox.appendChild(moveLabel);
 
-    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-lg');
     const select = createElement('select', 'ui-field');
     select.id = 'growthMoveLocationSelect';
     const emptyOpt = createElement('option', '', '-- 移動先を選択 --');
@@ -2753,11 +2755,11 @@ function updateGrowthTagFormUI() {
     select.appendChild(customOpt);
     select.value = currentLoc !== '未設定' && locOptions.includes(currentLoc) ? currentLoc : '';
 
-    const customInput = createElement('input', 'hidden ui-field ui-md mt-1.5');
+    const customInput = createElement('input', 'hidden ui-field ui-lg mt-1.5');
     customInput.type = 'text';
     customInput.id = 'growthMoveLocationInput';
     customInput.maxLength = 200;
-    customInput.placeholder = '新しい置き場所を入力...';
+    customInput.placeholder = '新しい置き場所を入力';
 
     const syncLocNote = () => {
       const rawNext = select.value === '__custom__' ? customInput.value.trim() : select.value;
@@ -2803,8 +2805,6 @@ function editGrowthLogEntry(plantId, logId) {
 
   const addBtn = document.getElementById('addGrowthLogBtn');
   addBtn.textContent = '更新';
-  addBtn.classList.remove('ui-primary');
-  addBtn.classList.add('ui-amber');
 
   selectGrowthLogTag(LOG_TAGS[log.tag] ? log.tag : 'growth', { preserveNote: true });
   document.getElementById('cancelEditGrowthLogBtn').classList.remove('hidden');
@@ -2822,8 +2822,6 @@ function cancelEditGrowthLog() {
 
   const addBtn = document.getElementById('addGrowthLogBtn');
   addBtn.textContent = '追加';
-  addBtn.classList.remove('ui-amber');
-  addBtn.classList.add('ui-primary');
 
   document.getElementById('cancelEditGrowthLogBtn').classList.add('hidden');
   renderGrowthTagButtons();
@@ -2923,7 +2921,7 @@ async function addGrowthLogEntry() {
         note: noteVal
       };
       if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
-      successMessage = '📝 育成ログを更新しました';
+      successMessage = '育成ログを更新しました';
     } else {
       const newLogId = createId('g');
       plant.growthLogs.push({
@@ -2936,7 +2934,7 @@ async function addGrowthLogEntry() {
       });
       if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
       document.getElementById('editGrowthLogId').value = newLogId;
-      successMessage = '📝 育成ログを追加しました';
+      successMessage = '育成ログを追加しました';
     }
 
     try {
@@ -2964,13 +2962,13 @@ function updateQuickLogPhotoPreviewUI() {
   if (photos.length === 0) {
     wrap.classList.add('hidden');
     list.replaceChildren();
-    label.textContent = `写真を選択（最大${MAX_PHOTOS_PER_LOG}枚）`;
+    label.textContent = `写真を追加（最大${MAX_PHOTOS_PER_LOG}枚）`;
     return;
   }
 
   wrap.classList.remove('hidden');
-  count.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中`;
-  label.textContent = photos.length >= MAX_PHOTOS_PER_LOG ? `上限(${MAX_PHOTOS_PER_LOG}枚)` : `さらに追加 (${photos.length}/${MAX_PHOTOS_PER_LOG})`;
+  count.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中（軽量化済）`;
+  label.textContent = photos.length >= MAX_PHOTOS_PER_LOG ? `上限（${MAX_PHOTOS_PER_LOG}枚）` : `さらに追加（${photos.length}/${MAX_PHOTOS_PER_LOG}）`;
   renderPhotoPreviewList(list, photos, idx => {
     appState.tempQuickLogPhotos.splice(idx, 1);
     updateQuickLogPhotoPreviewUI();
@@ -3071,7 +3069,7 @@ function renderTimelineFilterControls(allEntries) {
   photoBtn.append(
     createLucideIcon('images', appState.timelineOnlyPhotos ? 'text-white' : 'text-charcoal/55'),
     createElement('span', '', '写真ありのみ'),
-    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${appState.timelineOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
+    createElement('span', `ui-count ${appState.timelineOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
   );
   container.appendChild(photoBtn);
 
@@ -3112,7 +3110,7 @@ function renderTimelineFilterControls(allEntries) {
     });
     btn.append(
       createElement('span', '', info.label),
-      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
     );
     container.appendChild(btn);
   });
@@ -3132,7 +3130,7 @@ function renderTimelineView() {
   });
 
   const badge = document.getElementById('timelineTotalBadge');
-  if (badge) badge.textContent = `(${filtered.length}件)`;
+  if (badge) badge.textContent = `（${filtered.length}件）`;
 
   const listEl = document.getElementById('timelineList');
   const loadMoreWrap = document.getElementById('timelineLoadMoreWrap');
@@ -3148,8 +3146,8 @@ function renderTimelineView() {
     emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6', '1.5'));
     emptyBox.append(
       emptyIcon,
-      createElement('p', 'text-xs font-bold text-charcoal', allEntries.length === 0 ? 'まだ育成ログがありません' : '条件に一致する育成ログがありません'),
-      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', allEntries.length === 0 ? '株カードの「記録」ボタンから写真やメモを残してみましょう。' : '絞り込み条件を変更するか、すべて表示に戻してください。')
+      createElement('p', 'text-[13px] font-bold text-charcoal', allEntries.length === 0 ? 'まだ育成ログがありません' : '条件に一致する育成ログがありません'),
+      createElement('p', 'text-xs text-charcoal/65 leading-relaxed', allEntries.length === 0 ? '株カードの「記録」ボタンから写真やメモを残してみましょう。' : '絞り込み条件を変更するか、すべて表示に戻してください。')
     );
     if (allEntries.length > 0) {
       const clearBtn = createElement('button', 'ui-btn ui-md mx-auto', '絞り込みを解除');
@@ -3216,7 +3214,7 @@ function renderTimelineView() {
     // Left: Date (M/D — 同日2件目以降は省略)
     const dateCol = createElement(
       'div',
-      'w-10 sm:w-11 shrink-0 text-[11px] font-semibold text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
+      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-1.5 pr-2 text-right tabular-nums',
       isSameDate ? '' : shortDate
     );
 
@@ -3225,8 +3223,8 @@ function renderTimelineView() {
     axisCol.appendChild(createElement(
       'span',
       isSameDate
-        ? 'w-2 h-2 rounded-full bg-sage-200 ring-4 ring-surface mt-2 shrink-0 z-10'
-        : 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-1.5 shrink-0 z-10'
+        ? 'w-2 h-2 rounded-full bg-sage-200 ring-4 ring-surface mt-2.5 shrink-0 z-10'
+        : 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[9px] shrink-0 z-10'
     ));
     if (!isMonthLast) {
       axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
@@ -3247,11 +3245,11 @@ function renderTimelineView() {
     appendBotanicalSvg(svgWrap, svgInfo.svg);
     plantBtn.append(
       svgWrap,
-      createElement('span', 'font-bold text-xs text-charcoal group-hover:text-sage-600 transition truncate', plant.name)
+      createElement('span', 'font-bold text-[13px] text-charcoal group-hover:text-sage-600 transition truncate', plant.name)
     );
 
     const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
-    const tagBadge = createElement('span', `ui-chip ui-ss font-bold shrink-0 ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-sm font-bold shrink-0 ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'chip-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
@@ -3260,12 +3258,12 @@ function renderTimelineView() {
     contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      contentCol.appendChild(createElement('p', 'text-xs text-charcoal/80 mt-1 whitespace-pre-line leading-relaxed', entry.note));
+      contentCol.appendChild(createElement('p', 'text-[13px] text-charcoal mt-1 whitespace-pre-line leading-relaxed', entry.note));
     }
 
     if (photos.length > 0) {
       const imgWrap = createElement('div', 'mt-2 flex flex-wrap gap-1.5');
-      const thumbSize = photos.length === 1 ? 'w-32 h-32 sm:w-36 sm:h-36' : 'w-20 h-20 sm:w-24 sm:h-24';
+      const thumbSize = photos.length === 1 ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-20 h-20 sm:w-24 sm:h-24';
       photos.forEach((src, photoIdx) => {
         const image = createElement('img', `${thumbSize} rounded-xl object-cover cursor-zoom-in`);
         image.src = src;
@@ -3406,8 +3404,8 @@ function renderCalendarView() {
     emptyIcon.appendChild(createLucideIcon('calendar', 'w-6 h-6', '1.5'));
     emptyBox.append(
       emptyIcon,
-      createElement('p', 'text-xs font-bold text-charcoal', 'まだ株が登録されていません'),
-      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '「植物」タブの「＋」ボタンから株を追加し、定期作業を設定すると月ごとの予定が一覧できます。')
+      createElement('p', 'text-xs font-bold text-charcoal', 'まだ株が追加されていません'),
+      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '「植物」タブ右下の追加ボタンから株を追加し、定期作業を設定すると月ごとの予定が一覧できます。')
     );
     content.appendChild(emptyBox);
     return;
@@ -3434,7 +3432,7 @@ function renderCalendarView() {
     );
     headerRow.append(
       left,
-      createElement('span', 'ui-chip ui-ss font-bold bg-surface text-charcoal/70 tabular-nums shrink-0', `${matched.length}株`)
+      createElement('span', 'ui-chip ui-sm font-bold bg-surface text-charcoal/70 tabular-nums shrink-0', `${matched.length}株`)
     );
     section.appendChild(headerRow);
 
@@ -3469,7 +3467,7 @@ function renderCalendarView() {
         const meta = createElement('div', 'min-w-0 flex-1 space-y-0.5');
         meta.appendChild(createElement('p', 'text-xs font-bold text-charcoal truncate', plant.name));
         const statusKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-        const subParts = [plant.location || '場所未設定'];
+        const subParts = [plant.location || '未設定'];
         if (statusKey !== 'normal') subParts.push(PLANT_STATUSES[statusKey].label);
         meta.appendChild(createElement('p', 'text-[11px] text-charcoal/60 truncate', subParts.join(' ・ ')));
 
@@ -3539,10 +3537,10 @@ function renderSummaryView() {
 
   // 1. 概要カード
   const overviewSec = createElement('div', 'space-y-2');
-  overviewSec.appendChild(createElement('h4', 'text-[11px] font-bold uppercase tracking-wider text-charcoal/55', 'コレクション概要'));
+  overviewSec.appendChild(createElement('h4', 'text-xs font-bold text-charcoal/70', 'コレクション概要'));
   const kpiGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   const kpis = [
-    { label: '管理中の株数', value: `${totalPlants}株`, sub: pricedCount > 0 ? `購入総額 ¥${totalPrice.toLocaleString()} (${pricedCount}株)` : '価格未登録' },
+    { label: '管理中の株数', value: `${totalPlants}株`, sub: pricedCount > 0 ? `購入総額 ¥${totalPrice.toLocaleString()}（${pricedCount}株）` : '価格未設定' },
     { label: '写真総数', value: `${totalPhotos}枚`, sub: totalPlants > 0 ? `平均 ${(totalPhotos / totalPlants).toFixed(1)}枚/株` : '-' },
     { label: '育成ログ総数', value: `${totalLogs}件`, sub: totalPlants > 0 ? `平均 ${(totalLogs / totalPlants).toFixed(1)}件/株` : '-' },
     { label: 'データ概算容量', value: formatByteSize(dataBytes), sub: 'IndexedDB保存中' }
@@ -3568,15 +3566,15 @@ function renderSummaryView() {
     }`
   );
   const backupInfo = createElement('div', 'space-y-1 min-w-0');
-  const backupTitleRow = createElement('div', 'flex items-center gap-1.5');
+  const backupTitleRow = createElement('div', 'flex items-center flex-wrap gap-1.5');
   backupTitleRow.append(
     createLucideIcon('download', backupStatus.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
     createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
   );
   if (backupStatus.shouldRemind) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-sm font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
   } else if (backupStatus.hasUnsavedChanges) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-terracotta/10 text-terracotta', '未エクスポートの変更あり'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-sm font-medium bg-terracotta/10 text-terracotta', '未エクスポートの変更あり'));
   }
   const exportDateText = backupStatus.lastExportedAt
     ? `最終JSONエクスポート: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
@@ -3590,7 +3588,7 @@ function renderSummaryView() {
   exportBtn.dataset.action = 'exportData';
   exportBtn.append(
     createLucideIcon('download'),
-    createElement('span', '', 'JSONをエクスポート')
+    createElement('span', '', 'エクスポート')
   );
   backupCard.append(backupInfo, exportBtn);
   container.appendChild(backupCard);
@@ -3598,7 +3596,7 @@ function renderSummaryView() {
   // 3. 今月の定期作業予定（タップで定期作業画面を表示）
   const currentMonth = new Date().getMonth() + 1;
   const calSec = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
+  calSec.appendChild(createElement('h4', 'text-xs font-bold text-charcoal/70', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
@@ -3629,7 +3627,7 @@ function renderSummaryView() {
 
   const typeCounts = getSvgTypeCounts();
   const typeBox = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  typeBox.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', '種類別の内訳'));
+  typeBox.appendChild(createElement('h4', 'text-xs font-bold text-charcoal/70', '種類別の内訳'));
   const typeList = createElement('div', 'space-y-2');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
   if (typeEntries.length === 0) {
@@ -3657,7 +3655,7 @@ function renderSummaryView() {
 
   const locCounts = Array.from(getLocationCounts().entries()).sort((a, b) => b[1] - a[1]);
   const locBox = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  locBox.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', '置き場所別の内訳'));
+  locBox.appendChild(createElement('h4', 'text-xs font-bold text-charcoal/70', '置き場所別の内訳'));
   const locList = createElement('div', 'space-y-2');
   if (locCounts.length === 0) {
     locList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
@@ -4330,7 +4328,7 @@ function renderAiImportPreview(plan) {
       const titleRow = createElement('div', 'flex items-center justify-between gap-2');
       titleRow.append(
         createElement('p', 'text-xs font-bold text-charcoal truncate', upd.plantName),
-        createElement('span', 'ui-chip ui-ss font-semibold bg-sage-100 text-sage-800 shrink-0 tabular-nums', `${upd.changes.length}項目`)
+        createElement('span', 'ui-chip ui-sm font-semibold bg-sage-100 text-sage-800 shrink-0 tabular-nums', `${upd.changes.length}項目`)
       );
       card.appendChild(titleRow);
 
@@ -4652,7 +4650,7 @@ function renderSvgSelector() {
     button.addEventListener('click', () => selectFormSvg(key));
     const illustration = createElement('div', 'w-9 h-9');
     appendBotanicalSvg(illustration, item.svg);
-    button.append(illustration, createElement('span', 'text-[10px] font-medium text-center leading-tight', item.label));
+    button.append(illustration, createElement('span', 'text-[11px] font-medium text-center leading-tight whitespace-nowrap', item.label));
     return button;
   });
   grid.replaceChildren(...buttons);

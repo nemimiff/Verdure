@@ -66,8 +66,7 @@
       --shadow-float: 0 2px 8px rgba(47, 62, 70, 0.08), 0 8px 20px -4px rgba(47, 62, 70, 0.12);
     }
 
-    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  5px; --ui-icon: 10px; --ui-stroke: 1.75; --ui-r: 0.375rem; }
-    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.6;  --ui-r: 0.5rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 11px; --ui-lh: 15px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.6;  --ui-r: 0.5rem; }
     .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
     .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
 
@@ -171,7 +170,7 @@
     .ui-sky-soft:hover { background-color: var(--color-sage-100); color: var(--color-sage-800); }
 
     .ui-amber { background-color: var(--color-terracotta); color: var(--color-surface); }
-    .ui-amber:hover { background-color: #C46647; }
+    .ui-amber:hover { background-color: color-mix(in srgb, var(--color-terracotta) 88%, var(--color-charcoal)); }
 
     .ui-amber-soft { background-color: var(--color-tint); color: var(--color-charcoal); }
     .ui-amber-soft:hover { background-color: var(--color-tint-hover); }
@@ -205,6 +204,9 @@
     }
     .ui-field:hover {
       border-color: var(--color-stoneborder);
+    }
+    .ui-field.ui-surface {
+      background-color: var(--color-surface);
     }
     .ui-select-wrap {
       position: relative;
@@ -456,8 +458,10 @@
       flex-shrink: 0;
     }
     .ui-chip .chip-illust {
-      width: calc(var(--ui-h) - 2px);
-      height: calc(var(--ui-h) - 2px);
+      width: calc(var(--ui-h) - 6px);
+      height: calc(var(--ui-h) - 6px);
+      margin-left: -3px;
+      margin-right: -2px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -466,6 +470,20 @@
     .ui-chip .chip-illust svg {
       width: 100%;
       height: 100%;
+    }
+    .ui-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -562,7 +580,7 @@
       <!-- 上段: モード表示・選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span id="batchModeLabel" class="ui-chip ui-ss font-bold bg-white/15 text-white shrink-0">一括ケア</span>
+          <span id="batchModeLabel" class="ui-chip ui-sm font-bold bg-white/15 text-white shrink-0">一括ケア</span>
           <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sage-600 text-xs font-bold shrink-0 tabular-nums" id="batchSelectedCount">0</span>
           <span class="text-xs sm:text-sm font-medium whitespace-nowrap">株を選択中</span>
           <button type="button" data-action="selectAllVisibleInBatch" class="ui-btn ui-sm ui-dark ml-1">
@@ -574,8 +592,8 @@
             <span>全解除</span>
           </button>
         </div>
-        <button type="button" data-action="toggleBatchMode" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition shrink-0 cursor-pointer" title="一括モードを閉じる" aria-label="一括モードを閉じる">
-          <span data-icon="x" data-icon-class="w-4 h-4"></span>
+        <button type="button" data-action="toggleBatchMode" class="ui-btn ui-sm ui-dark w-7 px-0" title="一括モードを閉じる" aria-label="一括モードを閉じる">
+          <span data-icon="x"></span>
         </button>
       </div>
 
@@ -619,7 +637,7 @@
           <span data-icon="leaf" data-icon-class="w-8 h-8" data-icon-stroke="1.5"></span>
         </div>
         <h3 class="font-bold text-base text-charcoal mb-1">表示できる植物がありません</h3>
-        <p class="text-xs text-charcoal/65 mb-5 leading-relaxed">条件を変更するか、右下の「＋」ボタンから新しい株を追加してください。</p>
+        <p class="text-xs text-charcoal/65 mb-5 leading-relaxed">条件を変更するか、右下の追加ボタンから株を追加してください。</p>
         <div class="flex items-center justify-center gap-2">
           <button type="button" data-action="resetFilters" class="ui-btn ui-md">絞り込みを解除</button>
           <button type="button" data-action="openPlantFormModal" class="ui-btn ui-md ui-primary">株を追加</button>
@@ -633,7 +651,7 @@
         <div class="flex items-center gap-2 min-w-0">
           <span data-icon="calendar" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
           <h2 id="calendarViewHeading" class="font-bold text-sm sm:text-base text-charcoal truncate">12月の定期作業</h2>
-          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
+          <span id="calendarViewCurrentBadge" class="ui-chip ui-sm font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
@@ -695,8 +713,8 @@
         </div>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="ui-chip ui-ss font-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
-            <span id="detailStatusBadge" class="hidden ui-chip ui-ss font-bold shrink-0"></span>
+            <span class="ui-chip ui-sm font-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
+            <span id="detailStatusBadge" class="hidden ui-chip ui-sm font-bold shrink-0"></span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button type="button" id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新しい株を追加" aria-label="複製">
@@ -734,7 +752,7 @@
           <div id="growthLogFormBox" class="bg-canvas rounded-2xl p-3 sm:p-3.5 space-y-3">
             <!-- 1. 日付 -->
             <div id="newGrowthDateWrap">
-              <input type="date" id="newGrowthDateInput" aria-label="記録日" class="ui-field ui-md" />
+              <input type="date" id="newGrowthDateInput" aria-label="記録日" class="ui-field ui-lg ui-surface" />
             </div>
 
             <!-- 2. カテゴリ -->
@@ -754,42 +772,40 @@
               <div id="detailMaterialsContainer" class="space-y-2"></div>
             </div>
 
-            <!-- 通常ログ入力エリア（3. メモ → 4. 写真 → 5. 追加ボタン） -->
+            <!-- 通常ログ入力エリア（3. 写真 → 4. メモ → 5. 追加ボタン） -->
             <div id="growthNormalFormWrap" class="space-y-2.5">
               <!-- カテゴリ連動の専用入力欄（状態チップ / 用土入力 / 場所入力） -->
               <div id="growthTagDynamicBox" class="hidden p-2.5 rounded-xl bg-surface space-y-1.5"></div>
 
-              <!-- 3. メモ -->
+              <!-- 3. 写真 -->
               <div>
-                <input type="text" id="newGrowthNoteInput" aria-label="育成ログメモ" maxlength="1000" placeholder="メモ（例: 新葉展開、根張り良好など）" class="ui-field ui-md" />
-              </div>
-
-              <!-- 4. 写真 -->
-              <div>
-                <label id="newGrowthPhotoLabelWrap" class="ui-btn ui-md ui-dashed w-full">
+                <label id="newGrowthPhotoLabelWrap" class="ui-btn ui-lg ui-dashed w-full">
                   <span data-icon="camera"></span>
                   <span id="newGrowthPhotoLabel">写真を追加（最大6枚）</span>
                   <input type="file" id="newGrowthPhotoInput" accept="image/*" multiple class="hidden" />
                 </label>
+                <p id="newGrowthDateHint" class="hidden mt-1.5 text-[11px] text-sage-700 font-medium flex items-center gap-1"></p>
+                <div id="newGrowthPreviewBox" class="hidden mt-2.5">
+                  <div class="flex items-center justify-between mb-2">
+                    <p id="newGrowthSizeInfo" class="text-[11px] font-medium text-sage-700 tabular-nums"></p>
+                    <button type="button" data-action="clearNewGrowthPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">すべてクリア</button>
+                  </div>
+                  <div id="newGrowthPreviewList" class="flex flex-wrap gap-2 pt-1.5"></div>
+                </div>
               </div>
 
-              <p id="newGrowthDateHint" class="hidden text-[11px] text-sage-700 font-medium flex items-center gap-1"></p>
-
-              <div id="newGrowthPreviewBox" class="hidden pt-2.5 border-t border-stoneborder">
-                <div class="flex items-center justify-between mb-2">
-                  <p id="newGrowthSizeInfo" class="text-[11px] font-medium text-sage-700 tabular-nums"></p>
-                  <button type="button" data-action="clearNewGrowthPhoto" class="text-xs text-charcoal/65 hover:text-red-700">すべてクリア</button>
-                </div>
-                <div id="newGrowthPreviewList" class="flex flex-wrap gap-2"></div>
+              <!-- 4. メモ -->
+              <div>
+                <textarea id="newGrowthNoteInput" rows="2" aria-label="育成ログメモ" maxlength="1000" placeholder="メモ（例: 新葉展開、根張り良好など）" class="ui-field ui-lg ui-surface"></textarea>
               </div>
 
               <!-- 5. 追加（編集）ボタン -->
-              <div class="flex gap-1.5">
-                <button type="button" data-action="addGrowthLogEntry" id="addGrowthLogBtn" class="ui-btn ui-md ui-primary flex-1 min-w-0">
-                  追加
-                </button>
-                <button type="button" data-action="cancelEditGrowthLog" id="cancelEditGrowthLogBtn" class="hidden ui-btn ui-md flex-1">
+              <div class="flex items-center justify-end gap-2 pt-0.5">
+                <button type="button" data-action="cancelEditGrowthLog" id="cancelEditGrowthLogBtn" class="hidden ui-btn ui-lg">
                   キャンセル
+                </button>
+                <button type="button" data-action="addGrowthLogEntry" id="addGrowthLogBtn" class="ui-btn ui-lg ui-primary">
+                  追加
                 </button>
               </div>
             </div>
@@ -803,66 +819,66 @@
         <div id="detailTabInfo" role="tabpanel" aria-labelledby="detailTabBtnInfo" class="hidden space-y-5">
           <!-- Environment & Collection Spec Grid -->
           <div class="bg-canvas rounded-2xl p-3 sm:p-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-charcoal/70 mb-3 flex items-center gap-1.5">
+            <h3 class="text-xs font-bold text-charcoal/70 mb-3 flex items-center gap-1.5">
               <span data-icon="sliders-horizontal" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>
               基本情報
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="droplets" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>最終水やり</span>
-                <p id="specLastWatered" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastWatered" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="flask-conical" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>最終肥料・薬剤</span>
-                <p id="specLastFertilized" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastFertilized" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="shovel" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>最終植替え</span>
-                <p id="specLastRepotted" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastRepotted" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="calendar" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>お迎え日</span>
-                <p id="specPurchaseDate" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specPurchaseDate" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="store" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>購入店</span>
-                <p id="specShop" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
+                <p id="specShop" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="japanese-yen" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>購入価格</span>
-                <p id="specPrice" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specPrice" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
             </div>
             <div class="mt-3 pt-3 border-t border-stoneborder">
-              <p class="text-[10px] sm:text-[11px] font-bold text-charcoal/70 uppercase tracking-wider mb-2.5">育成ガイド（環境・管理目安）</p>
+              <p class="text-xs font-bold text-charcoal/70 mb-2.5">育成ガイド（環境・管理目安）</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="leaf" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>生育型</span>
-                  <p id="specGrowthType" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                  <p id="specGrowthType" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="sun" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>光量目安</span>
-                  <p id="specLight" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                  <p id="specLight" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="timer" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>水やり目安・方法</span>
-                  <p id="specWaterInterval" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+                  <p id="specWaterInterval" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
                 </div>
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="cloud-drizzle" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>湿度・葉水</span>
-                  <p id="specHumidity" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                  <p id="specHumidity" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="wind" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>風通し・送風</span>
-                  <p id="specAirflow" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                  <p id="specAirflow" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="thermometer" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>耐寒・適温</span>
-                  <p id="specTemperature" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+                  <p id="specTemperature" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
                 </div>
                 <div class="min-w-0 col-span-2 sm:col-span-3">
                   <span class="text-charcoal/75 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="sprout" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>用土・鉢</span>
-                  <p id="specSoil" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                  <p id="specSoil" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
               </div>
             </div>
@@ -875,11 +891,11 @@
           <!-- Cultivation Calendar Section -->
           <div id="detailCalendarSection" class="hidden bg-canvas rounded-2xl p-3 sm:p-4">
             <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-charcoal/70 flex items-center gap-1.5">
+              <h3 class="text-xs font-bold text-charcoal/70 flex items-center gap-1.5">
                 <span data-icon="calendar" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>
                 <span>定期作業</span>
               </h3>
-              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss font-semibold text-sage-700 bg-sage-100 tabular-nums"></span>
+              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-sm font-bold text-sage-700 bg-sage-100 tabular-nums"></span>
             </div>
             <div id="detailCalendarGrid" class="overflow-x-auto no-scrollbar"></div>
           </div>
@@ -888,35 +904,35 @@
           <div id="growthComparisonSection" class="hidden bg-sage-50 rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2.5">
               <h3 class="text-xs font-bold text-sage-800 flex items-center gap-1.5">
-                <span data-icon="sparkles" data-icon-class="w-4 h-4 text-sage-600"></span>
+                <span data-icon="sparkles" data-icon-class="w-3.5 h-3.5 text-sage-600"></span>
                 成長変化
               </h3>
-              <span id="comparisonSpanBadge" class="ui-chip ui-ss font-medium bg-surface text-sage-700 tabular-nums"></span>
+              <span id="comparisonSpanBadge" class="ui-chip ui-sm font-medium bg-surface text-sage-700 tabular-nums"></span>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareFirstImg" alt="比較元の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-ss absolute top-2 left-2 bg-charcoal/70 text-white">BEFORE</span>
+                  <span class="ui-chip ui-sm absolute top-2 left-2 bg-charcoal/70 text-white">BEFORE</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
-                  <select id="compareBeforeSelect" class="ui-field text-[11px]" aria-label="比較元(BEFORE)の写真を選択"></select>
+                  <select id="compareBeforeSelect" class="ui-field" aria-label="比較元(BEFORE)の写真を選択"></select>
                   <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
                 </div>
-                <p id="compareFirstDate" class="text-[11px] font-bold text-charcoal tabular-nums"></p>
-                <p id="compareFirstNote" class="text-[11px] text-charcoal/65 truncate"></p>
+                <p id="compareFirstDate" class="text-xs font-bold text-charcoal tabular-nums"></p>
+                <p id="compareFirstNote" class="text-xs text-charcoal/65 truncate"></p>
               </div>
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareLatestImg" alt="比較先の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-ss absolute top-2 left-2 bg-sage-600 text-white">NOW</span>
+                  <span class="ui-chip ui-sm absolute top-2 left-2 bg-sage-600 text-white">NOW</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
-                  <select id="compareNowSelect" class="ui-field text-[11px]" aria-label="比較先(NOW)の写真を選択"></select>
+                  <select id="compareNowSelect" class="ui-field" aria-label="比較先(NOW)の写真を選択"></select>
                   <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
                 </div>
-                <p id="compareLatestDate" class="text-[11px] font-bold text-charcoal tabular-nums"></p>
-                <p id="compareLatestNote" class="text-[11px] text-charcoal/65 truncate"></p>
+                <p id="compareLatestDate" class="text-xs font-bold text-charcoal tabular-nums"></p>
+                <p id="compareLatestNote" class="text-xs text-charcoal/65 truncate"></p>
               </div>
             </div>
           </div>
@@ -927,10 +943,10 @@
 
   <!-- ================= MODAL 2: ADD / EDIT PLANT FORM ================= -->
   <dialog id="formModal" aria-labelledby="formModalTitle" class="ui-dialog max-w-2xl">
-    <div class="ui-modal-panel w-full modal-box-responsive sm:max-h-[90vh] flex flex-col">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="formModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
-          <span data-icon="sprout" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span data-icon="sprout" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
           <span>株を追加</span>
         </h2>
         <button type="button" data-action="closePlantFormModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
@@ -953,25 +969,28 @@
         </div>
 
         <div>
-          <p class="block text-xs font-medium text-charcoal mb-1.5">写真</p>
-          <div class="bg-canvas p-3 rounded-xl">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <label id="formPhotoLabel" class="ui-btn ui-lg bg-surface hover:bg-sage-50">
-                <span data-icon="camera" data-icon-class="text-sage-600"></span>
-                <span>写真を選択</span>
-                <input type="file" id="formPhotoInput" accept="image/*" class="hidden" />
-              </label>
-              <div id="formPhotoPreviewWrap" class="hidden flex items-center gap-2">
-                <img id="formPhotoPreview" alt="選択した写真のプレビュー" class="w-10 h-10 rounded-lg object-cover" />
-                <span id="formPhotoSizeBadge" class="text-[11px] text-sage-700 font-medium tabular-nums"></span>
-                <button type="button" data-action="clearFormPhoto" class="ui-btn ui-sm ui-danger" title="写真をクリア" aria-label="写真をクリア">
-                  <span data-icon="trash-2"></span>
+          <p class="block text-xs font-medium text-charcoal mb-1">写真</p>
+          <label id="formPhotoLabel" class="ui-btn ui-lg ui-dashed w-full">
+            <span data-icon="camera"></span>
+            <span id="formPhotoLabelText">写真を追加</span>
+            <input type="file" id="formPhotoInput" accept="image/*" class="hidden" />
+          </label>
+          <div id="formPhotoDateHintWrap" class="hidden mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-sage-700 font-medium">
+            <span id="formPhotoDateHintText" class="inline-flex items-center gap-1"></span>
+            <button type="button" id="applyFormPhotoDateBtn" data-action="applyFormPhotoDate" class="hidden ui-btn ui-sm ui-soft">お迎え日に反映</button>
+          </div>
+          <div id="formPhotoPreviewWrap" class="hidden mt-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="formPhotoSizeBadge" class="text-[11px] font-medium text-sage-700 tabular-nums"></span>
+              <button type="button" data-action="clearFormPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1.5">
+              <div class="relative w-14 h-14 shrink-0">
+                <img id="formPhotoPreview" alt="選択した写真のプレビュー" class="w-full h-full rounded-xl object-cover" />
+                <button type="button" data-action="clearFormPhoto" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-charcoal/85 hover:bg-red-700 text-white flex items-center justify-center transition cursor-pointer" title="この写真を外す" aria-label="この写真を外す">
+                  <span data-icon="x" data-icon-class="w-3.5 h-3.5"></span>
                 </button>
               </div>
-            </div>
-            <div id="formPhotoDateHintWrap" class="hidden mt-2 flex flex-wrap items-center gap-2 text-[11px] text-sage-700">
-              <span id="formPhotoDateHintText" class="inline-flex items-center gap-1"></span>
-              <button type="button" id="applyFormPhotoDateBtn" data-action="applyFormPhotoDate" class="hidden ui-btn ui-sm ui-soft">お迎え日に反映</button>
             </div>
           </div>
         </div>
@@ -1061,21 +1080,21 @@
 
         <div class="border-t border-stoneborder pt-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-charcoal/55 uppercase tracking-wider">定期作業</h3>
+            <h3 class="text-xs font-bold text-charcoal/70">定期作業</h3>
             <span class="text-[10px] text-charcoal/55">該当月をタップ</span>
           </div>
           <div id="formCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
         </div>
 
         <div class="border-t border-stoneborder pt-4">
-          <h3 class="text-xs font-bold text-charcoal/55 uppercase tracking-wider mb-3">購入情報</h3>
+          <h3 class="text-xs font-bold text-charcoal/70 mb-3">購入情報</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="formPurchaseDate" class="block text-xs font-medium text-charcoal mb-1">お迎え日</label>
               <input type="date" id="formPurchaseDate" class="ui-field ui-lg" />
             </div>
             <div>
-              <label for="formPrice" class="block text-xs font-medium text-charcoal mb-1">購入価格 (¥)</label>
+              <label for="formPrice" class="block text-xs font-medium text-charcoal mb-1">購入価格（¥）</label>
               <input type="number" id="formPrice" min="0" max="1000000000" step="1" placeholder="例: 4800" class="ui-field ui-lg" />
             </div>
             <div>
@@ -1103,7 +1122,10 @@
   <dialog id="quickLogModal" aria-labelledby="quickLogPlantName" class="ui-dialog max-w-md">
     <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="quickLogPlantName" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0"></h2>
+        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="square-pen" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span id="quickLogPlantName" class="truncate"></span>
+        </h2>
         <button type="button" data-action="closeQuickLogModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
@@ -1114,19 +1136,19 @@
           <input type="date" id="quickLogDateInput" class="ui-field ui-lg" />
         </div>
         <div>
-          <p class="block text-xs font-medium text-charcoal mb-1">写真（最大6枚）</p>
+          <p class="block text-xs font-medium text-charcoal mb-1">写真</p>
           <label class="ui-btn ui-lg ui-dashed w-full">
             <span data-icon="camera"></span>
-            <span id="quickLogPhotoLabel">写真を選択（最大6枚）</span>
+            <span id="quickLogPhotoLabel">写真を追加（最大6枚）</span>
             <input type="file" id="quickLogPhotoInput" accept="image/*" multiple class="hidden" />
           </label>
           <p id="quickLogDateHint" class="hidden mt-1.5 text-[11px] text-sage-700 font-medium flex items-center gap-1"></p>
           <div id="quickLogPreviewWrap" class="hidden mt-2.5">
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-2">
               <span id="quickLogPhotoCount" class="text-[11px] font-medium text-sage-700 tabular-nums"></span>
-              <button type="button" data-action="clearQuickLogPhoto" class="text-xs text-charcoal/55 hover:text-red-600">すべてクリア</button>
+              <button type="button" data-action="clearQuickLogPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">すべてクリア</button>
             </div>
-            <div id="quickLogPreviewList" class="flex flex-wrap gap-2"></div>
+            <div id="quickLogPreviewList" class="flex flex-wrap gap-2 pt-1.5"></div>
           </div>
         </div>
         <div>
@@ -1136,7 +1158,7 @@
       </div>
       <div class="ui-modal-footer flex items-center justify-end gap-2">
         <button type="button" data-action="closeQuickLogModal" class="ui-btn ui-lg">キャンセル</button>
-        <button type="button" id="submitQuickLogBtn" data-action="submitQuickLog" class="ui-btn ui-lg ui-primary">記録</button>
+        <button type="button" id="submitQuickLogBtn" data-action="submitQuickLog" class="ui-btn ui-lg ui-primary">追加</button>
       </div>
     </div>
   </dialog>
@@ -1147,7 +1169,7 @@
     <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="filterModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
-          <span data-icon="search" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span data-icon="search" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
           <span>検索・絞り込み</span>
         </h2>
         <button type="button" data-action="closeFilterModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
@@ -1187,7 +1209,7 @@
           >
             <span data-icon="droplet" data-icon-class="text-terracotta"></span>
             <span>水やり目安のみ表示</span>
-            <span id="needsWaterCountBadge" class="px-1.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-[10px] font-bold leading-none tabular-nums">0</span>
+            <span id="needsWaterCountBadge" class="ui-count bg-terracotta/15 text-terracotta">0</span>
           </button>
         </div>
 
@@ -1207,7 +1229,7 @@
         </div>
       </div>
 
-      <div class="ui-modal-footer flex items-center justify-between gap-2">
+      <div class="ui-modal-footer flex items-center justify-end gap-2">
         <button type="button" data-action="resetFilters" class="ui-btn ui-lg">絞り込みを解除</button>
         <button type="button" data-action="closeFilterModal" class="ui-btn ui-lg ui-primary">完了</button>
       </div>
@@ -1258,7 +1280,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-xs font-medium text-charcoal">定期作業</p>
-              <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-charcoal/55 hover:text-red-600 cursor-pointer">クリア</button>
+              <button type="button" data-action="clearBatchCalendarGrid" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
             </div>
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
           </div>
@@ -1313,7 +1335,7 @@
                 <label for="aiExportTextarea" class="text-xs font-medium text-charcoal">コピーされるテキスト</label>
                 <span id="aiExportCharCount" class="text-[11px] text-charcoal/55 tabular-nums"></span>
               </div>
-              <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
+              <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-lg text-[11px] font-mono leading-relaxed"></textarea>
             </div>
           </div>
 
@@ -1330,9 +1352,9 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
-                <button type="button" data-action="clearAiImportInput" class="text-[11px] text-charcoal/55 hover:text-red-600 cursor-pointer">クリア</button>
+                <button type="button" data-action="clearAiImportInput" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
               </div>
-              <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
+              <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-lg text-[11px] font-mono leading-relaxed"></textarea>
             </div>
 
             <div class="bg-canvas rounded-2xl p-3 space-y-1">
@@ -1357,7 +1379,7 @@
         </div>
         <div id="batchEditFooterCalendar" class="hidden flex items-center justify-end gap-2">
           <button type="button" data-action="closeBatchEditModal" class="ui-btn ui-lg">キャンセル</button>
-          <button type="button" id="submitBatchCalendarBtn" data-action="submitBatchCalendar" class="ui-btn ui-lg ui-primary">反映</button>
+          <button type="button" id="submitBatchCalendarBtn" data-action="submitBatchCalendar" class="ui-btn ui-lg ui-primary">適用</button>
         </div>
         <div id="batchEditFooterAiExport" class="hidden flex items-center justify-end gap-2">
           <button type="button" data-action="switchAiAssistTab" data-tab="import" class="ui-btn ui-lg ui-soft">インポートへ</button>
@@ -1368,7 +1390,7 @@
         </div>
         <div id="batchEditFooterAiImport" class="hidden flex items-center justify-end gap-2">
           <button type="button" id="previewAiImportBtn" data-action="previewAiImport" class="ui-btn ui-lg ui-soft">内容を確認</button>
-          <button type="button" id="applyAiImportBtn" data-action="applyAiImport" class="ui-btn ui-lg ui-primary" disabled>反映する</button>
+          <button type="button" id="applyAiImportBtn" data-action="applyAiImport" class="ui-btn ui-lg ui-primary" disabled>適用</button>
         </div>
       </div>
     </div>
@@ -1378,7 +1400,10 @@
   <dialog id="batchMaterialModal" aria-labelledby="batchMaterialTitle" class="ui-dialog max-w-lg">
     <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
-        <h2 id="batchMaterialTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">肥料・薬剤を記録</h2>
+        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="flask-conical" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span id="batchMaterialTitle" class="truncate">肥料・薬剤を記録</span>
+        </h2>
         <button type="button" data-action="closeBatchMaterialModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
@@ -1416,12 +1441,14 @@
 
   <!-- ================= CUSTOM CONFIRM / MESSAGE DIALOG ================= -->
   <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="ui-dialog max-w-sm">
-    <div class="ui-modal-panel w-full p-5">
-      <h2 id="confirmTitle" class="font-bold text-base text-charcoal mb-1.5">確認</h2>
-      <p id="confirmMessage" class="text-xs text-charcoal/75 leading-relaxed mb-5"></p>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" id="confirmCancelBtn" class="ui-btn ui-md">キャンセル</button>
-        <button type="button" id="confirmOkBtn" class="ui-btn ui-md ui-primary">実行</button>
+    <div class="ui-modal-panel w-full flex flex-col">
+      <div class="p-5">
+        <h2 id="confirmTitle" class="font-bold text-sm sm:text-base text-charcoal mb-1.5">確認</h2>
+        <p id="confirmMessage" class="text-xs text-charcoal/75 leading-relaxed"></p>
+      </div>
+      <div class="ui-modal-footer flex items-center justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="ui-btn ui-lg">キャンセル</button>
+        <button type="button" id="confirmOkBtn" class="ui-btn ui-lg ui-primary">実行</button>
       </div>
     </div>
   </dialog>
@@ -1463,7 +1490,7 @@
 
     <!-- Bottom Caption & Compact Zoom Pill -->
     <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-6 flex flex-col items-center gap-2.5 z-20 pointer-events-none">
-      <p id="imageViewerCaption" tabindex="0" class="hidden px-3 py-1.5 rounded-lg bg-charcoal/75 backdrop-blur-md text-white/95 text-[11px] font-medium leading-relaxed w-fit max-w-[min(100%,28rem)] max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
+      <p id="imageViewerCaption" tabindex="0" class="hidden px-3 py-1.5 rounded-lg bg-charcoal/75 backdrop-blur-md text-white/95 text-xs font-medium leading-relaxed w-fit max-w-[min(100%,28rem)] max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
       <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill pointer-events-auto whitespace-nowrap">
         <button type="button" data-action="zoomOutImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
         <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-[3.25rem] h-8 px-1.5 rounded-full hover:bg-sage-50 hover:text-sage-700 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
@@ -1477,7 +1504,7 @@
     <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="settingsModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
-          <span data-icon="settings" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span data-icon="settings" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
           <span>設定</span>
         </h2>
         <button type="button" data-action="closeSettingsModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
@@ -1487,7 +1514,7 @@
 
       <div class="ui-modal-body space-y-5 text-xs">
         <div class="space-y-2">
-          <h3 class="text-[11px] font-bold uppercase tracking-wider text-charcoal/60">まとめて操作</h3>
+          <h3 class="text-xs font-bold text-charcoal/70">まとめて操作</h3>
           <div class="space-y-2">
             <button type="button" data-action="startBatchCare" class="ui-btn ui-lg w-full justify-start gap-2.5">
               <span data-icon="droplet-check" data-icon-class="text-sage-600"></span>
@@ -1505,19 +1532,19 @@
         </div>
 
         <div class="border-t border-stoneborder pt-4 space-y-2.5">
-          <h3 class="text-[11px] font-bold uppercase tracking-wider text-charcoal/60">データ管理</h3>
+          <h3 class="text-xs font-bold text-charcoal/70">データ管理</h3>
           <div id="settingsBackupStatusBox"></div>
           <div id="settingsProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
             保存データを読み込めなかったため、既存データの保護モードで表示しています。「インポート」からバックアップJSONを読み込むと復旧できます。
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg ui-primary w-full" title="写真を含む全データをJSONファイルにエクスポート">
-              <span data-icon="download"></span>
-              <span>エクスポート</span>
-            </button>
             <button type="button" id="importDataBtn" data-action="triggerImport" class="ui-btn ui-lg w-full" title="JSONファイルからデータをインポート">
               <span data-icon="upload"></span>
               <span>インポート</span>
+            </button>
+            <button type="button" id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg ui-primary w-full" title="写真を含む全データをJSONファイルにエクスポート">
+              <span data-icon="download"></span>
+              <span>エクスポート</span>
             </button>
           </div>
           <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
