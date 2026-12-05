@@ -94,6 +94,7 @@ const appState = {
   timelineOnlyPhotos: false,
   timelineSelectedTag: '',
   timelineLimit: TIMELINE_PAGE_SIZE,
+  timelineGalleryItems: [],
   backupMeta: { lastExportedAt: null, lastModifiedAt: null },
   batchMode: false,
   batchSelectedIds: new Set(),
@@ -2841,6 +2842,7 @@ function renderTimelineModal() {
   listEl.replaceChildren();
 
   if (filtered.length === 0) {
+    appState.timelineGalleryItems = [];
     loadMoreWrap?.classList.add('hidden');
     listEl.appendChild(createElement(
       'div',
@@ -2852,6 +2854,22 @@ function renderTimelineModal() {
     return;
   }
 
+  const timelineGallery = [];
+  const timelineStartMap = new Map();
+  filtered.forEach((item) => {
+    if (item.photos.length === 0) return;
+    timelineStartMap.set(item, timelineGallery.length);
+    const tagInfo = LOG_TAGS[item.entry.tag] || LOG_TAGS.growth;
+    item.photos.forEach((src, photoIdx) => {
+      const suffix = item.photos.length > 1 ? ` (${photoIdx + 1}/${item.photos.length})` : '';
+      timelineGallery.push({
+        src,
+        caption: `${item.plant.name} / ${item.entry.date || ''} [${tagInfo.label}]${suffix} ${item.entry.note || ''}`.trim()
+      });
+    });
+  });
+  appState.timelineGalleryItems = timelineGallery;
+
   const visibleItems = filtered.slice(0, appState.timelineLimit);
   const getMonthKey = (dateStr) => {
     const parts = (dateStr || '').split('-');
@@ -2860,7 +2878,9 @@ function renderTimelineModal() {
   let lastMonthKey = null;
   let lastDateStr = null;
 
-  visibleItems.forEach(({ plant, entry, photos, basePhotoIdx }, idx) => {
+  visibleItems.forEach((item, idx) => {
+    const { plant, entry, photos } = item;
+    const timelineBaseIdx = timelineStartMap.get(item) ?? 0;
     const dateStr = entry.date || '';
     const parts = dateStr.split('-');
     const monthKey = getMonthKey(dateStr);
@@ -2945,8 +2965,8 @@ function renderTimelineModal() {
         image.src = src;
         image.alt = `${plant.name} 育成ログ`;
         image.dataset.action = 'viewImageFullscreen';
-        image.dataset.plantId = plant.id;
-        image.dataset.photoIndex = String(basePhotoIdx + photoIdx);
+        image.dataset.galleryScope = 'timeline';
+        image.dataset.photoIndex = String(timelineBaseIdx + photoIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
         image.dataset.caption = `${plant.name} / ${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
@@ -4199,9 +4219,14 @@ function viewImageFullscreen(event) {
   const imgSrc = target?.src;
   if (!imgSrc) return;
 
-  const plantId = target.dataset?.plantId;
-  const plant = plantId ? appState.plants.find(p => p.id === plantId) : null;
-  const gallery = plant ? getPlantPhotoGallery(plant) : [];
+  let gallery = [];
+  if (target.dataset?.galleryScope === 'timeline' && appState.timelineGalleryItems.length > 0) {
+    gallery = appState.timelineGalleryItems;
+  } else {
+    const plantId = target.dataset?.plantId;
+    const plant = plantId ? appState.plants.find(p => p.id === plantId) : null;
+    gallery = plant ? getPlantPhotoGallery(plant) : [];
+  }
 
   if (gallery.length > 0) {
     const requestedIdx = Number(target.dataset?.photoIndex);
