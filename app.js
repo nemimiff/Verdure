@@ -2853,16 +2853,21 @@ function renderTimelineModal() {
   }
 
   const visibleItems = filtered.slice(0, appState.timelineLimit);
+  const getMonthKey = (dateStr) => {
+    const parts = (dateStr || '').split('-');
+    return parts.length === 3 ? `${parts[0]}年${Number(parts[1])}月` : '日付未設定';
+  };
   let lastMonthKey = null;
+  let lastDateStr = null;
 
-  visibleItems.forEach(({ plant, entry, photos, basePhotoIdx }) => {
+  visibleItems.forEach(({ plant, entry, photos, basePhotoIdx }, idx) => {
     const dateStr = entry.date || '';
     const parts = dateStr.split('-');
-    const monthKey = parts.length === 3 ? `${parts[0]}年${Number(parts[1])}月` : '日付未設定';
+    const monthKey = getMonthKey(dateStr);
     const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (dateStr || '-');
 
     if (monthKey !== lastMonthKey) {
-      const divider = createElement('div', `flex items-center gap-2.5 ${lastMonthKey === null ? 'mb-1' : 'pt-2 mb-1'}`);
+      const divider = createElement('div', `flex items-center gap-2.5 ${lastMonthKey === null ? 'mb-3' : 'mt-2 mb-3'}`);
       divider.append(
         createElement('span', 'h-px flex-1 bg-stoneborder/80'),
         createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas border border-stoneborder text-[11px] font-bold text-sage-700 tabular-nums', monthKey),
@@ -2870,10 +2875,39 @@ function renderTimelineModal() {
       );
       listEl.appendChild(divider);
       lastMonthKey = monthKey;
+      lastDateStr = null;
     }
 
-    const card = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3 space-y-2');
-    const topRow = createElement('div', 'flex items-center justify-between gap-2');
+    const isSameDate = lastDateStr !== null && dateStr === lastDateStr;
+    lastDateStr = dateStr;
+
+    const nextItem = visibleItems[idx + 1];
+    const isMonthLast = idx === visibleItems.length - 1 || getMonthKey(nextItem?.entry?.date) !== monthKey;
+
+    const row = createElement('div', 'flex items-stretch group');
+
+    // Left: Date (M/D — 同日2件目以降は省略)
+    const dateCol = createElement(
+      'div',
+      'w-10 sm:w-11 shrink-0 text-[11px] font-semibold text-gray-500 pt-0.5 pr-2 text-right tabular-nums',
+      isSameDate ? '' : shortDate
+    );
+
+    // Center: Dot & Vertical Line
+    const axisCol = createElement('div', 'flex flex-col items-center shrink-0');
+    axisCol.appendChild(createElement(
+      'span',
+      isSameDate
+        ? 'w-2 h-2 rounded-full bg-sage-200 ring-4 ring-white mt-2 shrink-0 z-10'
+        : 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-white mt-1.5 shrink-0 z-10'
+    ));
+    if (!isMonthLast) {
+      axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
+    }
+
+    // Right: Content (枠なし軽やかレイアウト)
+    const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
+    const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
     const plantBtn = createElement('button', 'flex items-center gap-1.5 min-w-0 text-left group cursor-pointer');
     plantBtn.type = 'button';
@@ -2883,34 +2917,29 @@ function renderTimelineModal() {
       openDetailModal(plant.id);
     });
     const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
-    const svgBadge = createElement('span', 'w-6 h-6 rounded-lg bg-white border border-stoneborder p-0.5 shrink-0 flex items-center justify-center');
-    appendBotanicalSvg(svgBadge, svgInfo.svg);
+    const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    appendBotanicalSvg(svgWrap, svgInfo.svg);
     plantBtn.append(
-      svgBadge,
+      svgWrap,
       createElement('span', 'font-bold text-xs text-charcoal group-hover:text-sage-600 transition truncate', plant.name)
     );
 
-    const metaWrap = createElement('div', 'flex items-center gap-1.5 shrink-0');
     const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
-    const tagBadge = createElement('span', `ui-chip ui-ss font-bold ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-ss font-bold shrink-0 ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'chip-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
-    metaWrap.append(
-      tagBadge,
-      createElement('span', 'text-[11px] font-semibold text-gray-500 tabular-nums', shortDate)
-    );
 
-    topRow.append(plantBtn, metaWrap);
-    card.appendChild(topRow);
+    headerRow.append(plantBtn, tagBadge);
+    contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      card.appendChild(createElement('p', 'text-xs text-charcoal whitespace-pre-line leading-relaxed', entry.note));
+      contentCol.appendChild(createElement('p', 'text-xs text-gray-600 mt-1 whitespace-pre-line leading-relaxed', entry.note));
     }
 
     if (photos.length > 0) {
-      const imgWrap = createElement('div', 'flex flex-wrap gap-1.5');
-      const thumbSize = photos.length === 1 ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-20 h-20 sm:w-24 sm:h-24';
+      const imgWrap = createElement('div', 'mt-2 flex flex-wrap gap-1.5');
+      const thumbSize = photos.length === 1 ? 'w-32 h-32 sm:w-36 sm:h-36' : 'w-20 h-20 sm:w-24 sm:h-24';
       photos.forEach((src, photoIdx) => {
         const image = createElement('img', `${thumbSize} rounded-xl object-cover border border-stoneborder cursor-zoom-in shadow-2xs`);
         image.src = src;
@@ -2922,10 +2951,11 @@ function renderTimelineModal() {
         image.dataset.caption = `${plant.name} / ${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
       });
-      card.appendChild(imgWrap);
+      contentCol.appendChild(imgWrap);
     }
 
-    listEl.appendChild(card);
+    row.append(dateCol, axisCol, contentCol);
+    listEl.appendChild(row);
   });
 
   const remain = filtered.length - visibleItems.length;
