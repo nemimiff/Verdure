@@ -1,3 +1,5 @@
 .vscode/settings.json
 .github/*
 docs/*
+.agents/*
+GEMINI.md
