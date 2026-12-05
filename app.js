@@ -456,19 +456,69 @@ function getBackupReminderStatus() {
   return { shouldRemind, daysSinceExport, hasUnsavedChanges, lastExportedAt, lastModifiedAt };
 }
 
+function renderSettingsBackupStatus() {
+  const box = document.getElementById('settingsBackupStatusBox');
+  const protectionNotice = document.getElementById('settingsProtectionNotice');
+  if (protectionNotice) {
+    protectionNotice.classList.toggle('hidden', !appState.dbLoadError);
+  }
+  if (!box) return;
+  box.replaceChildren();
+
+  const status = getBackupReminderStatus();
+  const card = createElement(
+    'div',
+    `rounded-2xl p-3 space-y-1.5 ${status.shouldRemind ? 'bg-terracotta/10' : 'bg-canvas'}`
+  );
+  const titleRow = createElement('div', 'flex items-center justify-between gap-2');
+  const left = createElement('div', 'flex items-center gap-1.5 min-w-0');
+  left.append(
+    createLucideIcon('download', status.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
+    createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
+  );
+  titleRow.appendChild(left);
+  if (status.shouldRemind) {
+    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta shrink-0', 'エクスポート推奨'));
+  } else if (status.hasUnsavedChanges) {
+    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-terracotta/10 text-terracotta shrink-0', '未エクスポートの変更あり'));
+  }
+
+  const exportDateText = status.lastExportedAt
+    ? `最終JSONエクスポート: ${formatIsoDateTime(status.lastExportedAt)} (${status.daysSinceExport}日前)`
+    : '最終JSONエクスポート: 未実施（端末内データ保護のため定期エクスポートをおすすめします）';
+  card.append(
+    titleRow,
+    createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', exportDateText)
+  );
+  box.appendChild(card);
+}
+
 function updateBackupReminderUI() {
   const dot = document.getElementById('exportReminderDot');
-  const btn = document.getElementById('exportDataBtn');
-  if (!dot || !btn) return;
+  const settingsBtn = document.getElementById('openSettingsModalBtn');
   const status = getBackupReminderStatus();
-  dot.classList.toggle('hidden', !status.shouldRemind);
-  if (status.shouldRemind) {
-    btn.title = status.lastExportedAt
-      ? `前回のJSONエクスポートから${status.daysSinceExport}日経過しています（バックアップ推奨）`
-      : 'まだJSONバックアップがエクスポートされていません（バックアップ推奨）';
-  } else {
-    btn.title = '写真を含む全データをJSONファイルにエクスポート';
+  if (dot) dot.classList.toggle('hidden', !status.shouldRemind);
+  if (settingsBtn) {
+    if (status.shouldRemind) {
+      settingsBtn.title = status.lastExportedAt
+        ? `設定・データ管理（前回のJSONエクスポートから${status.daysSinceExport}日経過）`
+        : '設定・データ管理（JSONバックアップ未実施）';
+    } else {
+      settingsBtn.title = '設定・データ管理';
+    }
   }
+  if (document.getElementById('settingsModal')?.open) {
+    renderSettingsBackupStatus();
+  }
+}
+
+function openSettingsModal() {
+  renderSettingsBackupStatus();
+  openNativeDialog('settingsModal');
+}
+
+function closeSettingsModal() {
+  closeNativeDialog('settingsModal');
 }
 
 async function saveBackupMeta(patch = {}) {
@@ -1527,12 +1577,6 @@ function setBatchMode(enabled) {
   appState.batchSelectedMaterials.clear();
   renderBatchMaterialChips();
   document.getElementById('batchActionBar').classList.toggle('hidden', !appState.batchMode);
-
-  const btn = document.getElementById('batchModeBtnHeader');
-  if (btn) {
-    btn.classList.toggle('ui-soft', appState.batchMode);
-    btn.setAttribute('aria-pressed', String(appState.batchMode));
-  }
 
   updateBatchCountUI();
   renderApp();
@@ -4955,6 +4999,9 @@ function exportData() {
     if (document.getElementById('summaryModal')?.open) {
       renderSummaryModal();
     }
+    if (document.getElementById('settingsModal')?.open) {
+      renderSettingsBackupStatus();
+    }
   });
   showToast('📦 写真を含む全データをJSONにエクスポートしました');
 }
@@ -5758,8 +5805,30 @@ function showToast(message, persistent = false) {
   }, 2600);
 }
 
+function updateScrollToTopButton() {
+  const btn = document.getElementById('scrollToTopBtn');
+  if (!btn) return;
+  const show = window.scrollY > 240;
+  btn.classList.toggle('hidden', !show);
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function initializeUIEvents() {
   const actions = {
+    openSettingsModal,
+    closeSettingsModal,
+    scrollToTop,
+    startBatchCare: () => {
+      closeSettingsModal();
+      setBatchMode(true);
+    },
+    startBatchEdit: () => {
+      closeSettingsModal();
+      setBatchMode(true);
+    },
     toggleBatchMode,
     exportData,
     triggerImport,
@@ -5904,6 +5973,7 @@ function initializeUIEvents() {
   document.getElementById('formModal')?.addEventListener('close', handlePlantFormClosed);
   document.getElementById('quickLogModal')?.addEventListener('close', resetQuickLogModalState);
   document.getElementById('imageViewerModal')?.addEventListener('close', resetImageViewerState);
+  bindDialogBackdropClose('settingsModal', closeSettingsModal);
   bindDialogBackdropClose('filterModal', closeFilterModal);
   document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
@@ -5956,6 +6026,8 @@ function initializeUIEvents() {
 
   initializeImageViewerEvents();
   initializeIconPlaceholders();
+  window.addEventListener('scroll', updateScrollToTopButton, { passive: true });
+  updateScrollToTopButton();
 }
 
 /********************************************************************

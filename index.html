@@ -487,46 +487,70 @@
 <body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800 pb-24">
 
   <!-- ================= HEADER ================= -->
-  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-charcoal/[0.06]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+  <header class="bg-surface border-b border-charcoal/[0.06]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-2">
-        <div id="brandLogoWrap" class="w-7 h-7 shrink-0 flex items-center justify-center"></div>
-        <div>
-          <h1 class="font-bold tracking-tight text-base sm:text-lg text-charcoal leading-none">VERDURE</h1>
-          <p class="text-[11px] text-charcoal/60 hidden sm:block mt-0.5">Botanical Care & Growth Archive</p>
-        </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="brandLogoWrap" class="w-6 h-6 shrink-0 flex items-center justify-center"></div>
+        <h1 class="font-bold tracking-tight text-base text-charcoal leading-none">VERDURE</h1>
       </div>
 
       <!-- Right Action Buttons -->
-      <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
-        <button type="button" id="batchModeBtnHeader" data-action="toggleBatchMode" class="ui-btn ui-lg ui-ghost" title="複数の株をまとめて操作" aria-label="一括操作" aria-pressed="false">
-          <span data-icon="layers" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden md:inline">一括操作</span>
-        </button>
-
-        <button type="button" id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg ui-ghost relative" title="写真を含む全データをJSONファイルにエクスポート" aria-label="JSONファイルにエクスポート">
-          <span data-icon="download" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden lg:inline">エクスポート</span>
-          <span id="exportReminderDot" class="hidden absolute top-1.5 right-1 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
-        </button>
-
-        <button type="button" id="importDataBtn" data-action="triggerImport" class="ui-btn ui-lg ui-ghost" title="JSONファイルからデータをインポート" aria-label="JSONファイルからインポート">
-          <span data-icon="upload" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden lg:inline">インポート</span>
-        </button>
-        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
-
-        <button type="button" data-action="openPlantFormModal" id="addPlantBtn" class="ui-btn ui-lg ui-soft ml-1" title="株を追加" aria-label="株を追加">
-          <span data-icon="plant-plus" data-icon-class="text-sage-700"></span>
-          <span class="hidden sm:inline">株を追加</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-md ui-ghost relative" title="設定・データ管理" aria-label="設定">
+          <span data-icon="settings" data-icon-class="text-charcoal/75"></span>
+          <span id="exportReminderDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ================= BATCH WATERING FLOATING BAR ================= -->
-  <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-16 z-20">
+  <!-- ================= SUB HEADER (FILTER & SEARCH) ================= -->
+  <section id="subHeaderSection" class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-charcoal/[0.06]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
+      <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+
+      <div class="flex items-center gap-0.5 shrink-0">
+        <button
+          type="button"
+          id="openFilterModalBtn"
+          data-action="openFilterModal"
+          class="ui-btn ui-sm ui-ghost relative"
+          title="検索・絞り込み"
+          aria-label="検索・絞り込み"
+        >
+          <span data-icon="search" data-icon-class="text-charcoal/70"></span>
+          <span id="activeFilterDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+        </button>
+
+        <button
+          type="button"
+          id="openSortModalBtn"
+          data-action="openSortModal"
+          class="ui-btn ui-sm ui-ghost relative"
+          title="並び替え"
+          aria-label="並び替え"
+        >
+          <span data-icon="arrow-up-down" data-icon-class="text-charcoal/70"></span>
+          <span id="activeSortDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+        </button>
+
+        <button
+          type="button"
+          id="resortBtn"
+          data-action="resortGrid"
+          class="ui-btn ui-sm ui-ghost"
+          title="現在の条件で並び順を更新"
+          aria-label="現在の条件で並び順を更新"
+        >
+          <span data-icon="refresh-cw" data-icon-class="text-charcoal/70"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATCH FLOATING BAR ================= -->
+  <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-11 z-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
       <!-- 上段: 選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
@@ -564,97 +588,6 @@
       </div>
     </div>
   </div>
-
-  <!-- ================= FILTER & SEARCH CONTROLS ================= -->
-  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-2">
-    <div class="flex items-center justify-between gap-2 w-full">
-      <button
-        type="button"
-        id="filterMonthlyTaskBtn"
-        data-action="toggleMonthlyTaskFilter"
-        aria-pressed="false"
-        class="ui-btn ui-sm"
-      >
-        <span data-icon="calendar" data-icon-class="opacity-80"></span>
-        <span id="monthlyTaskBtnLabel">今月の作業</span>
-        <span id="monthlyTaskCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-surface text-charcoal/70 text-[10px] font-bold leading-none tabular-nums">0</span>
-      </button>
-
-      <div class="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          id="openTimelineModalBtn"
-          data-action="openTimelineModal"
-          class="ui-btn ui-sm ui-ghost"
-          title="全株の育成タイムライン"
-          aria-label="全株の育成タイムライン"
-        >
-          <span data-icon="clock" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden sm:inline">タイムライン</span>
-        </button>
-
-        <button
-          type="button"
-          id="openSummaryModalBtn"
-          data-action="openSummaryModal"
-          class="ui-btn ui-sm ui-ghost"
-          title="コレクション統計・容量"
-          aria-label="コレクション統計・容量"
-        >
-          <span data-icon="bar-chart-3" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden sm:inline">統計</span>
-        </button>
-
-        <button
-          type="button"
-          id="openAiAssistModalBtn"
-          data-action="openAiAssistModal"
-          class="ui-btn ui-sm ui-ghost"
-          title="AIと連携して植物の基礎情報を補完"
-          aria-label="AI補完"
-        >
-          <span data-icon="ai-sparkle" data-icon-class="text-charcoal/70"></span>
-          <span class="hidden sm:inline">AI補完</span>
-        </button>
-
-        <button
-          type="button"
-          id="openFilterModalBtn"
-          data-action="openFilterModal"
-          class="ui-btn ui-sm ui-ghost relative"
-          title="検索・絞り込み"
-          aria-label="検索・絞り込み"
-        >
-          <span data-icon="search" data-icon-class="text-charcoal/70"></span>
-          <span id="activeFilterDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
-        </button>
-
-        <button
-          type="button"
-          id="openSortModalBtn"
-          data-action="openSortModal"
-          class="ui-btn ui-sm ui-ghost relative"
-          title="並び替え"
-          aria-label="並び替え"
-        >
-          <span data-icon="arrow-up-down" data-icon-class="text-charcoal/70"></span>
-          <span id="activeSortDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
-        </button>
-
-        <button
-          type="button"
-          id="resortBtn"
-          data-action="resortGrid"
-          class="ui-btn ui-sm ui-ghost"
-          title="現在の条件で並び順を更新"
-          aria-label="現在の条件で並び順を更新"
-        >
-          <span data-icon="refresh-cw" data-icon-class="text-charcoal/70"></span>
-        </button>
-      </div>
-    </div>
-    <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2"></div>
-  </section>
 
   <!-- ================= MAIN PLANT GRID ================= -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-1.5 pb-6 flex-1">
@@ -1436,7 +1369,7 @@
           </p>
 
           <div id="aiImportProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
-            データ保護モード中のためインポートを反映できません（ヘッダーの「インポート」からデータを読み込んでください）。
+            データ保護モード中のためインポートを反映できません（設定の「インポート」からデータを読み込んでください）。
           </div>
 
           <div class="space-y-1.5">
@@ -1534,6 +1467,61 @@
       </div>
     </div>
   </dialog>
+
+  <!-- ================= MODAL: SETTINGS & DATA MANAGEMENT ================= -->
+  <dialog id="settingsModal" aria-labelledby="settingsModalTitle" class="ui-dialog max-w-md">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="settingsModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="settings" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span>設定</span>
+        </h2>
+        <button type="button" data-action="closeSettingsModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="w-4 h-4"></span>
+        </button>
+      </div>
+
+      <div class="ui-modal-body space-y-5 text-xs">
+        <div class="space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-charcoal/60">まとめて操作</h3>
+          <div class="space-y-2">
+            <button type="button" data-action="startBatchCare" class="ui-btn ui-lg w-full justify-start gap-2.5">
+              <span data-icon="droplet-check" data-icon-class="text-sage-600"></span>
+              <span class="font-medium">一括ケア（水やり・肥料・薬剤）</span>
+            </button>
+            <button type="button" data-action="startBatchEdit" class="ui-btn ui-lg w-full justify-start gap-2.5">
+              <span data-icon="list-checks" data-icon-class="text-sage-600"></span>
+              <span class="font-medium">一括編集（置き場所・カレンダー・AI補完）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-stoneborder pt-4 space-y-2.5">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-charcoal/60">データ管理</h3>
+          <div id="settingsBackupStatusBox"></div>
+          <div id="settingsProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
+            保存データを読み込めなかったため、既存データの保護モードで表示しています。「インポート」からバックアップJSONを読み込むと復旧できます。
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg ui-primary w-full" title="写真を含む全データをJSONファイルにエクスポート">
+              <span data-icon="download"></span>
+              <span>エクスポート</span>
+            </button>
+            <button type="button" id="importDataBtn" data-action="triggerImport" class="ui-btn ui-lg w-full" title="JSONファイルからデータをインポート">
+              <span data-icon="upload"></span>
+              <span>インポート</span>
+            </button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= SCROLL TO TOP BUTTON ================= -->
+  <button type="button" id="scrollToTopBtn" data-action="scrollToTop" class="hidden fixed bottom-5 right-5 z-30 w-10 h-10 rounded-full bg-surface/95 hover:bg-surface backdrop-blur-md text-charcoal hover:text-sage-700 ui-float-pill border border-charcoal/[0.06] flex items-center justify-center transition active:scale-95 cursor-pointer" title="先頭へ戻る" aria-label="先頭へ戻る">
+    <span data-icon="arrow-up" data-icon-class="w-4 h-4"></span>
+  </button>
 
   <!-- ================= TOAST NOTIFICATION ================= -->
   <div id="toastContainer" popover="manual" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
