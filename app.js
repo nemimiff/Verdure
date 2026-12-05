@@ -467,10 +467,10 @@ function renderSettingsBackupStatus() {
     `rounded-2xl p-3 space-y-1.5 ${status.shouldRemind ? 'bg-terracotta/10' : 'bg-canvas'}`
   );
   const titleRow = createElement('div', 'flex items-center justify-between flex-wrap gap-2');
-  const left = createElement('div', 'flex items-center gap-1.5 min-w-0');
+  const left = createElement('div', 'ui-icon-label ui-svg-md font-bold text-charcoal');
   left.append(
-    createLucideIcon('download', status.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
-    createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
+    createLucideIcon('download', status.shouldRemind ? 'text-terracotta' : 'text-sage-600'),
+    createElement('span', '', 'バックアップ状況')
   );
   titleRow.appendChild(left);
   if (status.shouldRemind) {
@@ -1337,7 +1337,7 @@ function createPlantCard(plant) {
   // 一括操作モード時のみ選択チェックを左上に表示
   if (appState.batchMode) {
     const checkWrap = createElement('div', `absolute top-2 left-2 w-6 h-6 rounded-lg ${isBatchSelected ? 'bg-sage-600 text-white' : 'bg-surface/90 backdrop-blur-sm text-charcoal/50'} flex items-center justify-center pointer-events-none`);
-    checkWrap.appendChild(createLucideIcon('check', 'w-3.5 h-3.5'));
+    checkWrap.appendChild(createLucideIcon('check', 'ui-svg-md'));
     visual.appendChild(checkWrap);
   }
 
@@ -1355,7 +1355,7 @@ function createPlantCard(plant) {
   const body = createElement('div', 'bg-sage-50 px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
 
   // 1行目: [品種SVGアイコン] 植物名
-  const titleRow = createElement('div', 'flex items-center gap-0.5 min-w-0 cursor-pointer');
+  const titleRow = createElement('div', 'ui-icon-label ui-svg-lg flex text-charcoal cursor-pointer');
   titleRow.addEventListener('click', event => {
     event.stopPropagation();
     if (appState.batchMode) {
@@ -1364,10 +1364,10 @@ function createPlantCard(plant) {
     }
     openDetailModal(plant.id);
   });
-  const titleSvg = createElement('span', 'w-5 h-5 -ml-0.5 shrink-0 inline-flex items-center justify-center');
+  const titleSvg = createElement('span', 'ui-illust');
   titleSvg.title = svgInfo.label;
   appendBotanicalSvg(titleSvg, svgInfo.svg);
-  const name = createElement('h3', 'font-medium text-[13px] sm:text-sm text-charcoal group-hover:text-sage-700 transition truncate leading-snug min-w-0', plant.name);
+  const name = createElement('h3', 'group-hover:text-sage-700 transition truncate min-w-0', plant.name);
   titleRow.append(titleSvg, name);
   body.appendChild(titleRow);
 
@@ -1824,10 +1824,13 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
     panel.className = `ui-modal-panel w-full ${isAi ? 'modal-box-fixed' : 'modal-box-responsive'} flex flex-col`;
   }
 
-  const titleIconEl = document.getElementById('batchEditTitleIcon');
-  if (titleIconEl) {
+  const titleEl = document.getElementById('batchEditTitle');
+  if (titleEl) {
     const iconName = mode === 'location' ? 'map-pin' : (mode === 'calendar' ? 'calendar' : 'ai-sparkle');
-    titleIconEl.replaceChildren(createLucideIcon(iconName, 'w-4 h-4 text-sage-600 shrink-0'));
+    const existingSvg = titleEl.querySelector('svg');
+    const nextIcon = createLucideIcon(iconName, 'text-sage-600');
+    if (existingSvg) existingSvg.replaceWith(nextIcon);
+    else titleEl.prepend(nextIcon);
   }
 
   const titleTextEl = document.getElementById('batchEditTitleText');
@@ -2050,14 +2053,14 @@ function switchDetailTab(tab) {
   const infoBtn = document.getElementById('detailTabBtnInfo');
   if (logBtn) {
     logBtn.setAttribute('aria-selected', String(isLog));
-    logBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
-      isLog ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
+    logBtn.className = `ui-icon-label ui-svg-md px-3.5 py-2.5 transition cursor-pointer border-b-2 ${
+      isLog ? 'font-bold border-sage-600 text-sage-800' : 'border-transparent text-charcoal/55 hover:text-charcoal'
     }`;
   }
   if (infoBtn) {
     infoBtn.setAttribute('aria-selected', String(!isLog));
-    infoBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
-      !isLog ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
+    infoBtn.className = `ui-icon-label ui-svg-md px-3.5 py-2.5 transition cursor-pointer border-b-2 ${
+      !isLog ? 'font-bold border-sage-600 text-sage-800' : 'border-transparent text-charcoal/55 hover:text-charcoal'
     }`;
   }
 }
@@ -2469,7 +2472,7 @@ function renderPhotoPreviewList(listEl, photos, onRemove) {
     removeBtn.type = 'button';
     removeBtn.title = 'この写真を外す';
     removeBtn.setAttribute('aria-label', 'この写真を外す');
-    removeBtn.appendChild(createLucideIcon('x', 'w-3.5 h-3.5'));
+    removeBtn.appendChild(createLucideIcon('x', 'ui-svg-md'));
     removeBtn.addEventListener('click', () => onRemove(idx));
     wrap.append(img, removeBtn);
     listEl.appendChild(wrap);
@@ -2544,7 +2547,7 @@ async function previewGrowthPhoto(event) {
       if (hintEl) {
         const srcLabel = detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
         hintEl.replaceChildren(
-          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createLucideIcon('calendar', 'text-sage-600'),
           createElement('span', '', `写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`)
         );
         hintEl.classList.remove('hidden');
@@ -3002,7 +3005,7 @@ function renderSortOptions() {
     btn.type = 'button';
     btn.appendChild(createElement('span', '', opt.label));
     if (active) {
-      btn.appendChild(createLucideIcon('check', 'w-4 h-4 text-sage-600 shrink-0'));
+      btn.appendChild(createLucideIcon('check', 'ui-svg-lg text-sage-600'));
     }
     btn.addEventListener('click', () => {
       appState.selectedSort = opt.value;
@@ -3234,18 +3237,18 @@ function renderTimelineView() {
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
-    const plantBtn = createElement('button', 'flex items-center gap-1.5 min-w-0 text-left group cursor-pointer');
+    const plantBtn = createElement('button', 'ui-icon-label ui-svg-lg text-charcoal text-left group cursor-pointer');
     plantBtn.type = 'button';
     plantBtn.title = `「${plant.name}」の詳細を開く`;
     plantBtn.addEventListener('click', () => {
       openDetailModal(plant.id);
     });
     const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
-    const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    const svgWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(svgWrap, svgInfo.svg);
     plantBtn.append(
       svgWrap,
-      createElement('span', 'font-bold text-[13px] text-charcoal group-hover:text-sage-600 transition truncate', plant.name)
+      createElement('span', 'group-hover:text-sage-600 transition truncate', plant.name)
     );
 
     const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
@@ -3423,12 +3426,12 @@ function renderCalendarView() {
 
     const section = createElement('section', 'bg-canvas rounded-2xl p-3.5 sm:p-4 space-y-2.5');
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const left = createElement('div', 'flex items-center gap-2 min-w-0');
-    const iconWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    const left = createElement('h3', 'ui-icon-label ui-svg-lg text-charcoal');
+    const iconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
     left.append(
       iconWrap,
-      createElement('h3', 'text-xs sm:text-sm font-bold text-charcoal truncate', def.label)
+      createElement('span', 'truncate', def.label)
     );
     headerRow.append(
       left,
@@ -3566,11 +3569,13 @@ function renderSummaryView() {
     }`
   );
   const backupInfo = createElement('div', 'space-y-1 min-w-0');
-  const backupTitleRow = createElement('div', 'flex items-center flex-wrap gap-1.5');
-  backupTitleRow.append(
-    createLucideIcon('download', backupStatus.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
-    createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
+  const backupTitleRow = createElement('div', 'flex items-center flex-wrap gap-2');
+  const backupTitle = createElement('div', 'ui-icon-label ui-svg-md font-bold text-charcoal');
+  backupTitle.append(
+    createLucideIcon('download', backupStatus.shouldRemind ? 'text-terracotta' : 'text-sage-600'),
+    createElement('span', '', 'バックアップ状況')
   );
+  backupTitleRow.appendChild(backupTitle);
   if (backupStatus.shouldRemind) {
     backupTitleRow.appendChild(createElement('span', 'ui-chip ui-sm font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
   } else if (backupStatus.hasUnsavedChanges) {
@@ -3606,12 +3611,12 @@ function renderSummaryView() {
       appState.calendarViewMonth = currentMonth;
       switchMainView('calendar');
     });
-    const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
-    const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+    const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
+    const svgWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(svgWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
     left.append(
       svgWrap,
-      createElement('span', 'font-medium text-charcoal truncate', def.label)
+      createElement('span', 'truncate', def.label)
     );
     btn.append(
       left,
@@ -3638,10 +3643,10 @@ function renderSummaryView() {
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
       const row = createElement('div', 'space-y-1');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
-      const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
-      const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+      const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
+      const svgWrap = createElement('span', 'ui-illust');
       appendBotanicalSvg(svgWrap, info.svg);
-      left.append(svgWrap, createElement('span', 'text-charcoal font-medium truncate', info.label));
+      left.append(svgWrap, createElement('span', 'truncate', info.label));
       labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
       const barBg = createElement('div', 'h-1.5 rounded-full bg-surface overflow-hidden');
       const barFill = createElement('div', 'h-full bg-sage-500 rounded-full');
@@ -3664,10 +3669,10 @@ function renderSummaryView() {
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
       const row = createElement('div', 'space-y-1');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
-      const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
+      const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
       left.append(
-        createLucideIcon('map-pin', 'w-3.5 h-3.5 text-sage-600 shrink-0'),
-        createElement('span', 'text-charcoal font-medium truncate', loc)
+        createLucideIcon('map-pin', 'text-sage-600'),
+        createElement('span', 'truncate', loc)
       );
       labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
       const barBg = createElement('div', 'h-1.5 rounded-full bg-surface overflow-hidden');
@@ -4542,7 +4547,7 @@ async function previewQuickLogPhoto(event) {
       if (hintEl) {
         const srcLabel = detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
         hintEl.replaceChildren(
-          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createLucideIcon('calendar', 'text-sage-600'),
           createElement('span', '', `写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`)
         );
         hintEl.classList.remove('hidden');
@@ -4862,8 +4867,8 @@ function openDuplicatePlantFormModal(sourcePlantId) {
 function setPlantFormTitle(iconName, title) {
   const heading = document.getElementById('formModalTitle');
   heading.replaceChildren(
-    createLucideIcon(iconName, 'w-4 h-4 text-sage-600 shrink-0'),
-    createElement('span', '', title)
+    createLucideIcon(iconName, 'text-sage-600'),
+    createElement('span', 'truncate', title)
   );
 }
 
@@ -4911,13 +4916,13 @@ async function handleFormPhotoSelect(event) {
       if (isNew && purchaseInput && (!purchaseInput.value || purchaseInput.value === getTodayStr())) {
         purchaseInput.value = dateInfo.date;
         hintText.replaceChildren(
-          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createLucideIcon('calendar', 'text-sage-600'),
           createElement('span', '', `写真の${srcLabel}（${dateInfo.date}）をお迎え日に自動反映しました`)
         );
         applyBtn?.classList.add('hidden');
       } else {
         hintText.replaceChildren(
-          createLucideIcon('calendar', 'w-3.5 h-3.5 shrink-0 text-sage-600'),
+          createLucideIcon('calendar', 'text-sage-600'),
           createElement('span', '', `写真の${srcLabel}: ${dateInfo.date}`)
         );
         applyBtn?.classList.remove('hidden');
@@ -5094,18 +5099,6 @@ async function savePlantForm(event) {
       renderApp();
       return;
     }
-
-    const savedSvgType = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, appState.selectedFormSvgType)
-      ? appState.selectedFormSvgType
-      : 'agave';
-    if (appState.selectedSvgTypes.size > 0 && !appState.selectedSvgTypes.has(savedSvgType)) {
-      appState.selectedSvgTypes.clear();
-    }
-    if (appState.selectedLocations.size > 0 && !appState.selectedLocations.has(location)) {
-      appState.selectedLocations.clear();
-    }
-    appState.onlyNeedsWater = false;
-    saveUIPrefs();
 
     closePlantFormModal();
     renderApp();
