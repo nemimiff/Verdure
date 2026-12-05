@@ -48,7 +48,7 @@
     }
     
     :root {
-      --color-canvas: #F6F7F6;
+      --color-canvas: #FAFBFA;
       --color-surface: #FFFFFF;
       --color-sage-50: #F2F5F3;
       --color-sage-100: #E3EAE5;
@@ -58,10 +58,10 @@
       --color-sage-700: #2D4732;
       --color-sage-800: #1F3323;
       --color-charcoal: #2F3E46;
-      --color-stoneborder: #E6E8E6;
+      --color-stoneborder: #E8EAE8;
       --color-terracotta: #D97757;
-      --color-tint: #F4F5F4;
-      --color-tint-hover: #EAECEA;
+      --color-tint: #F3F5F3;
+      --color-tint-hover: #E9EDE9;
       --shadow-modal: 0 4px 14px rgba(47, 62, 70, 0.06), 0 22px 48px -12px rgba(47, 62, 70, 0.18);
       --shadow-float: 0 2px 8px rgba(47, 62, 70, 0.08), 0 8px 20px -4px rgba(47, 62, 70, 0.12);
     }
@@ -185,7 +185,7 @@
     .ui-batch-mat { background-color: var(--color-sage-500); color: var(--color-surface); }
     .ui-batch-mat:hover { background-color: var(--color-sage-600); }
 
-    /* 入力欄・セレクト共通（白面の上では淡いcanvas面、canvas面の上では白面で濃淡分離） */
+    /* 入力欄・セレクト共通（ボタン・サジェストと完全統一された淡いニュートラル面） */
     .ui-field {
       width: 100%;
       height: var(--ui-h);
@@ -194,14 +194,11 @@
       min-width: 0;
       border-radius: var(--ui-r);
       border: 1px solid transparent;
-      background-color: var(--color-canvas);
+      background-color: var(--color-tint);
       color: var(--color-charcoal);
       outline: none;
       box-sizing: border-box;
       transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .bg-canvas .ui-field {
-      background-color: var(--color-surface);
     }
     .ui-field:hover {
       border-color: var(--color-stoneborder);

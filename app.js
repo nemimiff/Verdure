@@ -1306,8 +1306,8 @@ function createPlantCard(plant) {
   card.id = `card_${plant.id}`;
   if (appState.batchMode) card.addEventListener('click', () => toggleSelectInBatch(plant.id));
 
-  // Thumbnail / SVG Visual Area（写真上オーバーレイなしのクリーン構成）
-  const visual = createElement('div', 'relative h-32 sm:h-44 bg-sage-50/70 flex items-center justify-center overflow-hidden cursor-pointer');
+  // Thumbnail / SVG Visual Area（写真上オーバーレイなしのクリーン構成・画像なし時はsage-50で本体と明確に分離）
+  const visual = createElement('div', `relative h-32 sm:h-44 ${latestPhoto ? 'bg-canvas' : 'bg-sage-50'} flex items-center justify-center overflow-hidden cursor-pointer`);
   if (latestPhoto) {
     const image = createElement('img', 'w-full h-full object-cover group-hover:scale-105 transition duration-500');
     image.src = latestPhoto;
@@ -1393,12 +1393,12 @@ function createPlantCard(plant) {
 
   body.appendChild(details);
 
-  // Quick Care & Log Buttons（淡グレーカード上で清潔な白面ボタン）
+  // Quick Care & Log Buttons（極微白カードの上で自然に浮かぶ淡いトーナル面）
   const actions = createElement('div', 'grid grid-cols-[1.15fr_1fr] gap-1.5');
 
   const waterCard = QUICK_CARE_CARDS[0];
   const isWateredToday = plant.lastWatered === getTodayStr();
-  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : 'bg-surface hover:bg-sage-50'} card-action`);
+  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : ''} card-action`);
   waterBtn.type = 'button';
   waterBtn.title = isWateredToday ? '今日の水やり記録を取り消す' : '今日水やりしたとして記録';
   waterBtn.append(
@@ -1410,7 +1410,7 @@ function createPlantCard(plant) {
     recordPlantCare(plant.id, waterCard.careType, `${waterCard.label}を記録しました`);
   });
 
-  const quickLogBtn = createElement('button', 'ui-btn ui-md bg-surface hover:bg-sage-50 card-action');
+  const quickLogBtn = createElement('button', 'ui-btn ui-md card-action');
   quickLogBtn.type = 'button';
   quickLogBtn.title = '育成ログを追加';
   quickLogBtn.append(
