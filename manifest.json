@@ -1,0 +1,19 @@
+{
+  "name": "VERDURE — Botanical Collection & Care Log",
+  "short_name": "VERDURE",
+  "description": "植物コレクションと育成記録を端末内で管理するアプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F9F9F8",
+  "theme_color": "#F9F9F8",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

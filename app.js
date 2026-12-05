@@ -4611,4 +4611,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     showToast(`保存データを読み込めません: ${err.message || err.name}。既存データは上書きしません`, true);
   }
   renderApp();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service Worker registration skipped:', err);
+    });
+  }
 });
