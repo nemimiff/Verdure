@@ -183,7 +183,6 @@ const AIRFLOW_PRESETS = ['強めの送風必須(葉を動かす)', 'サーキュ
 const TEMPERATURE_PRESETS = ['最低10℃(適温20〜28℃)', '最低5℃(適温15〜28℃)', '最低15℃(寒さ弱い)', '耐寒あり(0℃前後・霜NG)'];
 const AI_EXPORT_SCOPES = [
   { key: 'missing', label: '未設定がある株' },
-  { key: 'visible', label: '表示中の株' },
   { key: 'all', label: 'すべての株' }
 ];
 const AI_ASSIST_FIELDS = [
@@ -3362,8 +3361,8 @@ function switchMainView(view) {
   }
   appState.activeView = nextView;
 
-  const subHeader = document.getElementById('subHeaderSection');
-  if (subHeader) subHeader.classList.toggle('hidden', nextView !== 'plants');
+  const subHeaderPlaceholder = document.getElementById('subHeaderPlaceholder');
+  if (subHeaderPlaceholder) subHeaderPlaceholder.classList.toggle('hidden', nextView !== 'plants');
 
   const views = {
     plants: 'viewPlants',
@@ -3396,6 +3395,7 @@ function switchMainView(view) {
 
   updateFloatingActionVisibility();
   window.scrollTo({ top: 0, behavior: 'auto' });
+  updatePinnedSubHeader();
 }
 
 function stepCalendarViewMonth(step) {
@@ -3831,9 +3831,6 @@ function getAiExportTargetPlants() {
   if (appState.aiExportScope === 'missing') {
     return appState.plants.filter(p => selectedKeys.some(k => AI_ASSIST_FIELD_MAP[k]?.isEmpty(p)));
   }
-  if (appState.aiExportScope === 'visible') {
-    return getFilteredAndSortedPlants();
-  }
   return [...appState.plants];
 }
 
@@ -3981,7 +3978,7 @@ function renderAiExportTab() {
       } else if (appState.aiExportScope === 'selected') {
         emptyMsg.textContent = '選択中の株がありません。対象を「未設定がある株」や「すべての株」に切り替えてください。';
       } else if (appState.aiExportScope === 'missing') {
-        emptyMsg.textContent = '選択した項目はすべて設定済みのため対象がありません。「表示中の株」や「すべての株」に切り替えると既存株も出力できます。';
+        emptyMsg.textContent = '選択した項目はすべて設定済みのため対象がありません。「すべての株」に切り替えると既存株も出力できます。';
       } else {
         emptyMsg.textContent = '出力できる株がありません。絞り込み条件を変更するか、株を追加してください。';
       }
@@ -6014,6 +6011,21 @@ function showToast(message, persistent = false) {
   }, 2600);
 }
 
+let isSubHeaderPinned = false;
+
+function updatePinnedSubHeader() {
+  const subHeader = document.getElementById('subHeaderSection');
+  if (!subHeader) return;
+  const headerHeight = document.getElementById('mainHeader')?.offsetHeight || 48;
+  const shouldPin = appState.activeView === 'plants' && window.scrollY >= headerHeight;
+  if (shouldPin === isSubHeaderPinned) return;
+  isSubHeaderPinned = shouldPin;
+  subHeader.classList.toggle('fixed', shouldPin);
+  subHeader.classList.toggle('top-0', shouldPin);
+  subHeader.classList.toggle('inset-x-0', shouldPin);
+  subHeader.classList.toggle('z-30', shouldPin);
+}
+
 function updateScrollToTopButton() {
   const btn = document.getElementById('scrollToTopBtn');
   if (!btn) return;
@@ -6135,9 +6147,12 @@ function initializeUIEvents() {
     };
   }
 
+  let lastModalViewportHeight = null;
   function updateModalViewport() {
     const vv = window.visualViewport;
     const h = vv ? Math.min(window.innerHeight, vv.height) : window.innerHeight;
+    if (h === lastModalViewportHeight) return;
+    lastModalViewportHeight = h;
     document.documentElement.style.setProperty('--modal-viewport-height', `${h}px`);
   }
   updateModalViewport();
@@ -6234,8 +6249,14 @@ function initializeUIEvents() {
 
   initializeImageViewerEvents();
   initializeIconPlaceholders();
-  window.addEventListener('scroll', updateScrollToTopButton, { passive: true });
+  const handleWindowScroll = () => {
+    updateScrollToTopButton();
+    updatePinnedSubHeader();
+  };
+  window.addEventListener('scroll', handleWindowScroll, { passive: true });
+  window.addEventListener('resize', updatePinnedSubHeader, { passive: true });
   updateScrollToTopButton();
+  updatePinnedSubHeader();
 }
 
 /********************************************************************

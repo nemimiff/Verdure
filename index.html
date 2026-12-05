@@ -489,7 +489,7 @@
 <body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800 pb-28">
 
   <!-- ================= HEADER ================= -->
-  <header class="bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)]">
+  <header id="mainHeader" class="bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
       <div class="flex items-center gap-2 min-w-0">
@@ -508,48 +508,50 @@
   </header>
 
   <!-- ================= SUB HEADER (FILTER & SEARCH) ================= -->
-  <section id="subHeaderSection" class="sticky top-0 z-30 bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)] transform-gpu">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
-      <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+  <div id="subHeaderPlaceholder" class="h-11">
+    <section id="subHeaderSection" class="w-full bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
+        <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
 
-      <div class="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          id="openFilterModalBtn"
-          data-action="openFilterModal"
-          class="ui-btn ui-sm ui-ghost relative"
-          title="検索・絞り込み"
-          aria-label="検索・絞り込み"
-        >
-          <span data-icon="search" data-icon-class="text-charcoal/70"></span>
-          <span id="activeFilterDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
-        </button>
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            id="openFilterModalBtn"
+            data-action="openFilterModal"
+            class="ui-btn ui-sm ui-ghost relative"
+            title="検索・絞り込み"
+            aria-label="検索・絞り込み"
+          >
+            <span data-icon="search" data-icon-class="text-charcoal/70"></span>
+            <span id="activeFilterDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+          </button>
 
-        <button
-          type="button"
-          id="openSortModalBtn"
-          data-action="openSortModal"
-          class="ui-btn ui-sm ui-ghost relative"
-          title="並び替え"
-          aria-label="並び替え"
-        >
-          <span data-icon="arrow-up-down" data-icon-class="text-charcoal/70"></span>
-          <span id="activeSortDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
-        </button>
+          <button
+            type="button"
+            id="openSortModalBtn"
+            data-action="openSortModal"
+            class="ui-btn ui-sm ui-ghost relative"
+            title="並び替え"
+            aria-label="並び替え"
+          >
+            <span data-icon="arrow-up-down" data-icon-class="text-charcoal/70"></span>
+            <span id="activeSortDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+          </button>
 
-        <button
-          type="button"
-          id="resortBtn"
-          data-action="resortGrid"
-          class="ui-btn ui-sm ui-ghost"
-          title="現在の条件で並び順を更新"
-          aria-label="現在の条件で並び順を更新"
-        >
-          <span data-icon="refresh-cw" data-icon-class="text-charcoal/70"></span>
-        </button>
+          <button
+            type="button"
+            id="resortBtn"
+            data-action="resortGrid"
+            class="ui-btn ui-sm ui-ghost"
+            title="現在の条件で並び順を更新"
+            aria-label="現在の条件で並び順を更新"
+          >
+            <span data-icon="refresh-cw" data-icon-class="text-charcoal/70"></span>
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- ================= BATCH FLOATING BAR ================= -->
   <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-11 z-20">
