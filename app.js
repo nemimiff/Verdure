@@ -174,7 +174,6 @@ const CALENDAR_TASK_DEFS = {
 const AI_PATCH_FORMAT = 'verdure-plant-info-v1';
 const MAX_AI_IMPORT_CHARS = 5 * 1024 * 1024;
 const WATER_METHOD_OPTIONS = ['通常水やり', '底面給水(ドボン)', '葉水＋辛め管理', '腰水管理'];
-const AI_DEFAULT_FIELDS = ['careCalendar', 'lightLevel', 'waterIntervalDays'];
 const AI_EXPORT_SCOPES = [
   { key: 'missing', label: '未設定がある株' },
   { key: 'visible', label: '表示中の株' },
@@ -199,7 +198,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.lightLevel || '').trim() || null,
-    promptSpec: '光量目安の文字列（300文字以内、例: "20,000 lx (強光)" や "4,000 lx (明るい半日陰)"）'
+    promptSpec: '光量の目安を1行で簡潔に（60文字程度まで）。照度と日当たりの強さ、必要なら夏の遮光率だけを書く（例: "20,000 lx (強光・夏は30%遮光)" や "4,000 lx (明るい半日陰)"）'
   },
   {
     key: 'waterIntervalDays',
@@ -209,7 +208,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => `${val}日ごと`,
     emptyExportValue: () => null,
     currentExportValue: (plant) => (typeof plant.waterIntervalDays === 'number' && Number.isFinite(plant.waterIntervalDays) ? plant.waterIntervalDays : null),
-    promptSpec: '生育期の水やり間隔の日数（1〜90の整数、例: 7）'
+    promptSpec: '生育期の水やり間隔の日数（1〜90の整数のみ、例: 7）'
   },
   {
     key: 'waterMethod',
@@ -229,7 +228,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.soil || '').trim() || null,
-    promptSpec: 'おすすめの用土・鉢の文字列（300文字以内、例: "無機質土・スリット鉢"）'
+    promptSpec: 'おすすめの用土・鉢を1行で簡潔に（60文字程度まで、配合比などの詳細は不要。例: "無機質土・スリット鉢"）'
   },
   {
     key: 'notes',
@@ -239,7 +238,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.notes || '').trim() || null,
-    promptSpec: '育成メモの文字列（5,000文字以内、育て方の要点・季節管理・冬越しの注意点など）'
+    promptSpec: '育成メモ（400文字程度まで、「・」始まりの短い箇条書き）。株の特徴、耐寒・耐暑温度、冬越し・夏越しの注意、病害虫、増やし方など、他の専用欄では表せない情報だけを書く'
   }
 ];
 const AI_ASSIST_FIELD_MAP = Object.fromEntries(AI_ASSIST_FIELDS.map(field => [field.key, field]));
@@ -276,7 +275,7 @@ function getPhotoLogs(plant) {
 
 function canEditData() {
   if (!appState.dbLoadError) return true;
-  showToast('データ保護モード中のため変更できません（JSON読込で復元してください）');
+  showToast('データ保護モード中のため変更できません（JSONインポートで復元してください）');
   return false;
 }
 
@@ -319,7 +318,7 @@ function waitForTransaction(tx, getResult = () => undefined) {
 
 async function saveToDB(plants = appState.plants, allowRecovery = false) {
   if (appState.dbLoadError && !allowRecovery) {
-    showToast('データ保護モード中のため保存できません（JSON読込で復元してください）');
+    showToast('データ保護モード中のため保存できません（JSONインポートで復元してください）');
     throw new Error('データの読み込みに失敗したため保存できません');
   }
   try {
@@ -333,7 +332,7 @@ async function saveToDB(plants = appState.plants, allowRecovery = false) {
     await waitForTransaction(tx);
   } catch (err) {
     console.error('IndexedDB Save Error:', err);
-    showToast(`保存に失敗しました: ${err.message || err.name}。画面を閉じる前にJSONに書き出してください`, true);
+    showToast(`保存に失敗しました: ${err.message || err.name}。画面を閉じる前にJSONにエクスポートしてください`, true);
     throw err;
   }
 }
@@ -417,10 +416,10 @@ function updateBackupReminderUI() {
   dot.classList.toggle('hidden', !status.shouldRemind);
   if (status.shouldRemind) {
     btn.title = status.lastExportedAt
-      ? `前回のJSON書き出しから${status.daysSinceExport}日経過しています（バックアップ推奨）`
-      : 'まだJSONバックアップが書き出されていません（バックアップ推奨）';
+      ? `前回のJSONエクスポートから${status.daysSinceExport}日経過しています（バックアップ推奨）`
+      : 'まだJSONバックアップがエクスポートされていません（バックアップ推奨）';
   } else {
-    btn.title = '写真を含む全データをJSONファイルに書き出し';
+    btn.title = '写真を含む全データをJSONファイルにエクスポート';
   }
 }
 
@@ -3229,13 +3228,13 @@ function renderSummaryModal() {
     createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
   );
   if (backupStatus.shouldRemind) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta', '書き出し推奨'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
   } else if (backupStatus.hasUnsavedChanges) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-amber-50 text-amber-800', '更新あり'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-amber-50 text-amber-800', '未エクスポートの変更あり'));
   }
   const exportDateText = backupStatus.lastExportedAt
-    ? `最終JSON書き出し: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
-    : '最終JSON書き出し: 未実施（端末内データ保護のため定期書き出しをおすすめします）';
+    ? `最終JSONエクスポート: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
+    : '最終JSONエクスポート: 未実施（端末内データ保護のため定期エクスポートをおすすめします）';
   backupInfo.append(
     backupTitleRow,
     createElement('p', 'text-[11px] text-gray-500 leading-relaxed', exportDateText)
@@ -3245,7 +3244,7 @@ function renderSummaryModal() {
   exportBtn.dataset.action = 'exportData';
   exportBtn.append(
     createLucideIcon('download'),
-    createElement('span', '', 'JSONに書き出す')
+    createElement('span', '', 'JSONをエクスポート')
   );
   backupCard.append(backupInfo, exportBtn);
   container.appendChild(backupCard);
@@ -3488,13 +3487,15 @@ function buildAiPromptText(payload, selectedFieldKeys) {
   const jsonStr = JSON.stringify(payload, null, 2);
   return [
     '以下のJSONに含まれる植物リストについて、各株の name（植物名）と category（分類目安）を参考に、日本の一般的な室内・ベランダ園芸環境を想定して対象項目の値を調査・補完してください。',
-    '回答はVERDUREへそのまま取り込めるよう、有効なJSONのみを1つのコードブロック（```json ... ```）で出力してください。',
+    '回答はVERDUREへそのままインポートできるよう、有効なJSONのみを1つのコードブロック（```json ... ```）で出力してください。',
     '',
     '【ルール】',
     '- format と各株の id は絶対に変更・削除しないでください。',
     '- 以下の対象項目以外のキー（置き場所・価格・水やり実績など）を追加しないでください。',
     '- すでに値が入っている項目はそのまま維持するか、明らかな不足がある場合のみ補完してください。',
     '- 不明または該当しない項目は null（careCalendar の該当なし作業は []）にしてください。',
+    '- 各項目にはその項目の内容だけを書き、見出し（【】など）や前置きは付けないでください。',
+    '- VERDUREには「光量目安」「水やり目安」「水やり方法」「用土・鉢」「栽培カレンダー（植替え・肥料・剪定・休眠の時期）」の専用欄があります。今回の対象項目に含まれていなくても、これらの内容（日照・置き場所、水やりの頻度・方法、用土、作業時期）を notes（育成メモ）や他の項目に重複して書かないでください。',
     '',
     '【対象項目の形式】',
     fieldSpecs,
@@ -3512,7 +3513,7 @@ function renderAiExportFieldChips() {
 
   AI_ASSIST_FIELDS.forEach(def => {
     const active = appState.aiExportSelectedFields.has(def.key);
-    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
+    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary w-full' : 'ui-btn ui-md w-full');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     if (active) {
@@ -3601,11 +3602,6 @@ function renderAiExportTab() {
   if (textarea) textarea.value = outputText;
   if (charCountEl) charCountEl.textContent = `${outputText.length.toLocaleString()}文字`;
   if (copyBtn) copyBtn.disabled = false;
-}
-
-function resetAiExportFields() {
-  appState.aiExportSelectedFields = new Set(AI_DEFAULT_FIELDS);
-  renderAiExportTab();
 }
 
 async function copyAiExportText() {
@@ -3717,7 +3713,7 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
   }
 
   if (!Array.isArray(parsed) && parsed && typeof parsed === 'object' && parsed.appName === APP_NAME) {
-    result.errors.push('これは全データバックアップJSONです。全データの復元はヘッダーの「読込(Import)」から行ってください');
+    result.errors.push('これは全データバックアップJSONです。ヘッダーの「インポート」から全データを復元してください');
     return result;
   }
 
@@ -3730,7 +3726,7 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
     return result;
   }
   if (records.length === 0) {
-    result.errors.push('取り込む植物データが含まれていません');
+    result.errors.push('インポートする植物データが含まれていません');
     return result;
   }
 
@@ -4490,7 +4486,7 @@ function openDuplicatePlantFormModal(sourcePlantId) {
   form.reset();
   clearFormPhoto();
 
-  setPlantFormTitle('copy', `「${src.name}」を複製して登録`);
+  setPlantFormTitle('copy', `「${src.name}」を複製して追加`);
   document.getElementById('formPlantId').value = '';
   const nameInput = document.getElementById('formName');
   nameInput.value = `${src.name} (コピー)`;
@@ -4776,14 +4772,14 @@ function createExportJSON(plants) {
 
 function exportData() {
   if (appState.dbLoadError) {
-    showToast('保存データを読み込めなかったためJSONに書き出せません', true);
+    showToast('保存データを読み込めなかったためJSONにエクスポートできません', true);
     return;
   }
   let jsonStr;
   try {
     jsonStr = createExportJSON(appState.plants);
   } catch (err) {
-    showToast(`JSONを書き出せません: ${err.message}`, true);
+    showToast(`JSONをエクスポートできません: ${err.message}`, true);
     return;
   }
   const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -4800,7 +4796,7 @@ function exportData() {
       renderSummaryModal();
     }
   });
-  showToast('📦 写真を含む全データをJSONに書き出しました');
+  showToast('📦 写真を含む全データをJSONにエクスポートしました');
 }
 
 function triggerImport() {
@@ -4824,8 +4820,8 @@ function handleImportFile(event) {
       }
       const importedPlants = validatePlantRecords(Array.isArray(parsed) ? parsed : parsed?.plants);
       openConfirmDialog(
-        'データの読み込み（復元）',
-        `JSONファイルから ${importedPlants.length}株 のデータ（成長写真を含む）を読み込み、現在のデータを上書きしますか？`,
+        'データのインポート',
+        `JSONファイルから ${importedPlants.length}株 のデータ（成長写真を含む）をインポートし、現在のデータを上書きしますか？`,
         async () => {
           const importBtn = document.querySelector('[data-action="triggerImport"]');
           await runWithButtonDisabled(importBtn, async () => {
@@ -4846,17 +4842,17 @@ function handleImportFile(event) {
             await saveBackupMeta({ lastExportedAt: nowIso, lastModifiedAt: nowIso });
             saveUIPrefs();
             setBatchMode(false);
-            showToast(`✅ ${importedPlants.length}株のデータを復元しました`);
+            showToast(`✅ ${importedPlants.length}株のデータをインポートしました`);
           });
         }
       );
     } catch (err) {
       showToast(err instanceof SyntaxError
         ? `JSONの形式が正しくありません: ${err.message}`
-        : `JSONを読み込めません: ${err.message}`, true);
+        : `JSONをインポートできません: ${err.message}`, true);
     }
   };
-  reader.onerror = () => showToast(`JSONファイルを読み込めませんでした: ${reader.error?.message || '読み込みエラー'}`, true);
+  reader.onerror = () => showToast(`JSONファイルをインポートできませんでした: ${reader.error?.message || 'インポートエラー'}`, true);
   reader.readAsText(file);
 }
 
@@ -5449,7 +5445,6 @@ function initializeUIEvents() {
       const btn = event?.target?.closest('[data-tab]');
       if (btn) switchAiAssistTab(btn.dataset.tab);
     },
-    resetAiExportFields,
     copyAiExportText,
     clearAiImportInput,
     previewAiImport,
