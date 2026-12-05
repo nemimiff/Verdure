@@ -936,7 +936,7 @@ function getSvgTypeCounts() {
   return counts;
 }
 
-function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) {
+function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, showCount = true) {
   if (!container) return;
   container.replaceChildren();
 
@@ -956,11 +956,12 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) 
   );
   container.appendChild(allBtn);
 
+  const iconOnlyClass = !showLabel && !showCount ? ' w-8 px-0' : '';
   Object.entries(BOTANICAL_SVGS).forEach(([key, info]) => {
     const count = counts.get(key) || 0;
     if (count === 0) return;
     const active = appState.selectedSvgTypes.has(key);
-    const btn = createElement('button', active ? `ui-btn ${sizeClass} ui-primary` : `ui-btn ${sizeClass}`);
+    const btn = createElement('button', `${active ? `ui-btn ${sizeClass} ui-primary` : `ui-btn ${sizeClass}`}${iconOnlyClass}`);
     btn.type = 'button';
     btn.title = info.label;
     btn.setAttribute('aria-label', `${info.label} (${count})`);
@@ -977,9 +978,11 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) 
     if (showLabel) {
       btn.appendChild(createElement('span', '', info.label));
     }
-    btn.appendChild(
-      createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
-    );
+    if (showCount) {
+      btn.appendChild(
+        createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      );
+    }
     container.appendChild(btn);
   });
 }
@@ -989,8 +992,8 @@ function renderSvgTypeFilters() {
   Array.from(appState.selectedSvgTypes).forEach(key => {
     if (!counts.has(key)) appState.selectedSvgTypes.delete(key);
   });
-  populateSvgTypeButtons(document.getElementById('quickSvgTypeBar'), counts, 'ui-sm', false);
-  populateSvgTypeButtons(document.getElementById('svgTypeFilterChips'), counts, 'ui-md', true);
+  populateSvgTypeButtons(document.getElementById('quickSvgTypeBar'), counts, 'ui-sm', false, false);
+  populateSvgTypeButtons(document.getElementById('svgTypeFilterChips'), counts, 'ui-md', true, true);
 }
 
 function getWaterMarginDays(plant) {
@@ -1309,21 +1312,6 @@ function createPlantCard(plant) {
   const latestPhotos = getLogPhotos(latestLog);
   const latestPhoto = latestPhotos[0] || null;
 
-  const daysSinceWater = plant.lastWatered ? calcDaysBetween(plant.lastWatered) : null;
-  const waterMargin = getWaterMarginDays(plant);
-  const needsWater = isPlantNeedingWater(plant);
-
-  let waterBadgeText;
-  if (daysSinceWater === 0) {
-    waterBadgeText = '今日完了';
-  } else if (waterMargin !== null && waterMargin !== -9999) {
-    if (waterMargin > 0) waterBadgeText = `あと${waterMargin}日`;
-    else if (waterMargin === 0) waterBadgeText = '今日目安';
-    else waterBadgeText = `${Math.abs(waterMargin)}日超過`;
-  } else {
-    waterBadgeText = daysSinceWater === null ? '未記録' : `${daysSinceWater}日前`;
-  }
-
   const isBatchSelected = appState.batchSelectedIds.has(plant.id);
   const card = createElement('article', `group bg-canvas rounded-2xl transition-all duration-200 flex flex-col overflow-hidden ${
     isBatchSelected ? 'ring-2 ring-sage-600' : ''
@@ -1331,8 +1319,8 @@ function createPlantCard(plant) {
   card.id = `card_${plant.id}`;
   if (appState.batchMode) card.addEventListener('click', () => toggleSelectInBatch(plant.id));
 
-  // Thumbnail / SVG Visual Area（写真上オーバーレイなしのクリーン構成・画像なし時はsage-50で本体と明確に分離）
-  const visual = createElement('div', `relative h-32 sm:h-44 ${latestPhoto ? 'bg-canvas' : 'bg-sage-50'} flex items-center justify-center overflow-hidden cursor-pointer`);
+  // Thumbnail / SVG Visual Area（上半分は canvas 面、下半分は sage-50 面で分離）
+  const visual = createElement('div', 'relative h-32 sm:h-44 bg-canvas flex items-center justify-center overflow-hidden cursor-pointer');
   if (latestPhoto) {
     const image = createElement('img', 'w-full h-full object-cover group-hover:scale-105 transition duration-500');
     image.src = latestPhoto;
@@ -1363,11 +1351,10 @@ function createPlantCard(plant) {
   });
   card.appendChild(visual);
 
-  // Card Body
-  const body = createElement('div', 'px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
-  const details = createElement('div', 'space-y-1.5 min-w-0');
+  // Card Body（下半分は sage-50 背景・植物名と操作ボタンの2行構成）
+  const body = createElement('div', 'bg-sage-50 px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
 
-  // 1行目: [品種SVGアイコン] 植物名（下のメタ行と左軸・隙間感を統一）
+  // 1行目: [品種SVGアイコン] 植物名
   const titleRow = createElement('div', 'flex items-center gap-0.5 min-w-0 cursor-pointer');
   titleRow.addEventListener('click', event => {
     event.stopPropagation();
@@ -1382,48 +1369,14 @@ function createPlantCard(plant) {
   appendBotanicalSvg(titleSvg, svgInfo.svg);
   const name = createElement('h3', 'font-medium text-[13px] sm:text-sm text-charcoal group-hover:text-sage-700 transition truncate leading-snug min-w-0', plant.name);
   titleRow.append(titleSvg, name);
-  details.appendChild(titleRow);
+  body.appendChild(titleRow);
 
-  // 2行目: 置き場所・水やり/ステータス（静かなメタ情報行）
-  const metaRow = createElement('div', 'flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] leading-none min-w-0');
-  const locMeta = createElement('span', 'inline-flex items-center gap-0.5 text-charcoal/65 min-w-0 truncate');
-  locMeta.append(
-    createLucideIcon('map-pin', 'w-3 h-3 shrink-0 text-charcoal/55'),
-    createElement('span', 'truncate', plant.location || '未設定')
-  );
-
-  const plantStatus = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-  let statusMeta;
-  if (plantStatus !== 'normal') {
-    const stInfo = PLANT_STATUSES[plantStatus];
-    statusMeta = createElement(
-      'span',
-      `shrink-0 font-semibold ${plantStatus === 'curing' ? 'text-terracotta' : 'text-sage-700'}`,
-      stInfo.label
-    );
-  } else {
-    const toneClass = needsWater
-      ? 'text-terracotta font-semibold'
-      : daysSinceWater === 0
-        ? 'text-sage-600 font-medium'
-        : 'text-charcoal/65';
-    statusMeta = createElement('span', `shrink-0 inline-flex items-center gap-0.5 tabular-nums ${toneClass}`);
-    statusMeta.append(
-      createLucideIcon('droplets', 'w-3 h-3 shrink-0'),
-      createElement('span', '', waterBadgeText)
-    );
-  }
-  metaRow.append(locMeta, statusMeta);
-  details.appendChild(metaRow);
-
-  body.appendChild(details);
-
-  // Quick Care & Log Buttons（極微白カードの上で自然に浮かぶ淡いトーナル面）
+  // 2行目: Quick Care & Log Buttons（sage-50 背景上で浮かぶ白面ボタン）
   const actions = createElement('div', 'grid grid-cols-[1.15fr_1fr] gap-1.5');
 
   const waterCard = QUICK_CARE_CARDS[0];
   const isWateredToday = plant.lastWatered === getTodayStr();
-  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : ''} card-action`);
+  const waterBtn = createElement('button', `ui-btn ui-md ${isWateredToday ? 'ui-soft' : 'ui-surface'} card-action`);
   waterBtn.type = 'button';
   waterBtn.title = isWateredToday ? '今日の水やり記録を取り消す' : '今日水やりしたとして記録';
   waterBtn.append(
@@ -1435,7 +1388,7 @@ function createPlantCard(plant) {
     recordPlantCare(plant.id, waterCard.careType, `${waterCard.label}を記録しました`);
   });
 
-  const quickLogBtn = createElement('button', 'ui-btn ui-md card-action');
+  const quickLogBtn = createElement('button', 'ui-btn ui-md ui-surface card-action');
   quickLogBtn.type = 'button';
   quickLogBtn.title = '育成ログを追加';
   quickLogBtn.append(

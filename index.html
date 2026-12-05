@@ -152,6 +152,9 @@
     .ui-ghost { background-color: transparent; color: var(--color-charcoal); padding: 0 calc(var(--ui-px) - 5px); }
     .ui-ghost:hover { background-color: var(--color-tint); }
 
+    .ui-surface { background-color: var(--color-surface); color: var(--color-charcoal); }
+    .ui-surface:hover { background-color: var(--color-canvas); }
+
     .ui-primary { background-color: var(--color-sage-600); color: var(--color-surface); }
     .ui-primary:hover { background-color: var(--color-sage-700); }
 
@@ -513,40 +516,40 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
         <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
 
-        <div class="flex items-center gap-0.5 shrink-0">
+        <div class="flex items-center gap-0 shrink-0">
           <button
             type="button"
             id="openFilterModalBtn"
             data-action="openFilterModal"
-            class="ui-btn ui-sm ui-ghost relative"
+            class="ui-btn ui-lg ui-ghost relative w-10 px-0"
             title="検索・絞り込み"
             aria-label="検索・絞り込み"
           >
-            <span data-icon="search" data-icon-class="text-charcoal/70"></span>
-            <span id="activeFilterDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+            <span data-icon="search" data-icon-class="!w-5 !h-5 text-charcoal/75"></span>
+            <span id="activeFilterDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
           </button>
 
           <button
             type="button"
             id="openSortModalBtn"
             data-action="openSortModal"
-            class="ui-btn ui-sm ui-ghost relative"
+            class="ui-btn ui-lg ui-ghost relative w-10 px-0"
             title="並び替え"
             aria-label="並び替え"
           >
-            <span data-icon="arrow-up-down" data-icon-class="text-charcoal/70"></span>
-            <span id="activeSortDot" class="hidden absolute top-1 right-0.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+            <span data-icon="arrow-up-down" data-icon-class="!w-5 !h-5 text-charcoal/75"></span>
+            <span id="activeSortDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
           </button>
 
           <button
             type="button"
             id="resortBtn"
             data-action="resortGrid"
-            class="ui-btn ui-sm ui-ghost"
+            class="ui-btn ui-lg ui-ghost w-10 px-0"
             title="現在の条件で並び順を更新"
             aria-label="現在の条件で並び順を更新"
           >
-            <span data-icon="refresh-cw" data-icon-class="text-charcoal/70"></span>
+            <span data-icon="refresh-cw" data-icon-class="!w-5 !h-5 text-charcoal/75"></span>
           </button>
         </div>
       </div>
