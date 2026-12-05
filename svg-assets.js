@@ -3,11 +3,17 @@
 /********************************************************************
 - STATIC SVG ASSETS (LUCIDE ICON PATHS & BOTANICAL ILLUSTRATIONS)
  ********************************************************************/
-const BRAND_LOGO_SVG = `<svg viewBox="0 0 24 24" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-  <path d="M4 19.6h16" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M12 19.6v-8" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M12 13.6c-4.5 0-7.2-2.8-7.2-6.8 4.2 0 7.2 2.4 7.2 6.8Z" fill="#588157" fill-opacity="0.22" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 10.6c3.8 0 7.2-2.2 7.2-6.2-3.8 0-7.2 2-7.2 6.2Z" fill="#588157" fill-opacity="0.22" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+const BRAND_LOGO_SVG = `<svg viewBox="0 0 112 25" fill="none" class="h-full w-auto block" xmlns="http://www.w3.org/2000/svg">
+  <path d="M2.5 9.5 L7 22.5 L11.5 9.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26.5 9.5 H18.5 V22.5 H26.5 M18.5 16 H25" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.5 22.5 V9.5 H38.8 C41.4 9.5 42.8 10.8 42.8 12.9 C42.8 15 41.4 16.3 38.8 16.3 H33.5 M38.2 16.3 L42.8 22.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 9.5 H54.4 C58.2 9.5 60.2 12 60.2 16 C60.2 20 58.2 22.5 54.4 22.5 H50 Z" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72.6 12.2 V6.2" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M72.6 8.6 C68.9 8.4 66.7 6.3 66.9 3.4 C70.0 3.6 72.6 5.6 72.6 8.6 Z" fill="#588157" fill-opacity="0.26" stroke="#3A5A40" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72.6 7.0 C76.0 6.8 78.4 4.8 78.2 2.0 C75.1 2.2 72.6 4.2 72.6 7.0 Z" fill="#588157" fill-opacity="0.26" stroke="#3A5A40" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67.4 11.4 V17.4 C67.4 20.5 69.5 22.5 72.6 22.5 C75.7 22.5 77.8 20.5 77.8 17.4 V11.4" stroke="#D97757" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M85.2 22.5 V9.5 H90.5 C93.1 9.5 94.5 10.8 94.5 12.9 C94.5 15 93.1 16.3 90.5 16.3 H85.2 M89.9 16.3 L94.5 22.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M109.5 9.5 H101.5 V22.5 H109.5 M101.5 16 H108" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
 const ICON_PATHS = {
