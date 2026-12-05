@@ -147,12 +147,12 @@ const BOTANICAL_SVGS = {
           <stop offset="100%" stop-color="#6F9572" stop-opacity="1"/>
         </linearGradient>
       </defs>
-      <path d="M19.5 36C12.5 31.5 13.5 20.5 18 20.5C22.2 20.5 24.5 26 25.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M44.5 36C51.5 31.5 50.5 20.5 46 20.5C41.8 20.5 39.5 26 38.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M23 36C18.5 24.5 19 14.5 23.5 14.5C28 14.5 28.5 24.5 29.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M41 36C45.5 24.5 45 14.5 40.5 14.5C36 14.5 35.5 24.5 34.5 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M27 36C28 20 27.5 10 32 10C36.5 10 36 20 37 36Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M18.5 35.5H45.5L42.2 52.3A2 2 0 0 1 40.25 54H23.75A2 2 0 0 1 21.8 52.3L18.5 35.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M18.6 31C13.4 27.7 14 19 18.4 19C22.2 19 24.2 23.7 25 31Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M45.4 31C50.6 27.7 50 19 45.6 19C41.8 19 39.8 23.7 39 31Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M21.8 31C18.5 23.3 19.3 14 23.8 14C28.2 14 29 22.7 29.6 31Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M42.2 31C45.5 23.3 44.7 14 40.2 14C35.8 14 35 22.7 34.4 31Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26.8 31C26.4 21 27.4 10.5 32 10.5C36.6 10.5 37.6 21 37.2 31Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M18 30.5H46L42.5 51.8A2 2 0 0 1 40.55 53.5H23.45A2 2 0 0 1 21.5 51.8L18 30.5Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   conophytum: {
