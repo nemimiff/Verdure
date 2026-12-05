@@ -148,22 +148,22 @@ const BOTANICAL_SVGS = {
           <stop offset="0%" stop-color="#EAA1A7" stop-opacity="1"/><stop offset="28%" stop-color="#EAA1A7" stop-opacity="0.92"/><stop offset="33%" stop-color="#B5CEB6" stop-opacity="1"/>
         </linearGradient>
       </defs>
-      <g transform="translate(8.32, 8.32) scale(0.74)">
-        <g fill="url(#eke-leaf-grad1)" stroke="#3A5A40" stroke-width="2.1" stroke-linejoin="round">
+      <g transform="translate(10.88, 10.88) scale(0.66)">
+        <g fill="url(#eke-leaf-grad1)" stroke="#3A5A40" stroke-width="2.35" stroke-linejoin="round">
           <path d="M 32 38 C 12 34 16 6 32 2 C 48 6 52 34 32 38 Z" transform="rotate(0 32 32)"/>
           <path d="M 32 38 C 12 34 16 6 32 2 C 48 6 52 34 32 38 Z" transform="rotate(72 32 32)"/>
           <path d="M 32 38 C 12 34 16 6 32 2 C 48 6 52 34 32 38 Z" transform="rotate(144 32 32)"/>
           <path d="M 32 38 C 12 34 16 6 32 2 C 48 6 52 34 32 38 Z" transform="rotate(216 32 32)"/>
           <path d="M 32 38 C 12 34 16 6 32 2 C 48 6 52 34 32 38 Z" transform="rotate(288 32 32)"/>
         </g>
-        <g fill="url(#eke-leaf-grad2)" stroke="#3A5A40" stroke-width="2.1" stroke-linejoin="round">
+        <g fill="url(#eke-leaf-grad2)" stroke="#3A5A40" stroke-width="2.35" stroke-linejoin="round">
           <path d="M 32 36 C 16 32 19 11 32 7 C 45 11 48 32 32 36 Z" transform="rotate(36 32 32)"/>
           <path d="M 32 36 C 16 32 19 11 32 7 C 45 11 48 32 32 36 Z" transform="rotate(108 32 32)"/>
           <path d="M 32 36 C 16 32 19 11 32 7 C 45 11 48 32 32 36 Z" transform="rotate(180 32 32)"/>
           <path d="M 32 36 C 16 32 19 11 32 7 C 45 11 48 32 32 36 Z" transform="rotate(252 32 32)"/>
           <path d="M 32 36 C 16 32 19 11 32 7 C 45 11 48 32 32 36 Z" transform="rotate(324 32 32)"/>
         </g>
-        <g fill="url(#eke-leaf-grad3)" stroke="#3A5A40" stroke-width="2.1" stroke-linejoin="round">
+        <g fill="url(#eke-leaf-grad3)" stroke="#3A5A40" stroke-width="2.35" stroke-linejoin="round">
           <path d="M 32 34 C 21 31 23 16 32 12 C 41 16 43 31 32 34 Z" transform="rotate(15 32 32)"/>
           <path d="M 32 34 C 21 31 23 16 32 12 C 41 16 43 31 32 34 Z" transform="rotate(87 32 32)"/>
           <path d="M 32 34 C 21 31 23 16 32 12 C 41 16 43 31 32 34 Z" transform="rotate(159 32 32)"/>
