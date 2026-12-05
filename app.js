@@ -781,7 +781,7 @@ function createElement(tagName, className = '', text = null) {
 const lucidePathCache = new Map();
 const botanicalSvgCache = new Map();
 
-function createLucideIcon(name, className = '', strokeWidth = '2') {
+function createLucideIcon(name, className = '', strokeWidth = '1.75') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
@@ -821,7 +821,7 @@ function initializeIconPlaceholders() {
   document.querySelectorAll('span[data-icon]').forEach(element => {
     const iconName = element.dataset.icon;
     const iconClasses = element.dataset.iconClass || '';
-    const iconStroke = element.dataset.iconStroke || '2';
+    const iconStroke = element.dataset.iconStroke || '1.75';
     if (iconName && ICON_PATHS[iconName]) {
       element.replaceWith(createLucideIcon(iconName, iconClasses, iconStroke));
     }
@@ -2317,7 +2317,7 @@ function populateDetailModal(plantId) {
   if (reversed.length === 0) {
     const emptyBox = createElement('div', 'py-8 px-4 text-center bg-canvas border border-dashed border-stoneborder rounded-2xl space-y-2');
     const emptyIcon = createElement('div', 'w-10 h-10 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5', '1.75'));
+    emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5', '1.5'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', 'まだ育成ログがありません'),
@@ -3103,7 +3103,7 @@ function renderTimelineModal() {
     loadMoreWrap?.classList.add('hidden');
     const emptyBox = createElement('div', 'py-10 px-4 text-center bg-canvas border border-dashed border-stoneborder rounded-2xl space-y-2.5');
     const emptyIcon = createElement('div', 'w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6', '1.65'));
+    emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6', '1.5'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', allEntries.length === 0 ? 'まだ育成ログがありません' : '条件に一致する育成ログがありません'),

@@ -62,10 +62,10 @@
       --color-terracotta: #D97757;
     }
 
-    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  4px; --ui-icon: 10px; --ui-r: 0.40rem; }
-    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-r: 0.60rem; }
-    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-r: 0.65rem; }
-    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-r: 0.70rem; }
+    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  4px; --ui-icon: 10px; --ui-stroke: 2; --ui-r: 0.40rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.85; --ui-r: 0.60rem; }
+    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.75; --ui-r: 0.65rem; }
+    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.6; --ui-r: 0.70rem; }
 
     /* ボタン・タブ共通（デフォルト＝白ボタン・横幅可変） */
     .ui-btn {
@@ -97,6 +97,7 @@
     .ui-btn svg {
       width: var(--ui-icon);
       height: var(--ui-icon);
+      stroke-width: var(--ui-stroke);
       flex-shrink: 0;
     }
     .ui-btn .btn-illust {
@@ -204,6 +205,7 @@
       right: var(--ui-px);
       width: var(--ui-icon);
       height: var(--ui-icon);
+      stroke-width: var(--ui-stroke);
       color: var(--color-charcoal);
       pointer-events: none;
       flex-shrink: 0;
@@ -222,6 +224,7 @@
     .ui-field svg {
       width: var(--ui-icon);
       height: var(--ui-icon);
+      stroke-width: var(--ui-stroke);
       flex-shrink: 0;
     }
     .ui-field input,
@@ -387,6 +390,7 @@
     .ui-chip svg {
       width: var(--ui-icon);
       height: var(--ui-icon);
+      stroke-width: var(--ui-stroke);
       flex-shrink: 0;
     }
     .ui-chip .chip-illust {
