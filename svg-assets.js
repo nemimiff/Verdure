@@ -57,12 +57,12 @@ const BOTANICAL_SVGS = {
   agave: {
     label: 'アガベ・多肉',
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-      <path d="M26 43C17.5 43 11 39 9 32.5C16.5 33.5 22 37.5 26 43Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 43C46.5 43 53 39 55 32.5C47.5 33.5 42 37.5 38 43Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M31 43C22.5 43 15.5 34.5 12.5 22C21 25 26.5 32.5 27.5 43" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M33 43C41.5 43 48.5 34.5 51.5 22C43 25 37.5 32.5 36.5 43" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M32 10C29 21 25.5 33 26.5 43H37.5C38.5 33 35 21 32 10Z" fill="#88AE8B" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M20 43H44L41.4 53.6A1.8 1.8 0 0 1 39.65 55H24.35A1.8 1.8 0 0 1 22.6 53.6L20 43Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26 42C16.5 42 10.5 37.5 10 31C16.5 31 22.5 35 27 42Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 42C47.5 42 53.5 37.5 54 31C47.5 31 41.5 35 37 42Z" fill="#C5D5CA" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30 42C20.5 41 15 33 14.5 22C22 24.5 27.5 31.5 29 42Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M34 42C43.5 41 49 33 49.5 22C42 24.5 36.5 31.5 35 42Z" fill="#A3C4A8" fill-opacity="0.82" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 13C26.5 22 25 32.5 27 42H37C39 32.5 37.5 22 32 13Z" fill="#88AE8B" fill-opacity="0.85" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 42H44L41.4 53.6A1.8 1.8 0 0 1 39.65 55H24.35A1.8 1.8 0 0 1 22.6 53.6L20 42Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   monstera: {
@@ -126,12 +126,12 @@ const BOTANICAL_SVGS = {
       <defs>
         <linearGradient id="cono-grad" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#C7DAC8" stop-opacity="0.95"/>
-          <stop offset="100%" stop-color="#88AE8B" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#88AE8B" stop-opacity="0.9"/>
         </linearGradient>
       </defs>
-      <path d="M21 43C16.5 29 18 17.5 25 17.5C29 17.5 32 21.5 32 24.5C32 21.5 35 17.5 39 17.5C46 17.5 47.5 29 43 43Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M32 24.5V28" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M20 43H44L41.4 53.6A1.8 1.8 0 0 1 39.65 55H24.35A1.8 1.8 0 0 1 22.6 53.6L20 43Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M23.5 37C21 27.5 22 20 27 20C30 20 32 23 32 25.5C32 23 34 20 37 20C42 20 43 27.5 40.5 37Z" fill="url(#cono-grad)" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 25.5V28" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M19 36H45L41.8 53.5A1.8 1.8 0 0 1 40 55H24A1.8 1.8 0 0 1 22.2 53.5L19 36Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   echeveria: {
@@ -184,12 +184,12 @@ const BOTANICAL_SVGS = {
           <stop offset="100%" stop-color="#6F9572" stop-opacity="1"/>
         </linearGradient>
       </defs>
-      <path d="M20 43C13.5 39 14.5 30 18.5 30C22.5 30 25 35 26 43Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M44 43C50.5 39 49.5 30 45.5 30C41.5 30 39 35 38 43Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M24 43C19 33 19.5 26 24.5 26C29 26 29.5 32.5 30.5 43Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M40 43C45 33 44.5 26 39.5 26C35 26 34.5 32.5 33.5 43Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M27.5 43C28 29 27.5 22 32 22C36.5 22 36 29 36.5 43Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M20 43H44L41.4 53.6A1.8 1.8 0 0 1 39.65 55H24.35A1.8 1.8 0 0 1 22.6 53.6L20 43Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M20.5 36.5C15 33.5 16 26.5 19.5 26.5C23 26.5 25 30.5 26 36.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M43.5 36.5C49 33.5 48 26.5 44.5 26.5C41 26.5 39 30.5 38 36.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 36.5C20 28.5 20.5 23 24.5 23C28.5 23 29 28.5 30 36.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M40 36.5C44 28.5 43.5 23 39.5 23C35.5 23 35 28.5 34 36.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M27.5 36.5C28.5 25.5 28 20 32 20C36 20 35.5 25.5 36.5 36.5Z" fill="url(#haworthia-window)" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19 36H45L41.8 53.5A1.8 1.8 0 0 1 40 55H24A1.8 1.8 0 0 1 22.2 53.5L19 36Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
   },
   cactus: {
@@ -197,8 +197,8 @@ const BOTANICAL_SVGS = {
     svg: `<svg viewBox="0 0 64 64" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <path d="M26 33H20.5C16.5 33 14.5 30.5 14.5 26.5V22.5C14.5 20.5 16 19 18 19C20 19 21.5 20.5 21.5 22.5V26.5H26" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M38 29H43.5C47.5 29 49.5 26.5 49.5 22.5V18.5C49.5 16.5 48 15 46 15C44 15 42.5 16.5 42.5 18.5V22.5H38" fill="#A3C4A8" fill-opacity="0.7" stroke="#3A5A40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="26" y="13" width="12" height="30" rx="6" fill="#88AE8B" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.6"/>
-      <path d="M32 18V39" stroke="#3A5A40" stroke-width="1.3" stroke-opacity="0.45" stroke-linecap="round"/>
+      <path d="M26 43V19A6 6 0 0 1 38 19V43Z" fill="#88AE8B" fill-opacity="0.75" stroke="#3A5A40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 18V40" stroke="#3A5A40" stroke-width="1.3" stroke-opacity="0.45" stroke-linecap="round"/>
       <circle cx="32" cy="11.2" r="2.6" fill="#EAA1A7" stroke="#3A5A40" stroke-width="1.2"/>
       <path d="M21 43H43L40.4 53.6A1.8 1.8 0 0 1 38.65 55H25.35A1.8 1.8 0 0 1 23.6 53.6L21 43Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`
