@@ -116,6 +116,12 @@ const appState = {
   tempQuickLogPhotos: [],
   quickLogPhotoSelectionId: 0,
   quickLogAutoDetectedDate: null,
+  activeAiAssistTab: 'export',
+  aiExportSelectedFields: new Set(['careCalendar', 'lightLevel', 'waterIntervalDays']),
+  aiExportScope: 'missing',
+  aiExportIncludePrompt: true,
+  aiImportOnlyEmpty: true,
+  aiImportPlan: null,
   dbLoadError: true
 };
 
@@ -164,6 +170,79 @@ const CALENDAR_TASK_DEFS = {
   prune:      { label: '剪定',   cellClass: 'bg-amber-400/80', btnActiveClass: 'bg-amber-500 text-white border-amber-500' },
   dormant:    { label: '休眠',   cellClass: 'bg-stone-400/80', btnActiveClass: 'bg-stone-500 text-white border-stone-500' }
 };
+
+const AI_PATCH_FORMAT = 'verdure-plant-info-v1';
+const MAX_AI_IMPORT_CHARS = 5 * 1024 * 1024;
+const WATER_METHOD_OPTIONS = ['通常水やり', '底面給水(ドボン)', '葉水＋辛め管理', '腰水管理'];
+const AI_DEFAULT_FIELDS = ['careCalendar', 'lightLevel', 'waterIntervalDays'];
+const AI_EXPORT_SCOPES = [
+  { key: 'missing', label: '未設定がある株' },
+  { key: 'visible', label: '表示中の株' },
+  { key: 'all', label: 'すべての株' }
+];
+const AI_ASSIST_FIELDS = [
+  {
+    key: 'careCalendar',
+    label: '栽培カレンダー',
+    isEmpty: (plant) => isCareCalendarEmpty(plant.careCalendar),
+    formatValue: (plant) => formatCareCalendarSummary(plant.careCalendar),
+    formatRawValue: (val) => formatCareCalendarSummary(val),
+    emptyExportValue: () => ({ repot: [], fertilizer: [], prune: [], dormant: [] }),
+    currentExportValue: (plant) => normalizeCareCalendarForExport(plant.careCalendar),
+    promptSpec: '栽培カレンダー。キーは repot(植替え), fertilizer(肥料), prune(剪定), dormant(休眠) の4つのみとし、該当月を1〜12の整数配列で指定（該当なしは []）'
+  },
+  {
+    key: 'lightLevel',
+    label: '光量目安',
+    isEmpty: (plant) => !(plant.lightLevel || '').trim(),
+    formatValue: (plant) => (plant.lightLevel || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.lightLevel || '').trim() || null,
+    promptSpec: '光量目安の文字列（300文字以内、例: "20,000 lx (強光)" や "4,000 lx (明るい半日陰)"）'
+  },
+  {
+    key: 'waterIntervalDays',
+    label: '水やり目安',
+    isEmpty: (plant) => plant.waterIntervalDays == null || plant.waterIntervalDays === '',
+    formatValue: (plant) => (plant.waterIntervalDays ? `${plant.waterIntervalDays}日ごと` : '未設定'),
+    formatRawValue: (val) => `${val}日ごと`,
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (typeof plant.waterIntervalDays === 'number' && Number.isFinite(plant.waterIntervalDays) ? plant.waterIntervalDays : null),
+    promptSpec: '生育期の水やり間隔の日数（1〜90の整数、例: 7）'
+  },
+  {
+    key: 'waterMethod',
+    label: '水やり方法',
+    isEmpty: (plant) => !(plant.waterMethod || '').trim(),
+    formatValue: (plant) => (plant.waterMethod || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.waterMethod || '').trim() || null,
+    promptSpec: `水やり方法。次の4つから完全一致で1つ選択: ${WATER_METHOD_OPTIONS.map(v => `"${v}"`).join(' / ')}`
+  },
+  {
+    key: 'soil',
+    label: '用土・鉢',
+    isEmpty: (plant) => !(plant.soil || '').trim(),
+    formatValue: (plant) => (plant.soil || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.soil || '').trim() || null,
+    promptSpec: 'おすすめの用土・鉢の文字列（300文字以内、例: "無機質土・スリット鉢"）'
+  },
+  {
+    key: 'notes',
+    label: '育成メモ',
+    isEmpty: (plant) => !(plant.notes || '').trim(),
+    formatValue: (plant) => (plant.notes || '').trim() || '未設定',
+    formatRawValue: (val) => val || '未設定',
+    emptyExportValue: () => null,
+    currentExportValue: (plant) => (plant.notes || '').trim() || null,
+    promptSpec: '育成メモの文字列（5,000文字以内、育て方の要点・季節管理・冬越しの注意点など）'
+  }
+];
+const AI_ASSIST_FIELD_MAP = Object.fromEntries(AI_ASSIST_FIELDS.map(field => [field.key, field]));
 
 const LOG_TAGS = {
   growth:   { label: '成長記録', badgeClass: 'bg-sage-100 text-sage-800' },
@@ -3286,6 +3365,774 @@ function closeSummaryModal() {
   closeNativeDialog('summaryModal');
 }
 
+/********************************************************************
+- 7C. AI PLANT INFO ASSIST MODAL
+ ********************************************************************/
+function isCareCalendarEmpty(cal) {
+  if (!cal || typeof cal !== 'object') return true;
+  return !Object.keys(CALENDAR_TASK_DEFS).some(k => Array.isArray(cal[k]) && cal[k].length > 0);
+}
+
+function normalizeCareCalendarObject(cal, includeEmptyKeys = false) {
+  const out = {};
+  Object.keys(CALENDAR_TASK_DEFS).forEach(key => {
+    const raw = Array.isArray(cal?.[key]) ? cal[key] : [];
+    const sorted = Array.from(new Set(raw))
+      .filter(m => Number.isInteger(m) && m >= 1 && m <= 12)
+      .sort((a, b) => a - b);
+    if (includeEmptyKeys || sorted.length > 0) {
+      out[key] = sorted;
+    }
+  });
+  return out;
+}
+
+function normalizeCareCalendarForExport(cal) {
+  return normalizeCareCalendarObject(cal, true);
+}
+
+function formatMonthRangeText(months) {
+  if (!Array.isArray(months) || months.length === 0) return '';
+  const sorted = Array.from(new Set(months))
+    .filter(m => Number.isInteger(m) && m >= 1 && m <= 12)
+    .sort((a, b) => a - b);
+  if (sorted.length === 0) return '';
+
+  const groups = [];
+  let start = sorted[0];
+  let end = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === end + 1) {
+      end = sorted[i];
+    } else {
+      groups.push([start, end]);
+      start = sorted[i];
+      end = sorted[i];
+    }
+  }
+  groups.push([start, end]);
+
+  const parts = [];
+  groups.forEach(([s, e]) => {
+    if (e - s >= 2) {
+      parts.push(`${s}〜${e}`);
+    } else {
+      for (let m = s; m <= e; m++) parts.push(String(m));
+    }
+  });
+  return `${parts.join('・')}月`;
+}
+
+function formatCareCalendarSummary(cal) {
+  const parts = [];
+  Object.entries(CALENDAR_TASK_DEFS).forEach(([key, def]) => {
+    const months = Array.isArray(cal?.[key]) ? cal[key] : [];
+    const text = formatMonthRangeText(months);
+    if (text) parts.push(`${def.label}: ${text}`);
+  });
+  return parts.length > 0 ? parts.join(' / ') : '未設定';
+}
+
+function areCareCalendarsEqual(a, b) {
+  const normA = normalizeCareCalendarObject(a, true);
+  const normB = normalizeCareCalendarObject(b, true);
+  return Object.keys(CALENDAR_TASK_DEFS).every(key => {
+    const arrA = normA[key];
+    const arrB = normB[key];
+    return arrA.length === arrB.length && arrA.every((val, idx) => val === arrB[idx]);
+  });
+}
+
+function truncatePreviewText(text, maxLen = 120) {
+  if (typeof text !== 'string') return '';
+  return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;
+}
+
+function getAiExportTargetPlants() {
+  const selectedKeys = AI_ASSIST_FIELDS
+    .map(f => f.key)
+    .filter(k => appState.aiExportSelectedFields.has(k));
+  if (selectedKeys.length === 0) return [];
+
+  if (appState.aiExportScope === 'missing') {
+    return appState.plants.filter(p => selectedKeys.some(k => AI_ASSIST_FIELD_MAP[k]?.isEmpty(p)));
+  }
+  if (appState.aiExportScope === 'visible') {
+    return getFilteredAndSortedPlants();
+  }
+  return [...appState.plants];
+}
+
+function buildAiExportPayload(targets, selectedFieldKeys, scope) {
+  const plants = targets.map(plant => {
+    const category = (BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave).label;
+    const entry = {
+      id: plant.id,
+      name: plant.name,
+      category
+    };
+    selectedFieldKeys.forEach(key => {
+      const def = AI_ASSIST_FIELD_MAP[key];
+      if (!def) return;
+      if (scope === 'missing') {
+        if (def.isEmpty(plant)) {
+          entry[key] = def.emptyExportValue();
+        }
+      } else {
+        entry[key] = def.currentExportValue(plant);
+      }
+    });
+    return entry;
+  });
+  return {
+    format: AI_PATCH_FORMAT,
+    plants
+  };
+}
+
+function buildAiPromptText(payload, selectedFieldKeys) {
+  const fieldSpecs = selectedFieldKeys
+    .map(key => {
+      const def = AI_ASSIST_FIELD_MAP[key];
+      return def ? `- ${def.key}（${def.label}）: ${def.promptSpec}` : '';
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  const jsonStr = JSON.stringify(payload, null, 2);
+  return [
+    '以下のJSONに含まれる植物リストについて、各株の name（植物名）と category（分類目安）を参考に、日本の一般的な室内・ベランダ園芸環境を想定して対象項目の値を調査・補完してください。',
+    '回答はVERDUREへそのまま取り込めるよう、有効なJSONのみを1つのコードブロック（```json ... ```）で出力してください。',
+    '',
+    '【ルール】',
+    '- format と各株の id は絶対に変更・削除しないでください。',
+    '- 以下の対象項目以外のキー（置き場所・価格・水やり実績など）を追加しないでください。',
+    '- すでに値が入っている項目はそのまま維持するか、明らかな不足がある場合のみ補完してください。',
+    '- 不明または該当しない項目は null（careCalendar の該当なし作業は []）にしてください。',
+    '',
+    '【対象項目の形式】',
+    fieldSpecs,
+    '',
+    '```json',
+    jsonStr,
+    '```'
+  ].join('\n');
+}
+
+function renderAiExportFieldChips() {
+  const container = document.getElementById('aiExportFieldChips');
+  if (!container) return;
+  container.replaceChildren();
+
+  AI_ASSIST_FIELDS.forEach(def => {
+    const active = appState.aiExportSelectedFields.has(def.key);
+    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(active));
+    if (active) {
+      btn.appendChild(createLucideIcon('check', 'text-white'));
+    }
+    btn.appendChild(createElement('span', '', def.label));
+    btn.addEventListener('click', () => {
+      if (appState.aiExportSelectedFields.has(def.key)) {
+        appState.aiExportSelectedFields.delete(def.key);
+      } else {
+        appState.aiExportSelectedFields.add(def.key);
+      }
+      renderAiExportTab();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function renderAiExportScopeChips() {
+  const container = document.getElementById('aiExportScopeChips');
+  if (!container) return;
+  container.replaceChildren();
+
+  AI_EXPORT_SCOPES.forEach(scopeDef => {
+    const active = appState.aiExportScope === scopeDef.key;
+    const btn = createElement('button', active ? 'ui-btn ui-md ui-soft !border-sage-600 font-semibold' : 'ui-btn ui-md', scopeDef.label);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(active));
+    btn.addEventListener('click', () => {
+      appState.aiExportScope = scopeDef.key;
+      renderAiExportTab();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function renderAiExportTab() {
+  renderAiExportFieldChips();
+  renderAiExportScopeChips();
+
+  const includeCb = document.getElementById('aiExportIncludePrompt');
+  if (includeCb) includeCb.checked = appState.aiExportIncludePrompt;
+
+  const selectedKeys = AI_ASSIST_FIELDS
+    .map(f => f.key)
+    .filter(k => appState.aiExportSelectedFields.has(k));
+  const targets = getAiExportTargetPlants();
+
+  const countEl = document.getElementById('aiExportMatchCount');
+  if (countEl) countEl.textContent = `${targets.length}株`;
+
+  const emptyState = document.getElementById('aiExportEmptyState');
+  const emptyMsg = document.getElementById('aiExportEmptyMessage');
+  const previewWrap = document.getElementById('aiExportPreviewWrap');
+  const textarea = document.getElementById('aiExportTextarea');
+  const charCountEl = document.getElementById('aiExportCharCount');
+  const copyBtn = document.getElementById('copyAiExportBtn');
+
+  if (selectedKeys.length === 0 || targets.length === 0) {
+    emptyState?.classList.remove('hidden');
+    previewWrap?.classList.add('hidden');
+    if (textarea) textarea.value = '';
+    if (charCountEl) charCountEl.textContent = '0文字';
+    if (copyBtn) copyBtn.disabled = true;
+
+    if (emptyMsg) {
+      if (selectedKeys.length === 0) {
+        emptyMsg.textContent = 'AIに埋めさせたい項目を1つ以上選択してください。';
+      } else if (appState.aiExportScope === 'missing') {
+        emptyMsg.textContent = '選択した項目はすべて設定済みのため対象がありません。「表示中の株」や「すべての株」に切り替えると既存株も出力できます。';
+      } else {
+        emptyMsg.textContent = '出力できる株がありません。絞り込み条件を変更するか、株を追加してください。';
+      }
+    }
+    return;
+  }
+
+  emptyState?.classList.add('hidden');
+  previewWrap?.classList.remove('hidden');
+
+  const payload = buildAiExportPayload(targets, selectedKeys, appState.aiExportScope);
+  const outputText = appState.aiExportIncludePrompt
+    ? buildAiPromptText(payload, selectedKeys)
+    : JSON.stringify(payload, null, 2);
+
+  if (textarea) textarea.value = outputText;
+  if (charCountEl) charCountEl.textContent = `${outputText.length.toLocaleString()}文字`;
+  if (copyBtn) copyBtn.disabled = false;
+}
+
+function resetAiExportFields() {
+  appState.aiExportSelectedFields = new Set(AI_DEFAULT_FIELDS);
+  renderAiExportTab();
+}
+
+async function copyAiExportText() {
+  const textarea = document.getElementById('aiExportTextarea');
+  const text = textarea?.value || '';
+  if (!text) {
+    showToast('コピーできるテキストがありません');
+    return;
+  }
+
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = false;
+    }
+  }
+
+  if (!copied && textarea) {
+    try {
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch (err) {
+      copied = false;
+    }
+  }
+
+  if (copied) {
+    showToast('📋 AI用テキストをクリップボードにコピーしました');
+  } else {
+    showToast('自動コピーできないため、テキスト欄を選択して手動でコピーしてください', true);
+  }
+}
+
+function extractJsonFromAiText(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    throw new Error('JSONが入力されていません');
+  }
+  if (rawText.length > MAX_AI_IMPORT_CHARS) {
+    throw new Error('入力テキストが大きすぎます（上限5MB）');
+  }
+
+  const trimmed = rawText.trim();
+  const blocks = [];
+  let searchFrom = 0;
+  while (searchFrom < trimmed.length) {
+    const startFence = trimmed.indexOf('```', searchFrom);
+    if (startFence === -1) break;
+    const lineBreak = trimmed.indexOf('\n', startFence + 3);
+    if (lineBreak === -1) break;
+    const endFence = trimmed.indexOf('```', lineBreak + 1);
+    if (endFence === -1) break;
+    const candidate = trimmed.slice(lineBreak + 1, endFence).trim();
+    if (candidate) blocks.push(candidate);
+    searchFrom = endFence + 3;
+  }
+
+  if (blocks.length > 0) {
+    let lastErr = null;
+    for (const block of blocks) {
+      try {
+        return JSON.parse(block);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new SyntaxError('コードブロック内のJSONを解析できません');
+  }
+
+  return JSON.parse(trimmed);
+}
+
+function buildPatchedPlantClone(plant, patch) {
+  const next = { ...plant };
+  Object.entries(patch).forEach(([key, val]) => {
+    if (key === 'careCalendar') {
+      next.careCalendar = normalizeCareCalendarObject(val, false);
+    } else {
+      next[key] = val;
+    }
+  });
+  return next;
+}
+
+function parseAndPlanAiImport(rawText, onlyEmpty) {
+  const result = {
+    errors: [],
+    updates: [],
+    unchangedCount: 0,
+    unknownEntries: [],
+    ignoredKeys: [],
+    totalChangedFields: 0
+  };
+
+  let parsed;
+  try {
+    parsed = extractJsonFromAiText(rawText);
+  } catch (err) {
+    result.errors.push(
+      err instanceof SyntaxError
+        ? `JSONの形式が正しくありません: ${err.message}`
+        : err.message
+    );
+    return result;
+  }
+
+  if (!Array.isArray(parsed) && parsed && typeof parsed === 'object' && parsed.appName === APP_NAME) {
+    result.errors.push('これは全データバックアップJSONです。全データの復元はヘッダーの「読込(Import)」から行ってください');
+    return result;
+  }
+
+  const records = Array.isArray(parsed)
+    ? parsed
+    : (parsed && typeof parsed === 'object' && Array.isArray(parsed.plants) ? parsed.plants : null);
+
+  if (!records) {
+    result.errors.push('植物データの配列、または plants 配列を含むJSONオブジェクトを指定してください');
+    return result;
+  }
+  if (records.length === 0) {
+    result.errors.push('取り込む植物データが含まれていません');
+    return result;
+  }
+
+  const plantById = new Map(appState.plants.map(p => [p.id, p]));
+  const seenIds = new Set();
+  const allowedMetaKeys = new Set(['id', 'name', 'category']);
+  const ignoredKeysSet = new Set();
+  const candidateUpdatedPlants = [];
+
+  records.forEach((item, idx) => {
+    const labelPrefix = `${idx + 1}件目`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      result.errors.push(`${labelPrefix}のデータがオブジェクトではありません`);
+      return;
+    }
+    if (typeof item.id !== 'string' || !item.id.trim()) {
+      result.errors.push(`${labelPrefix}に有効な id がありません`);
+      return;
+    }
+    const id = item.id.trim();
+    if (seenIds.has(id)) {
+      result.errors.push(`id「${id}」が重複しています`);
+      return;
+    }
+    seenIds.add(id);
+
+    const plant = plantById.get(id);
+    if (!plant) {
+      result.unknownEntries.push({
+        id,
+        name: typeof item.name === 'string' ? item.name.trim() : ''
+      });
+      return;
+    }
+
+    Object.keys(item).forEach(k => {
+      if (!allowedMetaKeys.has(k) && !Object.prototype.hasOwnProperty.call(AI_ASSIST_FIELD_MAP, k)) {
+        ignoredKeysSet.add(k);
+      }
+    });
+
+    const patch = {};
+    const changes = [];
+    const preservedFields = [];
+
+    AI_ASSIST_FIELDS.forEach(def => {
+      const key = def.key;
+      if (!Object.prototype.hasOwnProperty.call(item, key)) return;
+      const rawVal = item[key];
+      if (rawVal === null || rawVal === undefined) return;
+
+      let hasValue = false;
+      let nextValue = null;
+      let isSameAsCurrent = false;
+
+      if (key === 'careCalendar') {
+        if (typeof rawVal !== 'object' || Array.isArray(rawVal)) {
+          result.errors.push(`「${plant.name}」の栽培カレンダー(careCalendar)がオブジェクトではありません`);
+          return;
+        }
+        const calOut = {};
+        let calValid = true;
+        for (const [taskKey, months] of Object.entries(rawVal)) {
+          if (!Object.prototype.hasOwnProperty.call(CALENDAR_TASK_DEFS, taskKey)) {
+            result.errors.push(`「${plant.name}」の栽培カレンダーに未対応の作業キー(${taskKey})が含まれています`);
+            calValid = false;
+            continue;
+          }
+          if (!Array.isArray(months)) {
+            result.errors.push(`「${plant.name}」の栽培カレンダー(${taskKey})が配列ではありません`);
+            calValid = false;
+            continue;
+          }
+          const validMonths = [];
+          let monthOk = true;
+          for (const m of months) {
+            if (typeof m !== 'number' || !Number.isInteger(m) || m < 1 || m > 12) {
+              result.errors.push(`「${plant.name}」の栽培カレンダー(${taskKey})に1〜12以外の月指定が含まれています`);
+              monthOk = false;
+              calValid = false;
+              break;
+            }
+            if (!validMonths.includes(m)) validMonths.push(m);
+          }
+          if (monthOk && validMonths.length > 0) {
+            calOut[taskKey] = validMonths.sort((a, b) => a - b);
+          }
+        }
+        if (!calValid) return;
+        if (Object.keys(calOut).length > 0) {
+          hasValue = true;
+          nextValue = calOut;
+          isSameAsCurrent = areCareCalendarsEqual(plant.careCalendar, nextValue);
+        }
+      } else if (key === 'waterIntervalDays') {
+        if (rawVal === '') return;
+        if (typeof rawVal !== 'number' || !Number.isInteger(rawVal) || rawVal < 1 || rawVal > 90) {
+          result.errors.push(`「${plant.name}」の水やり目安(waterIntervalDays)は1〜90の整数にしてください`);
+          return;
+        }
+        hasValue = true;
+        nextValue = rawVal;
+        isSameAsCurrent = plant.waterIntervalDays === nextValue;
+      } else if (key === 'waterMethod') {
+        if (rawVal === '') return;
+        if (typeof rawVal !== 'string') {
+          result.errors.push(`「${plant.name}」の水やり方法(waterMethod)が文字列ではありません`);
+          return;
+        }
+        const trimmedVal = rawVal.trim();
+        if (!trimmedVal) return;
+        if (!WATER_METHOD_OPTIONS.includes(trimmedVal)) {
+          result.errors.push(`「${plant.name}」の水やり方法(waterMethod)は次のいずれかにしてください: ${WATER_METHOD_OPTIONS.join(' / ')}`);
+          return;
+        }
+        hasValue = true;
+        nextValue = trimmedVal;
+        isSameAsCurrent = (plant.waterMethod || '').trim() === nextValue;
+      } else {
+        const maxMap = { lightLevel: 300, soil: 300, notes: 5000 };
+        const maxLen = maxMap[key] || 300;
+        if (typeof rawVal !== 'string') {
+          result.errors.push(`「${plant.name}」の${def.label}(${key})が文字列ではありません`);
+          return;
+        }
+        const trimmedVal = rawVal.trim();
+        if (!trimmedVal) return;
+        if (trimmedVal.length > maxLen) {
+          result.errors.push(`「${plant.name}」の${def.label}(${key})は${maxLen.toLocaleString()}文字以内にしてください`);
+          return;
+        }
+        hasValue = true;
+        nextValue = trimmedVal;
+        isSameAsCurrent = (plant[key] || '').trim() === nextValue;
+      }
+
+      if (!hasValue) return;
+      if (onlyEmpty && !def.isEmpty(plant)) {
+        if (!isSameAsCurrent) preservedFields.push(def.label);
+        return;
+      }
+      if (isSameAsCurrent) return;
+
+      patch[key] = nextValue;
+      changes.push({
+        key,
+        label: def.label,
+        beforeText: def.formatValue(plant),
+        afterText: def.formatRawValue(nextValue),
+        nextValue
+      });
+    });
+
+    if (changes.length > 0) {
+      result.updates.push({
+        plantId: plant.id,
+        plantName: plant.name,
+        patch,
+        changes,
+        preservedFields
+      });
+      result.totalChangedFields += changes.length;
+      candidateUpdatedPlants.push(buildPatchedPlantClone(plant, patch));
+    } else {
+      result.unchangedCount++;
+    }
+  });
+
+  result.ignoredKeys = Array.from(ignoredKeysSet);
+
+  if (result.errors.length === 0 && candidateUpdatedPlants.length > 0) {
+    try {
+      validatePlantRecords(candidateUpdatedPlants);
+    } catch (err) {
+      result.errors.push(`データ形式チェックに失敗しました: ${err.message}`);
+    }
+  }
+
+  return result;
+}
+
+function renderAiImportPreview(plan) {
+  const area = document.getElementById('aiImportPreviewArea');
+  const applyBtn = document.getElementById('applyAiImportBtn');
+  if (!area) return;
+  area.replaceChildren();
+
+  if (!plan) {
+    const infoBox = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3 text-[11px] text-gray-500 leading-relaxed');
+    infoBox.textContent = 'JSONを貼り付けて「内容を確認」を押すと、変更される項目を株ごとに確認できます。';
+    area.appendChild(infoBox);
+    if (applyBtn) {
+      applyBtn.disabled = true;
+      applyBtn.textContent = '反映する';
+    }
+    return;
+  }
+
+  if (plan.errors.length > 0) {
+    const errBox = createElement('div', 'bg-red-50 border border-red-200 rounded-2xl p-3 space-y-1.5');
+    errBox.appendChild(createElement('p', 'text-xs font-bold text-red-700', `入力エラーが ${plan.errors.length}件 あります`));
+    const ul = createElement('ul', 'list-disc pl-4 space-y-1 text-[11px] text-red-700 leading-relaxed');
+    plan.errors.forEach(msg => {
+      ul.appendChild(createElement('li', '', msg));
+    });
+    errBox.appendChild(ul);
+    area.appendChild(errBox);
+  }
+
+  if (plan.unknownEntries.length > 0 || plan.ignoredKeys.length > 0) {
+    const warnBox = createElement('div', 'bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-1 text-[11px] text-amber-800 leading-relaxed');
+    if (plan.unknownEntries.length > 0) {
+      const names = plan.unknownEntries
+        .slice(0, 5)
+        .map(item => (item.name ? `${item.name} (${item.id})` : item.id))
+        .join('、');
+      const extra = plan.unknownEntries.length > 5 ? ` ほか${plan.unknownEntries.length - 5}件` : '';
+      warnBox.appendChild(createElement('p', '', `アプリ内に見つからないIDの株が ${plan.unknownEntries.length}件 ありスキップされました: ${names}${extra}`));
+    }
+    if (plan.ignoredKeys.length > 0) {
+      warnBox.appendChild(createElement('p', '', `基礎情報以外の項目（${plan.ignoredKeys.join(', ')}）は既存データ保護のため無視されます。`));
+    }
+    area.appendChild(warnBox);
+  }
+
+  if (plan.errors.length === 0 && plan.updates.length === 0) {
+    const noChangeBox = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3.5 text-[11px] text-gray-600 leading-relaxed space-y-1');
+    noChangeBox.appendChild(createElement('p', 'font-bold text-charcoal', '反映できる変更はありませんでした'));
+    noChangeBox.appendChild(createElement('p', '', appState.aiImportOnlyEmpty
+      ? 'すべての項目がすでに設定済みか、既存の値と同じ内容でした（既存の値を上書きしたい場合は上のチェックを外して再確認してください）。'
+      : 'すべての項目が既存の値と同じか、空の内容でした。'));
+    area.appendChild(noChangeBox);
+  }
+
+  if (plan.updates.length > 0) {
+    const summaryBox = createElement('div', 'bg-sage-50 border border-sage-200 rounded-2xl p-3 flex items-center justify-between gap-2');
+    summaryBox.append(
+      createElement('span', 'text-xs font-bold text-sage-800', `更新対象: ${plan.updates.length}株（${plan.totalChangedFields}項目）`),
+      createElement('span', 'text-[11px] text-sage-700 tabular-nums', plan.unchangedCount > 0 ? `変更なし ${plan.unchangedCount}株` : 'すべて有効')
+    );
+    area.appendChild(summaryBox);
+
+    plan.updates.forEach(upd => {
+      const card = createElement('div', 'bg-white border border-stoneborder rounded-2xl p-3 space-y-2');
+      const titleRow = createElement('div', 'flex items-center justify-between gap-2');
+      titleRow.append(
+        createElement('p', 'text-xs font-bold text-charcoal truncate', upd.plantName),
+        createElement('span', 'ui-chip ui-ss font-semibold bg-sage-100 text-sage-800 shrink-0 tabular-nums', `${upd.changes.length}項目`)
+      );
+      card.appendChild(titleRow);
+
+      const list = createElement('div', 'space-y-1.5');
+      upd.changes.forEach(ch => {
+        const item = createElement('div', 'bg-canvas rounded-xl px-2.5 py-2 space-y-0.5 text-[11px]');
+        item.appendChild(createElement('p', 'font-semibold text-charcoal', ch.label));
+        const diffLine = createElement('p', 'text-gray-600 break-words leading-relaxed');
+        diffLine.append(
+          createElement('span', 'text-gray-400', truncatePreviewText(ch.beforeText)),
+          createElement('span', 'mx-1.5 text-sage-600 font-bold', '→'),
+          createElement('span', 'text-charcoal font-medium', truncatePreviewText(ch.afterText))
+        );
+        item.appendChild(diffLine);
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+
+      if (upd.preservedFields.length > 0) {
+        card.appendChild(createElement('p', 'text-[10px] text-gray-400', `既存値を維持: ${upd.preservedFields.join('・')}`));
+      }
+      area.appendChild(card);
+    });
+  }
+
+  const canApply = !appState.dbLoadError && plan.errors.length === 0 && plan.updates.length > 0;
+  if (applyBtn) {
+    applyBtn.disabled = !canApply;
+    applyBtn.textContent = canApply ? `${plan.updates.length}株に反映` : '反映する';
+  }
+}
+
+function previewAiImport() {
+  const rawText = document.getElementById('aiImportTextarea')?.value || '';
+  const onlyEmpty = Boolean(document.getElementById('aiImportOnlyEmpty')?.checked);
+  appState.aiImportOnlyEmpty = onlyEmpty;
+  const plan = parseAndPlanAiImport(rawText, onlyEmpty);
+  appState.aiImportPlan = plan;
+  renderAiImportPreview(plan);
+}
+
+async function applyAiImport() {
+  if (!canEditData()) return;
+  const applyBtn = document.getElementById('applyAiImportBtn');
+  await runWithButtonDisabled(applyBtn, async () => {
+    const rawText = document.getElementById('aiImportTextarea')?.value || '';
+    const onlyEmpty = Boolean(document.getElementById('aiImportOnlyEmpty')?.checked);
+    appState.aiImportOnlyEmpty = onlyEmpty;
+
+    const plan = parseAndPlanAiImport(rawText, onlyEmpty);
+    appState.aiImportPlan = plan;
+    if (plan.errors.length > 0 || plan.updates.length === 0) {
+      renderAiImportPreview(plan);
+      return;
+    }
+
+    const patchMap = new Map(plan.updates.map(u => [u.plantId, u.patch]));
+    const nextPlants = appState.plants.map(p => (
+      patchMap.has(p.id) ? buildPatchedPlantClone(p, patchMap.get(p.id)) : p
+    ));
+
+    try {
+      validatePlantRecords(nextPlants.filter(p => patchMap.has(p.id)));
+      await saveToDB(nextPlants);
+    } catch (err) {
+      if (!appState.dbLoadError && !String(err?.message || '').includes('保存できません')) {
+        showToast(`反映できませんでした: ${err.message}`, true);
+      }
+      renderAiImportPreview(plan);
+      return;
+    }
+
+    appState.plants = nextPlants;
+    appState.aiImportPlan = null;
+    const importTextarea = document.getElementById('aiImportTextarea');
+    if (importTextarea) importTextarea.value = '';
+
+    closeAiAssistModal();
+    renderApp();
+    if (appState.activeDetailPlantId && patchMap.has(appState.activeDetailPlantId)) {
+      populateDetailModal(appState.activeDetailPlantId);
+    }
+    showToast(`✨ ${plan.updates.length}株の植物基礎情報（${plan.totalChangedFields}項目）を反映しました`);
+  });
+}
+
+function clearAiImportInput() {
+  const textarea = document.getElementById('aiImportTextarea');
+  if (textarea) textarea.value = '';
+  appState.aiImportPlan = null;
+  renderAiImportPreview(null);
+}
+
+function switchAiAssistTab(tab) {
+  appState.activeAiAssistTab = tab === 'import' ? 'import' : 'export';
+  const isExport = appState.activeAiAssistTab === 'export';
+
+  document.getElementById('aiAssistTabExport')?.classList.toggle('hidden', !isExport);
+  document.getElementById('aiAssistTabImport')?.classList.toggle('hidden', isExport);
+  document.getElementById('aiAssistFooterExport')?.classList.toggle('hidden', !isExport);
+  document.getElementById('aiAssistFooterImport')?.classList.toggle('hidden', isExport);
+
+  const exportBtn = document.getElementById('aiAssistTabBtnExport');
+  const importBtn = document.getElementById('aiAssistTabBtnImport');
+  if (exportBtn) {
+    exportBtn.setAttribute('aria-selected', String(isExport));
+    exportBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
+      isExport ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
+    }`;
+  }
+  if (importBtn) {
+    importBtn.setAttribute('aria-selected', String(!isExport));
+    importBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
+      !isExport ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
+    }`;
+  }
+
+  if (isExport) {
+    renderAiExportTab();
+  } else {
+    document.getElementById('aiImportProtectionNotice')?.classList.toggle('hidden', !appState.dbLoadError);
+    renderAiImportPreview(appState.aiImportPlan);
+  }
+  resetModalScroll('aiAssistModal');
+}
+
+function openAiAssistModal(initialTab = 'export') {
+  appState.aiImportPlan = null;
+  const onlyEmptyCb = document.getElementById('aiImportOnlyEmpty');
+  if (onlyEmptyCb) onlyEmptyCb.checked = appState.aiImportOnlyEmpty;
+  document.getElementById('aiImportProtectionNotice')?.classList.toggle('hidden', !appState.dbLoadError);
+  renderAiExportTab();
+  switchAiAssistTab(initialTab);
+  openNativeDialog('aiAssistModal');
+}
+
+function closeAiAssistModal() {
+  closeNativeDialog('aiAssistModal');
+}
+
 function updateActiveFilterDot() {
   const filterDot = document.getElementById('activeFilterDot');
   if (filterDot) {
@@ -4596,6 +5443,17 @@ function initializeUIEvents() {
     loadMoreTimeline,
     openSummaryModal,
     closeSummaryModal,
+    openAiAssistModal: () => openAiAssistModal('export'),
+    closeAiAssistModal,
+    switchAiAssistTab: (event) => {
+      const btn = event?.target?.closest('[data-tab]');
+      if (btn) switchAiAssistTab(btn.dataset.tab);
+    },
+    resetAiExportFields,
+    copyAiExportText,
+    clearAiImportInput,
+    previewAiImport,
+    applyAiImport,
     closeDetailModal,
     addGrowthLogEntry,
     cancelEditGrowthLog,
@@ -4696,6 +5554,22 @@ function initializeUIEvents() {
     if (e.target.id === 'timelineModal') closeTimelineModal();
   });
   bindDialogBackdropClose('summaryModal', closeSummaryModal);
+  bindDialogBackdropClose('aiAssistModal', closeAiAssistModal);
+  document.getElementById('aiExportIncludePrompt')?.addEventListener('change', (e) => {
+    appState.aiExportIncludePrompt = Boolean(e.target.checked);
+    renderAiExportTab();
+  });
+  document.getElementById('aiImportTextarea')?.addEventListener('input', () => {
+    appState.aiImportPlan = null;
+    renderAiImportPreview(null);
+  });
+  document.getElementById('aiImportOnlyEmpty')?.addEventListener('change', (e) => {
+    appState.aiImportOnlyEmpty = Boolean(e.target.checked);
+    const hasText = Boolean(document.getElementById('aiImportTextarea')?.value.trim());
+    if (hasText && appState.aiImportPlan) {
+      previewAiImport();
+    }
+  });
   document.getElementById('compareBeforeSelect')?.addEventListener('change', (e) => {
     appState.compareBeforeIdx = Number(e.target.value) || 0;
     const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);

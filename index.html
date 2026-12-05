@@ -449,7 +449,7 @@
         <span id="monthlyTaskCountBadge" class="px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold leading-none tabular-nums">0</span>
       </button>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
           type="button"
           id="openTimelineModalBtn"
@@ -472,6 +472,18 @@
         >
           <span data-icon="bar-chart-3" data-icon-class="text-sage-600"></span>
           <span class="hidden sm:inline">統計</span>
+        </button>
+
+        <button
+          type="button"
+          id="openAiAssistModalBtn"
+          data-action="openAiAssistModal"
+          class="ui-btn ui-sm"
+          title="AIと連携して植物の基礎情報を補完"
+          aria-label="AI補完"
+        >
+          <span data-icon="sparkles" data-icon-class="text-sage-600"></span>
+          <span class="hidden sm:inline">AI補完</span>
         </button>
 
         <button
@@ -1163,6 +1175,129 @@
         </button>
       </div>
       <div id="summaryContent" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-4 text-xs"></div>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 10: AI PLANT INFO ASSIST ================= -->
+  <dialog id="aiAssistModal" aria-labelledby="aiAssistModalTitle" class="ui-dialog max-w-2xl">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <h2 id="aiAssistModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="sparkles" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span>AI植物情報補完</span>
+        </h2>
+        <button type="button" data-action="closeAiAssistModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="w-4 h-4"></span>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div role="tablist" aria-label="AI補完のステップ切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+        <button type="button" id="aiAssistTabBtnExport" role="tab" aria-selected="true" aria-controls="aiAssistTabExport" data-action="switchAiAssistTab" data-tab="export" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
+          1. AI用データ作成
+        </button>
+        <button type="button" id="aiAssistTabBtnImport" role="tab" aria-selected="false" aria-controls="aiAssistTabImport" data-action="switchAiAssistTab" data-tab="import" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-gray-500 hover:text-charcoal transition cursor-pointer">
+          2. AI回答の取り込み
+        </button>
+      </div>
+
+      <div id="aiAssistScrollArea" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain text-xs">
+        <!-- Tab 1: Export for AI -->
+        <div id="aiAssistTabExport" role="tabpanel" aria-labelledby="aiAssistTabBtnExport" class="space-y-4">
+          <p class="text-[11px] text-gray-500 leading-relaxed">
+            AIに埋めさせたい項目を選んでコピーし、GeminiなどのAIに貼り付けて植物の基礎情報を生成してもらいます。
+          </p>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-charcoal">AIに埋めさせたい項目（複数選択）</p>
+              <button type="button" data-action="resetAiExportFields" class="text-[11px] text-sage-700 hover:text-sage-800 font-medium cursor-pointer">標準に戻す</button>
+            </div>
+            <div id="aiExportFieldChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-medium text-charcoal">対象株</p>
+              <span id="aiExportMatchCount" class="text-[11px] font-bold text-sage-700 tabular-nums"></span>
+            </div>
+            <div id="aiExportScopeChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="bg-canvas border border-stoneborder rounded-2xl p-3 space-y-1">
+            <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
+              <input type="checkbox" id="aiExportIncludePrompt" checked class="accent-sage-600 cursor-pointer" />
+              <span>AIへの指示文（プロンプト）を含める</span>
+            </label>
+            <p class="text-[11px] text-gray-500 leading-relaxed pl-5">
+              ONにすると、Gemini等にそのまま貼り付けてVERDURE形式で返してもらうための指示文とJSON形式ルールを先頭に付けます。
+            </p>
+          </div>
+
+          <div id="aiExportEmptyState" class="hidden bg-canvas border border-dashed border-stoneborder rounded-2xl p-5 text-center space-y-1.5">
+            <p id="aiExportEmptyMessage" class="text-xs font-medium text-charcoal leading-relaxed"></p>
+          </div>
+
+          <div id="aiExportPreviewWrap" class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="aiExportTextarea" class="text-xs font-medium text-charcoal">コピーされるテキスト</label>
+              <span id="aiExportCharCount" class="text-[11px] text-gray-500 tabular-nums"></span>
+            </div>
+            <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field text-[11px] font-mono leading-relaxed bg-canvas"></textarea>
+          </div>
+        </div>
+
+        <!-- Tab 2: Import AI Result -->
+        <div id="aiAssistTabImport" role="tabpanel" aria-labelledby="aiAssistTabBtnImport" class="hidden space-y-4">
+          <p class="text-[11px] text-gray-500 leading-relaxed">
+            AIが作成したJSONを貼り付けて内容を確認してください。植物の基礎情報のみを反映し、写真・育成ログ・水やり履歴・購入情報・置き場所などは変更しません。
+          </p>
+
+          <div id="aiImportProtectionNotice" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3 text-[11px] text-red-700 leading-relaxed">
+            データ保護モード中のため取り込みを反映できません（ヘッダーの「読込(Import)」から復元してください）。
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
+              <button type="button" data-action="clearAiImportInput" class="text-[11px] text-gray-400 hover:text-red-500 cursor-pointer">クリア</button>
+            </div>
+            <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでも取り込めます）" class="ui-field text-[11px] font-mono leading-relaxed"></textarea>
+          </div>
+
+          <div class="bg-canvas border border-stoneborder rounded-2xl p-3 space-y-1">
+            <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
+              <input type="checkbox" id="aiImportOnlyEmpty" checked class="accent-sage-600 cursor-pointer" />
+              <span>すでに値がある項目は上書きしない（未設定の項目のみ反映）</span>
+            </label>
+            <p class="text-[11px] text-gray-500 leading-relaxed pl-5">
+              OFFにすると、JSONに含まれる基礎情報項目で既存の入力値を上書きします。
+            </p>
+          </div>
+
+          <div id="aiImportPreviewArea" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-t border-stoneborder bg-canvas shrink-0">
+        <div id="aiAssistFooterExport" class="flex items-center justify-between gap-2">
+          <button type="button" data-action="closeAiAssistModal" class="ui-btn ui-lg">閉じる</button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="switchAiAssistTab" data-tab="import" class="ui-btn ui-lg ui-soft">取り込みへ</button>
+            <button type="button" id="copyAiExportBtn" data-action="copyAiExportText" class="ui-btn ui-lg ui-primary">
+              <span data-icon="copy"></span>
+              <span>コピー</span>
+            </button>
+          </div>
+        </div>
+        <div id="aiAssistFooterImport" class="hidden flex items-center justify-between gap-2">
+          <button type="button" data-action="closeAiAssistModal" class="ui-btn ui-lg">キャンセル</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="previewAiImportBtn" data-action="previewAiImport" class="ui-btn ui-lg ui-soft">内容を確認</button>
+            <button type="button" id="applyAiImportBtn" data-action="applyAiImport" class="ui-btn ui-lg ui-primary" disabled>反映する</button>
+          </div>
+        </div>
+      </div>
     </div>
   </dialog>
   
