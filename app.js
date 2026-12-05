@@ -5170,7 +5170,6 @@ function validatePlantRecords(records) {
 /********************************************************************
 - 10. FULLSCREEN IMAGE VIEWER (ZOOM & PAN ENGINE)
  ********************************************************************/
-const IMAGE_VIEWER_SLIDE_GAP = 16;
 const IMAGE_VIEWER_SLIDE_MS = 240;
 
 const imageViewerState = {
@@ -5192,6 +5191,7 @@ const imageViewerState = {
   swipeActive: false,
   swipeLocked: null,
   swipeOffsetX: 0,
+  displayedChromeIndex: -1,
   isSliding: false,
   pendingSlideDelta: 0,
   slideTimer: null
@@ -5235,6 +5235,39 @@ function finishViewerSlide() {
   }
 }
 
+function updateViewerChrome(idx, force = false) {
+  if (!force && imageViewerState.displayedChromeIndex === idx) return;
+  imageViewerState.displayedChromeIndex = idx;
+
+  const item = imageViewerState.items[idx];
+  const captionEl = document.getElementById('imageViewerCaption');
+  const counterEl = document.getElementById('imageViewerCounter');
+  const prevBtn = document.getElementById('imageViewerPrevBtn');
+  const nextBtn = document.getElementById('imageViewerNextBtn');
+  const total = imageViewerState.items.length;
+
+  if (captionEl) {
+    if (item?.caption) {
+      captionEl.textContent = item.caption;
+      captionEl.classList.remove('hidden');
+    } else {
+      captionEl.textContent = '';
+      captionEl.classList.add('hidden');
+    }
+  }
+
+  if (counterEl) {
+    if (total > 1) {
+      counterEl.textContent = `${idx + 1} / ${total}`;
+      counterEl.classList.remove('hidden');
+    } else {
+      counterEl.classList.add('hidden');
+    }
+  }
+  prevBtn?.classList.toggle('hidden', total <= 1 || idx <= 0);
+  nextBtn?.classList.toggle('hidden', total <= 1 || idx >= total - 1);
+}
+
 function animateViewerTrackTo(targetX, pendingDelta) {
   const track = document.getElementById('imageViewerTrack');
   if (!track || prefersReducedMotion()) {
@@ -5257,6 +5290,14 @@ function animateViewerTrackTo(targetX, pendingDelta) {
   if (imageViewerState.swipeOffsetX === 0 && targetX !== 0) {
     applyTrackOffset(0, false);
     void track.offsetWidth;
+  }
+  if (pendingDelta !== 0) {
+    const targetIdx = imageViewerState.currentIndex + pendingDelta;
+    if (targetIdx >= 0 && targetIdx < imageViewerState.items.length) {
+      updateViewerChrome(targetIdx);
+    }
+  } else {
+    updateViewerChrome(imageViewerState.currentIndex);
   }
   imageViewerState.isSliding = true;
   imageViewerState.pendingSlideDelta = pendingDelta;
@@ -5311,10 +5352,6 @@ function renderViewerCurrentImage() {
   const viewerImg = document.getElementById('imageViewerImg');
   const prevImg = document.getElementById('imageViewerPrevImg');
   const nextImg = document.getElementById('imageViewerNextImg');
-  const captionEl = document.getElementById('imageViewerCaption');
-  const counterEl = document.getElementById('imageViewerCounter');
-  const prevBtn = document.getElementById('imageViewerPrevBtn');
-  const nextBtn = document.getElementById('imageViewerNextBtn');
 
   const total = imageViewerState.items.length;
   const idx = imageViewerState.currentIndex;
@@ -5341,24 +5378,7 @@ function renderViewerCurrentImage() {
     }
   }
 
-  if (item.caption) {
-    captionEl.textContent = item.caption;
-    captionEl.classList.remove('hidden');
-  } else {
-    captionEl.textContent = '';
-    captionEl.classList.add('hidden');
-  }
-
-  if (counterEl) {
-    if (total > 1) {
-      counterEl.textContent = `${idx + 1} / ${total}`;
-      counterEl.classList.remove('hidden');
-    } else {
-      counterEl.classList.add('hidden');
-    }
-  }
-  prevBtn?.classList.toggle('hidden', total <= 1 || idx <= 0);
-  nextBtn?.classList.toggle('hidden', total <= 1 || idx >= total - 1);
+  updateViewerChrome(idx, true);
 
   imageViewerState.swipeOffsetX = 0;
   applyTrackOffset(0, false);
@@ -5375,7 +5395,7 @@ function stepViewerImage(delta) {
     resetImageZoom(false);
   }
   const stage = document.getElementById('imageViewerStage');
-  const stepDistance = (stage?.clientWidth || window.innerWidth || 360) + IMAGE_VIEWER_SLIDE_GAP;
+  const stepDistance = stage?.clientWidth || window.innerWidth || 360;
   animateViewerTrackTo(delta > 0 ? -stepDistance : stepDistance, delta);
 }
 
@@ -5420,6 +5440,7 @@ function resetImageViewerState() {
   imageViewerState.swipeActive = false;
   imageViewerState.swipeLocked = null;
   imageViewerState.swipeOffsetX = 0;
+  imageViewerState.displayedChromeIndex = -1;
   applyTrackOffset(0, false);
   document.getElementById('imageViewerImg')?.removeAttribute('src');
   const prevImg = document.getElementById('imageViewerPrevImg');
@@ -5502,6 +5523,7 @@ function initializeImageViewerEvents() {
       if (imageViewerState.swipeOffsetX !== 0) {
         imageViewerState.swipeOffsetX = 0;
         applyTrackOffset(0, false);
+        updateViewerChrome(imageViewerState.currentIndex);
       }
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -5555,6 +5577,15 @@ function initializeImageViewerEvents() {
       const offsetX = (atStart || atEnd) ? dx * 0.22 : dx;
       imageViewerState.swipeOffsetX = offsetX;
       applyTrackOffset(offsetX, false);
+
+      const stageWidth = stage.clientWidth || window.innerWidth || 360;
+      let previewIdx = imageViewerState.currentIndex;
+      if (offsetX <= -stageWidth / 2 && imageViewerState.currentIndex < imageViewerState.items.length - 1) {
+        previewIdx = imageViewerState.currentIndex + 1;
+      } else if (offsetX >= stageWidth / 2 && imageViewerState.currentIndex > 0) {
+        previewIdx = imageViewerState.currentIndex - 1;
+      }
+      updateViewerChrome(previewIdx);
     }
   }, { passive: false });
 
@@ -5572,8 +5603,7 @@ function initializeImageViewerEvents() {
           (delta > 0 && imageViewerState.currentIndex < imageViewerState.items.length - 1) ||
           (delta < 0 && imageViewerState.currentIndex > 0);
         if (canStep && (Math.abs(dx) >= distanceThreshold || isFlick)) {
-          const stepDistance = stageWidth + IMAGE_VIEWER_SLIDE_GAP;
-          animateViewerTrackTo(delta > 0 ? -stepDistance : stepDistance, delta);
+          animateViewerTrackTo(delta > 0 ? -stageWidth : stageWidth, delta);
         } else if (imageViewerState.swipeOffsetX !== 0) {
           animateViewerTrackTo(0, 0);
         }

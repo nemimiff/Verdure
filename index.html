@@ -319,7 +319,8 @@
     dialog.ui-dialog:not([open]) {
       display: none;
     }
-    dialog.ui-dialog::backdrop {
+    dialog.ui-dialog::backdrop,
+    dialog.ui-dialog-fullscreen::backdrop {
       background-color: rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -332,7 +333,7 @@
       max-width: 100vw;
       height: 100dvh;
       max-height: 100dvh;
-      background-color: rgba(0, 0, 0, 0.95);
+      background: transparent;
       color: inherit;
       overflow: hidden;
       position: fixed;
@@ -345,9 +346,6 @@
     }
     dialog.ui-dialog-fullscreen:not([open]) {
       display: none;
-    }
-    dialog.ui-dialog-fullscreen::backdrop {
-      background-color: rgba(0, 0, 0, 0.95);
     }
     #toastContainer[popover] {
       margin: 0;
@@ -1411,35 +1409,45 @@
   <!-- ================= FULLSCREEN IMAGE VIEWER (ZOOM & PAN) ================= -->
   <dialog id="imageViewerModal" aria-label="画像拡大ビューアー" class="ui-dialog-fullscreen select-none">
     <!-- Top Bar (Minimal) -->
-    <div class="absolute top-0 inset-x-0 px-4 py-3.5 flex items-center justify-between gap-3 z-20 pointer-events-none bg-gradient-to-b from-black/60 to-transparent">
+    <div class="absolute top-0 inset-x-0 px-4 py-3.5 flex items-center justify-between gap-3 z-20 pointer-events-none">
       <div class="pointer-events-auto">
-        <span id="imageViewerCounter" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white/90 text-xs font-medium whitespace-nowrap tabular-nums"></span>
+        <span id="imageViewerCounter" class="hidden inline-flex items-center h-9 px-3 rounded-full bg-surface/90 backdrop-blur-md border border-stoneborder text-charcoal text-xs font-medium shadow-md whitespace-nowrap tabular-nums"></span>
       </div>
-      <button type="button" data-action="closeImageViewer" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition pointer-events-auto cursor-pointer shrink-0" title="閉じる (ESC)" aria-label="閉じる">
+      <button type="button" data-action="closeImageViewer" class="w-9 h-9 rounded-full bg-surface/90 hover:bg-surface backdrop-blur-md border border-stoneborder text-charcoal hover:text-sage-700 shadow-md flex items-center justify-center transition pointer-events-auto cursor-pointer shrink-0" title="閉じる (ESC)" aria-label="閉じる">
         <span data-icon="x" data-icon-class="w-5 h-5"></span>
       </button>
     </div>
 
     <!-- Prev / Next Navigation Buttons -->
-    <button type="button" id="imageViewerPrevBtn" data-action="prevViewerImage" class="hidden absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/65 text-white/90 flex items-center justify-center transition cursor-pointer" title="前の写真" aria-label="前の写真">
-      <span data-icon="chevron-left" data-icon-class="w-5 h-5"></span>
+    <button type="button" id="imageViewerPrevBtn" data-action="prevViewerImage" class="hidden absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface/90 hover:bg-surface backdrop-blur-md border border-stoneborder text-charcoal hover:text-sage-700 shadow-md flex items-center justify-center transition cursor-pointer" title="前の写真" aria-label="前の写真">
+      <span data-icon="chevron-left" data-icon-class="w-5 h-5 -translate-x-px"></span>
     </button>
-    <button type="button" id="imageViewerNextBtn" data-action="nextViewerImage" class="hidden absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/65 text-white/90 flex items-center justify-center transition cursor-pointer" title="次の写真" aria-label="次の写真">
-      <span data-icon="chevron-right" data-icon-class="w-5 h-5"></span>
+    <button type="button" id="imageViewerNextBtn" data-action="nextViewerImage" class="hidden absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface/90 hover:bg-surface backdrop-blur-md border border-stoneborder text-charcoal hover:text-sage-700 shadow-md flex items-center justify-center transition cursor-pointer" title="次の写真" aria-label="次の写真">
+      <span data-icon="chevron-right" data-icon-class="w-5 h-5 translate-x-px"></span>
     </button>
 
     <!-- Zoomable Stage -->
-    <div id="imageViewerStage" class="w-full h-full flex items-center justify-center p-2 sm:p-8 touch-none cursor-zoom-in">
-      <img id="imageViewerImg" alt="拡大画像" class="max-w-full max-h-full object-contain transition-transform duration-150 ease-out origin-center will-change-transform" draggable="false" />
+    <div id="imageViewerStage" class="w-full h-full overflow-hidden touch-none cursor-zoom-in">
+      <div id="imageViewerTrack" class="relative w-full h-full will-change-transform">
+        <div class="absolute inset-0 -translate-x-full flex items-center justify-center p-4 sm:p-8 pointer-events-none">
+          <img id="imageViewerPrevImg" alt="" aria-hidden="true" class="hidden max-w-full max-h-full object-contain rounded-2xl shadow-2xl" draggable="false" />
+        </div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 sm:p-8">
+          <img id="imageViewerImg" alt="拡大画像" class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl transition-transform duration-150 ease-out origin-center will-change-transform" draggable="false" />
+        </div>
+        <div class="absolute inset-0 translate-x-full flex items-center justify-center p-4 sm:p-8 pointer-events-none">
+          <img id="imageViewerNextImg" alt="" aria-hidden="true" class="hidden max-w-full max-h-full object-contain rounded-2xl shadow-2xl" draggable="false" />
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Caption & Compact Zoom Pill -->
-    <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-8 flex flex-col items-center gap-2 z-20 pointer-events-none bg-gradient-to-t from-black/70 via-black/35 to-transparent">
-      <p id="imageViewerCaption" tabindex="0" class="hidden px-3.5 py-1.5 rounded-xl bg-black/50 backdrop-blur-sm text-white/95 text-xs leading-relaxed w-full max-w-md max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
-      <div class="inline-flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded-full px-2 py-1 text-white/90 text-xs pointer-events-auto whitespace-nowrap">
-        <button type="button" data-action="zoomOutImage" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
-        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-[3.25rem] h-8 px-1.5 rounded-full hover:bg-white/15 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
-        <button type="button" data-action="zoomInImage" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center font-medium transition cursor-pointer" title="拡大" aria-label="拡大">＋</button>
+    <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-6 flex flex-col items-center gap-2 z-20 pointer-events-none">
+      <p id="imageViewerCaption" tabindex="0" class="hidden px-3.5 py-2 rounded-2xl bg-surface/90 backdrop-blur-md border border-stoneborder text-charcoal text-xs font-medium leading-relaxed w-fit max-w-[min(100%,28rem)] max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center shadow-md pointer-events-auto"></p>
+      <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md border border-stoneborder rounded-full px-1.5 py-1 text-charcoal text-xs shadow-md pointer-events-auto whitespace-nowrap">
+        <button type="button" data-action="zoomOutImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
+        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-[3.25rem] h-8 px-1.5 rounded-full hover:bg-sage-50 hover:text-sage-700 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
+        <button type="button" data-action="zoomInImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="拡大" aria-label="拡大">＋</button>
       </div>
     </div>
   </dialog>
