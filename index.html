@@ -262,6 +262,47 @@
       height: min(560px, calc(var(--modal-viewport-height, 100dvh) - 1.5rem));
       max-height: calc(var(--modal-viewport-height, 100dvh) - 1.5rem);
     }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    :where(dialog.ui-dialog) {
+      padding: 0;
+      border: 0;
+      margin: auto;
+      background: transparent;
+      color: inherit;
+      overflow: visible;
+      width: calc(100% - 1.5rem);
+      max-width: calc(100% - 1.5rem);
+      max-height: calc(var(--modal-viewport-height, 100dvh) - 1.5rem);
+    }
+    @media (min-width: 640px) {
+      :where(dialog.ui-dialog) {
+        width: calc(100% - 2.5rem);
+        max-width: calc(100% - 2.5rem);
+      }
+    }
+    dialog.ui-dialog:not([open]) {
+      display: none;
+    }
+    dialog.ui-dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #toastContainer[popover] {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      overflow: visible;
+      position: fixed;
+      inset: auto 1.25rem 1.25rem auto;
+    }
+    #toastContainer[popover]:not(:popover-open) {
+      display: none;
+    }
     body {
       background-color: var(--color-canvas);
       color: var(--color-charcoal);
@@ -493,8 +534,8 @@
   <!-- ================= MODAL 1: PLANT DETAIL & GROWTH ALBUM ================= -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas shrink-0">
-        <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas shrink-0">
+        <div class="flex items-start justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div id="detailSvgBadge" class="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-sage-50 border border-sage-200 flex items-center justify-center shrink-0"></div>
             <div class="min-w-0 flex-1">
@@ -528,13 +569,13 @@
       </div>
 
       <!-- Detail Modal Tabs -->
-      <div role="tablist" aria-label="株詳細の表示切り替え" class="px-4 sm:px-5 pt-2.5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
-        <button type="button" id="detailTabBtnLog" role="tab" aria-selected="true" aria-controls="detailTabLog" data-action="switchDetailTab" data-tab="log" class="px-3.5 py-2 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer flex items-center gap-1.5">
+      <div role="tablist" aria-label="株詳細の表示切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+        <button type="button" id="detailTabBtnLog" role="tab" aria-selected="true" aria-controls="detailTabLog" data-action="switchDetailTab" data-tab="log" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer flex items-center gap-1.5">
           <span data-icon="images" data-icon-class="w-3.5 h-3.5"></span>
           <span>育成ログ</span>
           <span id="growthCountBadge" class="text-[11px] font-normal text-gray-500 tabular-nums"></span>
         </button>
-        <button type="button" id="detailTabBtnInfo" role="tab" aria-selected="false" aria-controls="detailTabInfo" data-action="switchDetailTab" data-tab="info" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-gray-500 hover:text-charcoal transition cursor-pointer flex items-center gap-1.5">
+        <button type="button" id="detailTabBtnInfo" role="tab" aria-selected="false" aria-controls="detailTabInfo" data-action="switchDetailTab" data-tab="info" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-gray-500 hover:text-charcoal transition cursor-pointer flex items-center gap-1.5">
           <span data-icon="sliders-horizontal" data-icon-class="w-3.5 h-3.5"></span>
           <span>基本情報</span>
         </button>
@@ -715,7 +756,7 @@
   <!-- ================= MODAL 2: ADD / EDIT PLANT FORM ================= -->
   <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-2xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder flex items-center justify-between gap-2 bg-canvas shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder flex items-center justify-between gap-2 bg-canvas shrink-0">
         <h2 id="formModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="sprout" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>植物を登録</span>
@@ -861,7 +902,7 @@
   <!-- ================= MODAL 3: QUICK LOG ENTRY ================= -->
   <div id="quickLogModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h2 id="quickLogPlantName" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0"></h2>
         <button type="button" data-action="closeQuickLogModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
@@ -904,7 +945,7 @@
   <!-- ================= MODAL 4: FILTER & SEARCH ================= -->
   <div id="filterModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-md w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
           <span data-icon="search" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>検索・絞り込み</span>
@@ -976,7 +1017,7 @@
   <!-- ================= MODAL 5: BATCH EDIT (LOCATION & CALENDAR) ================= -->
   <div id="batchEditModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-lg w-full modal-box-fixed-md flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h2 id="batchEditTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">一括編集</h2>
         <button type="button" data-action="closeBatchEditModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
@@ -984,11 +1025,11 @@
       </div>
 
       <!-- Tabs -->
-      <div role="tablist" aria-label="一括編集の項目切り替え" class="px-4 sm:px-5 pt-2 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
-        <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
+      <div role="tablist" aria-label="一括編集の項目切り替え" class="px-4 sm:px-5 bg-canvas border-b border-stoneborder flex items-center gap-1.5 shrink-0">
+        <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer">
           置き場所
         </button>
-        <button type="button" id="batchEditTabBtnCalendar" role="tab" aria-selected="false" aria-controls="batchEditTabCalendar" data-action="switchBatchEditTab" data-tab="calendar" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-gray-500 hover:text-charcoal transition cursor-pointer">
+        <button type="button" id="batchEditTabBtnCalendar" role="tab" aria-selected="false" aria-controls="batchEditTabCalendar" data-action="switchBatchEditTab" data-tab="calendar" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-gray-500 hover:text-charcoal transition cursor-pointer">
           栽培カレンダー
         </button>
       </div>
@@ -1047,7 +1088,7 @@
   <!-- ================= MODAL 6: BATCH MATERIAL ================= -->
   <div id="batchMaterialModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-lg w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h2 id="batchMaterialTitle" class="font-bold text-sm sm:text-base text-charcoal truncate min-w-0">肥料・薬剤を記録</h2>
         <button type="button" data-action="closeBatchMaterialModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
@@ -1069,10 +1110,10 @@
   </div>
 
   <!-- ================= MODAL 7: SORT ================= -->
-  <div id="sortModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-sm w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2">
-        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
+  <dialog id="sortModal" aria-labelledby="sortModalTitle" class="ui-dialog max-w-sm">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <h2 id="sortModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2">
           <span data-icon="arrow-up-down" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>並び替え</span>
         </h2>
@@ -1080,14 +1121,14 @@
           <span data-icon="x" data-icon-class="w-4 h-4"></span>
         </button>
       </div>
-      <div id="sortOptionsList" class="p-3 sm:p-4 space-y-1.5 text-xs overflow-y-auto min-h-0 overscroll-contain"></div>
+      <div id="sortOptionsList" class="p-4 sm:p-5 space-y-1.5 text-xs overflow-y-auto min-h-0 overscroll-contain"></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= MODAL 8: ALL PLANTS TIMELINE ================= -->
   <div id="timelineModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
     <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
         <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>育成タイムライン</span>
@@ -1110,10 +1151,10 @@
   </div>
 
   <!-- ================= MODAL 9: COLLECTION SUMMARY ================= -->
-  <div id="summaryModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
-    <div class="bg-white border border-stoneborder rounded-3xl max-w-2xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
-        <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+  <dialog id="summaryModal" aria-labelledby="summaryModalTitle" class="ui-dialog max-w-2xl">
+    <div class="bg-white border border-stoneborder rounded-3xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-4 sm:px-5 py-4 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <h2 id="summaryModalTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600"></span>
           <span>コレクション統計・容量</span>
         </h2>
@@ -1123,11 +1164,11 @@
       </div>
       <div id="summaryContent" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-4 text-xs"></div>
     </div>
-  </div>
+  </dialog>
   
   <!-- ================= CUSTOM CONFIRM / MESSAGE DIALOG ================= -->
-  <div id="confirmDialog" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white border border-stoneborder rounded-2xl max-w-sm w-full p-5 shadow-xl animate-fade-in">
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="ui-dialog max-w-sm">
+    <div class="bg-white border border-stoneborder rounded-2xl w-full p-5 shadow-xl animate-fade-in">
       <h2 id="confirmTitle" class="font-bold text-base text-charcoal mb-1.5">確認</h2>
       <p id="confirmMessage" class="text-xs text-gray-600 leading-relaxed mb-5"></p>
       <div class="flex items-center justify-end gap-2">
@@ -1135,7 +1176,7 @@
         <button type="button" id="confirmOkBtn" class="ui-btn ui-md ui-primary">実行</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ================= FULLSCREEN IMAGE VIEWER (ZOOM & PAN) ================= -->
   <div id="imageViewerModal" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center overflow-hidden select-none">
@@ -1174,7 +1215,7 @@
   </div>
 
   <!-- ================= TOAST NOTIFICATION ================= -->
-  <div id="toastContainer" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" popover="manual" role="status" aria-live="polite" aria-atomic="false" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ================= APPLICATION JAVASCRIPT ================= -->
   <script src="./svg-assets.js"></script>

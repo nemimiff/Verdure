@@ -1473,6 +1473,34 @@ function resetModalScroll(modalOrId) {
   });
 }
 
+function openNativeDialog(dialogOrId) {
+  const dialog = typeof dialogOrId === 'string' ? document.getElementById(dialogOrId) : dialogOrId;
+  if (!dialog) return;
+  if (!dialog.open) dialog.showModal();
+  resetModalScroll(dialog);
+}
+
+function closeNativeDialog(dialogOrId) {
+  const dialog = typeof dialogOrId === 'string' ? document.getElementById(dialogOrId) : dialogOrId;
+  if (dialog?.open) dialog.close();
+}
+
+function bindDialogBackdropClose(dialogId, onClose = null) {
+  const dialog = document.getElementById(dialogId);
+  if (!dialog) return;
+  let startedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', (e) => {
+    startedOnBackdrop = e.target === dialog;
+  });
+  dialog.addEventListener('click', (e) => {
+    const isBackdropClick = startedOnBackdrop && e.target === dialog;
+    startedOnBackdrop = false;
+    if (!isBackdropClick) return;
+    if (onClose) onClose();
+    else closeNativeDialog(dialog);
+  });
+}
+
 function openBatchMaterialModal() {
   if (!canEditData()) return;
   if (appState.batchSelectedIds.size === 0) {
@@ -1621,13 +1649,13 @@ function switchBatchEditTab(tab) {
   const calBtn = document.getElementById('batchEditTabBtnCalendar');
   if (locBtn) {
     locBtn.setAttribute('aria-selected', String(isLoc));
-    locBtn.className = `px-3.5 py-2 text-xs transition cursor-pointer border-b-2 ${
+    locBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
       isLoc ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
     }`;
   }
   if (calBtn) {
     calBtn.setAttribute('aria-selected', String(!isLoc));
-    calBtn.className = `px-3.5 py-2 text-xs transition cursor-pointer border-b-2 ${
+    calBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer border-b-2 ${
       !isLoc ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
     }`;
   }
@@ -1790,13 +1818,13 @@ function switchDetailTab(tab) {
   const infoBtn = document.getElementById('detailTabBtnInfo');
   if (logBtn) {
     logBtn.setAttribute('aria-selected', String(isLog));
-    logBtn.className = `px-3.5 py-2 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
+    logBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
       isLog ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
     }`;
   }
   if (infoBtn) {
     infoBtn.setAttribute('aria-selected', String(!isLog));
-    infoBtn.className = `px-3.5 py-2 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
+    infoBtn.className = `px-3.5 py-2.5 text-xs transition cursor-pointer flex items-center gap-1.5 border-b-2 ${
       !isLog ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-gray-500 hover:text-charcoal'
     }`;
   }
@@ -2759,12 +2787,11 @@ function renderSortOptions() {
 
 function openSortModal() {
   renderSortOptions();
-  document.getElementById('sortModal')?.classList.remove('hidden');
-  resetModalScroll('sortModal');
+  openNativeDialog('sortModal');
 }
 
 function closeSortModal() {
-  document.getElementById('sortModal')?.classList.add('hidden');
+  closeNativeDialog('sortModal');
   updateActiveFilterDot();
 }
 
@@ -3252,15 +3279,11 @@ function renderSummaryModal() {
 
 function openSummaryModal() {
   renderSummaryModal();
-  const modal = document.getElementById('summaryModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    resetModalScroll(modal);
-  }
+  openNativeDialog('summaryModal');
 }
 
 function closeSummaryModal() {
-  document.getElementById('summaryModal')?.classList.add('hidden');
+  closeNativeDialog('summaryModal');
 }
 
 function updateActiveFilterDot() {
@@ -3930,7 +3953,7 @@ function exportData() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   saveBackupMeta({ lastExportedAt: new Date().toISOString() }).then(() => {
-    if (!document.getElementById('summaryModal')?.classList.contains('hidden')) {
+    if (document.getElementById('summaryModal')?.open) {
       renderSummaryModal();
     }
   });
@@ -4465,18 +4488,19 @@ function openConfirmDialog(title, message, onConfirm) {
   const controller = new AbortController();
 
   const cleanup = () => {
-    dialog.classList.add('hidden');
     controller.abort();
+    if (dialog.open) dialog.close();
     if (activeConfirmCleanup === cleanup) activeConfirmCleanup = null;
   };
   activeConfirmCleanup = cleanup;
 
+  dialog.addEventListener('close', cleanup, { signal: controller.signal });
   cancelBtn.addEventListener('click', cleanup, { signal: controller.signal });
   okBtn.addEventListener('click', () => {
     cleanup();
     onConfirm();
   }, { signal: controller.signal });
-  dialog.classList.remove('hidden');
+  if (!dialog.open) dialog.showModal();
 }
 
 function showToast(message, persistent = false) {
@@ -4487,17 +4511,28 @@ function showToast(message, persistent = false) {
     message
   );
   container.appendChild(toast);
+  if (typeof container.showPopover === 'function') {
+    if (container.matches(':popover-open')) container.hidePopover();
+    container.showPopover();
+  }
+  const removeToast = () => {
+    if (!toast.isConnected) return;
+    toast.remove();
+    if (container.childElementCount === 0 && typeof container.hidePopover === 'function' && container.matches(':popover-open')) {
+      container.hidePopover();
+    }
+  };
   if (persistent) {
     toast.setAttribute('role', 'alert');
     toast.classList.remove('pointer-events-none');
     toast.classList.add('pointer-events-auto', 'cursor-pointer');
     toast.title = 'クリックして閉じる';
-    toast.addEventListener('click', () => toast.remove());
+    toast.addEventListener('click', removeToast);
     return;
   }
   setTimeout(() => {
     toast.classList.add('opacity-0');
-    setTimeout(() => toast.remove(), 250);
+    setTimeout(removeToast, 250);
   }, 2600);
 }
 
@@ -4625,16 +4660,13 @@ function initializeUIEvents() {
     if (event.key !== 'Escape') return;
     if (!document.getElementById('imageViewerModal').classList.contains('hidden')) {
       closeImageViewer();
-    } else if (!document.getElementById('confirmDialog').classList.contains('hidden')) {
-      closeConfirmDialog();
-    } else if (!document.getElementById('batchMaterialModal').classList.contains('hidden')) {
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    if (!document.getElementById('batchMaterialModal').classList.contains('hidden')) {
       closeBatchMaterialModal();
     } else if (!document.getElementById('batchEditModal').classList.contains('hidden')) {
       closeBatchEditModal();
-    } else if (!document.getElementById('sortModal').classList.contains('hidden')) {
-      closeSortModal();
-    } else if (!document.getElementById('summaryModal').classList.contains('hidden')) {
-      closeSummaryModal();
     } else if (!document.getElementById('timelineModal').classList.contains('hidden')) {
       closeTimelineModal();
     } else if (!document.getElementById('filterModal').classList.contains('hidden')) {
@@ -4658,15 +4690,12 @@ function initializeUIEvents() {
   document.getElementById('filterModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'filterModal') closeFilterModal();
   });
-  document.getElementById('sortModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'sortModal') closeSortModal();
-  });
+  bindDialogBackdropClose('sortModal', closeSortModal);
+  document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
   document.getElementById('timelineModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'timelineModal') closeTimelineModal();
   });
-  document.getElementById('summaryModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'summaryModal') closeSummaryModal();
-  });
+  bindDialogBackdropClose('summaryModal', closeSummaryModal);
   document.getElementById('compareBeforeSelect')?.addEventListener('change', (e) => {
     appState.compareBeforeIdx = Number(e.target.value) || 0;
     const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
