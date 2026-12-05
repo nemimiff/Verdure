@@ -189,13 +189,13 @@ const AI_EXPORT_SCOPES = [
 const AI_ASSIST_FIELDS = [
   {
     key: 'careCalendar',
-    label: '栽培カレンダー',
+    label: '定期作業',
     isEmpty: (plant) => isCareCalendarEmpty(plant.careCalendar),
     formatValue: (plant) => formatCareCalendarSummary(plant.careCalendar),
     formatRawValue: (val) => formatCareCalendarSummary(val),
     emptyExportValue: () => ({ repot: [], fertilizer: [], prune: [], dormant: [] }),
     currentExportValue: (plant) => normalizeCareCalendarForExport(plant.careCalendar),
-    promptSpec: '栽培カレンダー。キーは repot(植替え), fertilizer(肥料), prune(剪定), dormant(休眠) の4つのみとし、該当月を1〜12の整数配列で指定（該当なしは []）'
+    promptSpec: '定期作業（月別スケジュール）。キーは repot(植替え), fertilizer(肥料), prune(剪定), dormant(休眠) の4つのみとし、該当月を1〜12の整数配列で指定（該当なしは []）'
   },
   {
     key: 'growthType',
@@ -1845,16 +1845,16 @@ async function executeBatchMaterial() {
 }
 
 function openBatchEditModal(initialTabOrEvent = 'location') {
-  let initialTab = 'location';
+  let mode = 'location';
   if (typeof initialTabOrEvent === 'string') {
-    initialTab = initialTabOrEvent;
+    mode = initialTabOrEvent;
   } else if (initialTabOrEvent?.target instanceof Element) {
-    initialTab = initialTabOrEvent.target.closest('[data-tab]')?.dataset?.tab || 'location';
+    mode = initialTabOrEvent.target.closest('[data-tab]')?.dataset?.tab || 'location';
   }
-  if (!['location', 'calendar', 'ai'].includes(initialTab)) initialTab = 'location';
+  if (!['location', 'calendar', 'ai'].includes(mode)) mode = 'location';
 
   const selectedCount = appState.batchSelectedIds.size;
-  if (initialTab !== 'ai') {
+  if (mode !== 'ai') {
     if (!canEditData()) return;
     if (selectedCount === 0) {
       showToast('対象の株カードをタップして選択してください');
@@ -1862,9 +1862,27 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
     }
   }
 
+  const isAi = mode === 'ai';
+  const dialog = document.getElementById('batchEditModal');
+  if (dialog) {
+    dialog.className = isAi ? 'ui-dialog max-w-2xl' : 'ui-dialog max-w-lg';
+  }
+  const panel = document.getElementById('batchEditModalPanel');
+  if (panel) {
+    panel.className = `ui-modal-panel w-full ${isAi ? 'modal-box-fixed' : 'modal-box-responsive'} flex flex-col`;
+  }
+
+  const titleIconEl = document.getElementById('batchEditTitleIcon');
+  if (titleIconEl) {
+    const iconName = mode === 'location' ? 'map-pin' : (mode === 'calendar' ? 'calendar' : 'ai-sparkle');
+    titleIconEl.replaceChildren(createLucideIcon(iconName, 'w-4 h-4 text-sage-600 shrink-0'));
+  }
+
   const titleTextEl = document.getElementById('batchEditTitleText');
   if (titleTextEl) {
-    titleTextEl.textContent = selectedCount > 0 ? `${selectedCount}株を一括編集` : '一括編集';
+    if (mode === 'location') titleTextEl.textContent = `置き場所を一括編集 (${selectedCount}株)`;
+    else if (mode === 'calendar') titleTextEl.textContent = `定期作業を一括編集 (${selectedCount}株)`;
+    else titleTextEl.textContent = selectedCount > 0 ? `AI補完 (${selectedCount}株)` : 'クイックAI補完';
   }
 
   document.getElementById('batchEditLocationInput').value = '';
@@ -1884,7 +1902,7 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
     appState.aiExportScope = 'missing';
   }
 
-  switchBatchEditTab(initialTab);
+  showBatchEditSection(mode);
   openNativeDialog('batchEditModal');
 }
 
@@ -1892,24 +1910,16 @@ function closeBatchEditModal() {
   closeNativeDialog('batchEditModal');
 }
 
-function switchBatchEditTab(tab) {
-  const nextTab = ['location', 'calendar', 'ai'].includes(tab) ? tab : 'location';
-  appState.activeBatchEditTab = nextTab;
-  const isLoc = nextTab === 'location';
-  const isCal = nextTab === 'calendar';
-  const isAi = nextTab === 'ai';
-  const hasSelection = appState.batchSelectedIds.size > 0;
+function showBatchEditSection(section) {
+  const nextSection = ['location', 'calendar', 'ai'].includes(section) ? section : 'location';
+  appState.activeBatchEditTab = nextSection;
+  const isLoc = nextSection === 'location';
+  const isCal = nextSection === 'calendar';
+  const isAi = nextSection === 'ai';
 
   document.getElementById('batchEditTabLocation')?.classList.toggle('hidden', !isLoc);
   document.getElementById('batchEditTabCalendar')?.classList.toggle('hidden', !isCal);
   document.getElementById('batchEditTabAi')?.classList.toggle('hidden', !isAi);
-
-  document.getElementById('batchEditLocationNeedSelection')?.classList.toggle('hidden', hasSelection);
-  document.getElementById('batchEditCalendarNeedSelection')?.classList.toggle('hidden', hasSelection);
-  const submitLocBtn = document.getElementById('submitBatchLocationBtn');
-  if (submitLocBtn) submitLocBtn.disabled = !hasSelection;
-  const submitCalBtn = document.getElementById('submitBatchCalendarBtn');
-  if (submitCalBtn) submitCalBtn.disabled = !hasSelection;
 
   document.getElementById('batchEditFooterLocation')?.classList.toggle('hidden', !isLoc);
   document.getElementById('batchEditFooterCalendar')?.classList.toggle('hidden', !isCal);
@@ -1920,21 +1930,6 @@ function switchBatchEditTab(tab) {
     document.getElementById('batchEditFooterAiImport')?.classList.add('hidden');
   }
   resetModalScroll('batchEditModal');
-
-  const tabBtns = [
-    { id: 'batchEditTabBtnLocation', active: isLoc },
-    { id: 'batchEditTabBtnCalendar', active: isCal },
-    { id: 'batchEditTabBtnAi', active: isAi }
-  ];
-  tabBtns.forEach(({ id, active }) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.setAttribute('aria-selected', String(active));
-    const extraFlex = id === 'batchEditTabBtnAi' ? ' flex items-center gap-1.5' : '';
-    el.className = `px-3.5 py-2.5 text-xs transition cursor-pointer whitespace-nowrap border-b-2${extraFlex} ${
-      active ? 'font-bold border-sage-600 text-sage-800' : 'font-medium border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
-  });
 }
 
 function populateBatchEditLocationSelect() {
@@ -2062,7 +2057,7 @@ async function applyBatchCalendar(calData) {
     }
 
     closeBatchEditModal();
-    showToast(`📅 ${count}株の栽培カレンダーを一括反映しました`);
+    showToast(`📅 ${count}株の定期作業を一括反映しました`);
     setBatchMode(false);
   });
 }
@@ -2077,8 +2072,8 @@ async function submitBatchCalendar() {
   const hasAny = Object.values(calData).some(months => months.length > 0);
   if (!hasAny) {
     openConfirmDialog(
-      '栽培カレンダーの一括クリア',
-      `カレンダーの月が1つも選択されていません。選択中の ${appState.batchSelectedIds.size}株 の栽培カレンダーをすべてクリアしますか？`,
+      '定期作業の一括クリア',
+      `月が1つも選択されていません。選択中の ${appState.batchSelectedIds.size}株 の定期作業をすべてクリアしますか？`,
       () => applyBatchCalendar(calData)
     );
     return;
@@ -3383,7 +3378,7 @@ function switchMainView(view) {
   document.querySelectorAll('#bottomNavBar [data-view]').forEach(btn => {
     const active = btn.dataset.view === nextView;
     btn.setAttribute('aria-current', active ? 'page' : 'false');
-    btn.className = `px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs leading-none whitespace-nowrap transition cursor-pointer ${
+    btn.className = `w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs leading-none whitespace-nowrap transition cursor-pointer ${
       active
         ? 'font-bold bg-sage-100 text-sage-800'
         : 'font-medium text-charcoal/65 hover:text-charcoal hover:bg-canvas'
@@ -3420,7 +3415,7 @@ function renderCalendarView() {
   const currentMonth = new Date().getMonth() + 1;
 
   const heading = document.getElementById('calendarViewHeading');
-  if (heading) heading.textContent = `${month}月の栽培カレンダー`;
+  if (heading) heading.textContent = `${month}月の定期作業`;
   document.getElementById('calendarViewCurrentBadge')?.classList.toggle('hidden', month !== currentMonth);
   const todayBtn = document.getElementById('calendarViewTodayBtn');
   if (todayBtn) todayBtn.disabled = month === currentMonth;
@@ -3459,7 +3454,7 @@ function renderCalendarView() {
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', 'まだ株が登録されていません'),
-      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '「植物」タブの「＋」ボタンから株を追加し、栽培カレンダーを設定すると月ごとの作業が一覧できます。')
+      createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '「植物」タブの「＋」ボタンから株を追加し、定期作業を設定すると月ごとの予定が一覧できます。')
     );
     content.appendChild(emptyBox);
     return;
@@ -3544,7 +3539,7 @@ function renderCalendarView() {
       createElement('span', '', 'AI補完でまとめて設定')
     );
     guide.append(
-      createElement('p', 'text-xs font-medium text-charcoal', '栽培カレンダーが設定されている株がまだありません'),
+      createElement('p', 'text-xs font-medium text-charcoal', '定期作業が設定されている株がまだありません'),
       createElement('p', 'text-[11px] text-charcoal/65 leading-relaxed', '各株の編集画面や設定の「一括編集」から、植替え・肥料・剪定・休眠の適期月を設定できます。'),
       actionBtn
     );
@@ -3647,10 +3642,10 @@ function renderSummaryView() {
   backupCard.append(backupInfo, exportBtn);
   container.appendChild(backupCard);
 
-  // 3. 今月の作業予定（タップでカレンダー画面を表示）
+  // 3. 今月の定期作業予定（タップで定期作業画面を表示）
   const currentMonth = new Date().getMonth() + 1;
   const calSec = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の作業予定（タップでカレンダーを表示）`));
+  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
@@ -3889,7 +3884,7 @@ function buildAiPromptText(payload, selectedFieldKeys) {
     '- すでに値が入っている項目はそのまま維持するか、明らかな不足がある場合のみ補完してください。',
     '- 不明または該当しない項目は null（careCalendar の該当なし作業は []）にしてください。',
     '- 各項目にはその項目の内容だけを書き、見出し（【】など）や前置きは付けないでください。',
-    '- VERDUREには「光量目安」「水やり目安」「水やり方法」「用土・鉢」「栽培カレンダー（植替え・肥料・剪定・休眠の時期）」の専用欄があります。今回の対象項目に含まれていなくても、これらの内容（日照・置き場所、水やりの頻度・方法、用土、作業時期）を notes（育成メモ）や他の項目に重複して書かないでください。',
+    '- VERDUREには「光量目安」「水やり目安」「水やり方法」「用土・鉢」「定期作業（植替え・肥料・剪定・休眠の時期）」の専用欄があります。今回の対象項目に含まれていなくても、これらの内容（日照・置き場所、水やりの頻度・方法、用土、作業時期）を notes（育成メモ）や他の項目に重複して書かないでください。',
     '',
     '【対象項目の形式】',
     fieldSpecs,
@@ -4187,19 +4182,19 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
 
       if (key === 'careCalendar') {
         if (typeof rawVal !== 'object' || Array.isArray(rawVal)) {
-          result.errors.push(`「${plant.name}」の栽培カレンダー(careCalendar)がオブジェクトではありません`);
+          result.errors.push(`「${plant.name}」の定期作業(careCalendar)がオブジェクトではありません`);
           return;
         }
         const calOut = {};
         let calValid = true;
         for (const [taskKey, months] of Object.entries(rawVal)) {
           if (!Object.prototype.hasOwnProperty.call(CALENDAR_TASK_DEFS, taskKey)) {
-            result.errors.push(`「${plant.name}」の栽培カレンダーに未対応の作業キー(${taskKey})が含まれています`);
+            result.errors.push(`「${plant.name}」の定期作業に未対応の作業キー(${taskKey})が含まれています`);
             calValid = false;
             continue;
           }
           if (!Array.isArray(months)) {
-            result.errors.push(`「${plant.name}」の栽培カレンダー(${taskKey})が配列ではありません`);
+            result.errors.push(`「${plant.name}」の定期作業(${taskKey})が配列ではありません`);
             calValid = false;
             continue;
           }
@@ -4207,7 +4202,7 @@ function parseAndPlanAiImport(rawText, onlyEmpty) {
           let monthOk = true;
           for (const m of months) {
             if (typeof m !== 'number' || !Number.isInteger(m) || m < 1 || m > 12) {
-              result.errors.push(`「${plant.name}」の栽培カレンダー(${taskKey})に1〜12以外の月指定が含まれています`);
+              result.errors.push(`「${plant.name}」の定期作業(${taskKey})に1〜12以外の月指定が含まれています`);
               monthOk = false;
               calValid = false;
               break;
@@ -5416,18 +5411,18 @@ function validatePlantRecords(records) {
       careCalendar: (() => {
         if (record.careCalendar == null) return {};
         if (typeof record.careCalendar !== 'object' || Array.isArray(record.careCalendar)) {
-          throw new Error(`${name}の栽培カレンダーが不正です`);
+          throw new Error(`${name}の定期作業が不正です`);
         }
         const out = {};
         Object.entries(record.careCalendar).forEach(([taskKey, months]) => {
           if (!Object.prototype.hasOwnProperty.call(CALENDAR_TASK_DEFS, taskKey)) return;
           if (!Array.isArray(months)) {
-            throw new Error(`${name}の栽培カレンダー(${taskKey})が配列ではありません`);
+            throw new Error(`${name}の定期作業(${taskKey})が配列ではありません`);
           }
           const validMonths = [];
           months.forEach(m => {
             if (typeof m !== 'number' || !Number.isInteger(m) || m < 1 || m > 12) {
-              throw new Error(`${name}の栽培カレンダー(${taskKey})の月指定が不正です`);
+              throw new Error(`${name}の定期作業(${taskKey})の月指定が不正です`);
             }
             if (!validMonths.includes(m)) validMonths.push(m);
           });
@@ -5990,7 +5985,7 @@ function showToast(message, persistent = false) {
   const container = document.getElementById('toastContainer');
   const toast = createElement(
     'div',
-    'px-4 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-medium ui-float-pill flex items-center gap-2 animate-fade-in transition-opacity duration-200',
+    `px-4 py-2.5 rounded-2xl ${persistent ? 'bg-charcoal' : 'bg-sage-600'} text-white text-xs font-medium ui-float-pill flex items-center gap-2 animate-fade-in transition-opacity duration-200`,
     message
   );
   container.appendChild(toast);
@@ -6068,10 +6063,6 @@ function initializeUIEvents() {
     closeBatchMaterialModal,
     openBatchEditModal,
     closeBatchEditModal,
-    switchBatchEditTab: (event) => {
-      const btn = event?.target?.closest('[data-tab]');
-      if (btn) switchBatchEditTab(btn.dataset.tab);
-    },
     submitBatchLocation,
     clearBatchCalendarGrid,
     submitBatchCalendar,

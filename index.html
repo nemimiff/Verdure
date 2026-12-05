@@ -489,7 +489,7 @@
 <body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800 pb-28">
 
   <!-- ================= HEADER ================= -->
-  <header class="bg-surface border-b border-charcoal/[0.06]">
+  <header class="bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
       <div class="flex items-center gap-2 min-w-0">
@@ -499,16 +499,16 @@
 
       <!-- Right Action Buttons -->
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-md ui-ghost relative" title="設定・データ管理" aria-label="設定">
-          <span data-icon="settings" data-icon-class="text-charcoal/75"></span>
-          <span id="exportReminderDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
+        <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-lg ui-ghost relative w-10 px-0" title="設定・データ管理" aria-label="設定">
+          <span data-icon="settings" data-icon-class="!w-5 !h-5 text-charcoal/75"></span>
+          <span id="exportReminderDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ================= SUB HEADER (FILTER & SEARCH) ================= -->
-  <section id="subHeaderSection" class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-charcoal/[0.06]">
+  <section id="subHeaderSection" class="sticky top-0 z-30 bg-surface shadow-[inset_0_-1px_0_rgba(47,62,70,0.06)] transform-gpu">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
       <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
 
@@ -592,7 +592,7 @@
         </button>
         <button type="button" data-action="openBatchEditModal" data-tab="calendar" class="ui-btn ui-md ui-soft w-full">
           <span data-icon="calendar"></span>
-          <span>栽培カレンダー</span>
+          <span>定期作業</span>
         </button>
         <button type="button" data-action="openBatchEditModal" data-tab="ai" class="ui-btn ui-md ui-soft w-full">
           <span data-icon="ai-sparkle"></span>
@@ -622,12 +622,12 @@
       </div>
     </div>
 
-    <!-- View 2: 栽培カレンダー -->
+    <!-- View 2: 定期作業 -->
     <div id="viewCalendar" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span data-icon="calendar" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
-          <h2 id="calendarViewHeading" class="font-bold text-sm sm:text-base text-charcoal truncate">12月の栽培カレンダー</h2>
+          <h2 id="calendarViewHeading" class="font-bold text-sm sm:text-base text-charcoal truncate">12月の定期作業</h2>
           <span id="calendarViewCurrentBadge" class="ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -644,12 +644,12 @@
       <div id="calendarViewContent" class="space-y-3"></div>
     </div>
 
-    <!-- View 3: 育成タイムライン -->
+    <!-- View 3: 育成ログ -->
     <div id="viewTimeline" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
-          <span>育成タイムライン</span>
+          <span>育成ログ</span>
           <span id="timelineTotalBadge" class="text-xs font-normal text-charcoal/55 tabular-nums"></span>
         </h2>
       </div>
@@ -660,12 +660,12 @@
       </div>
     </div>
 
-    <!-- View 4: コレクション統計・容量 -->
+    <!-- View 4: まとめ -->
     <div id="viewSummary" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
           <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
-          <span>コレクション統計・容量</span>
+          <span>まとめ</span>
         </h2>
       </div>
       <div id="summaryContent" class="space-y-4 text-xs"></div>
@@ -794,7 +794,7 @@
           <div id="growthTimelineGrid"></div>
         </div>
 
-        <!-- TAB 2: 基本情報・カレンダー（マスタ＆振り返り） -->
+        <!-- TAB 2: 基本情報・定期作業（マスタ＆振り返り） -->
         <div id="detailTabInfo" role="tabpanel" aria-labelledby="detailTabBtnInfo" class="hidden space-y-5">
           <!-- Environment & Collection Spec Grid -->
           <div class="bg-canvas rounded-2xl p-3 sm:p-4">
@@ -872,7 +872,7 @@
             <div class="flex items-center justify-between mb-2.5">
               <h3 class="text-xs font-bold uppercase tracking-wider text-charcoal/70 flex items-center gap-1.5">
                 <span data-icon="calendar" data-icon-class="w-3.5 h-3.5 text-charcoal/65"></span>
-                <span>栽培カレンダー</span>
+                <span>定期作業</span>
               </h3>
               <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss font-semibold text-sage-700 bg-sage-100 tabular-nums"></span>
             </div>
@@ -1056,7 +1056,7 @@
 
         <div class="border-t border-stoneborder pt-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-charcoal/55 uppercase tracking-wider">栽培カレンダー</h3>
+            <h3 class="text-xs font-bold text-charcoal/55 uppercase tracking-wider">定期作業</h3>
             <span class="text-[10px] text-charcoal/55">該当月をタップ</span>
           </div>
           <div id="formCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
@@ -1210,11 +1210,11 @@
   </dialog>
 
   <!-- ================= MODAL 5: BATCH EDIT (LOCATION, CALENDAR & AI) ================= -->
-  <dialog id="batchEditModal" aria-labelledby="batchEditTitle" class="ui-dialog max-w-2xl">
-    <div class="ui-modal-panel w-full modal-box-fixed flex flex-col">
+  <dialog id="batchEditModal" aria-labelledby="batchEditTitle" class="ui-dialog max-w-lg">
+    <div id="batchEditModalPanel" class="ui-modal-panel w-full modal-box-responsive flex flex-col">
       <div class="ui-modal-header flex items-center justify-between gap-2">
         <h2 id="batchEditTitle" class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 truncate min-w-0">
-          <span data-icon="list-checks" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
+          <span id="batchEditTitleIcon" data-icon="list-checks" data-icon-class="w-4 h-4 text-sage-600 shrink-0"></span>
           <span id="batchEditTitleText">一括編集</span>
         </h2>
         <button type="button" data-action="closeBatchEditModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
@@ -1222,26 +1222,9 @@
         </button>
       </div>
 
-      <!-- Tabs -->
-      <div role="tablist" aria-label="一括編集の項目切り替え" class="ui-modal-tabs overflow-x-auto no-scrollbar">
-        <button type="button" id="batchEditTabBtnLocation" role="tab" aria-selected="true" aria-controls="batchEditTabLocation" data-action="switchBatchEditTab" data-tab="location" class="px-3.5 py-2.5 text-xs font-bold border-b-2 border-sage-600 text-sage-800 transition cursor-pointer whitespace-nowrap">
-          置き場所
-        </button>
-        <button type="button" id="batchEditTabBtnCalendar" role="tab" aria-selected="false" aria-controls="batchEditTabCalendar" data-action="switchBatchEditTab" data-tab="calendar" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer whitespace-nowrap">
-          栽培カレンダー
-        </button>
-        <button type="button" id="batchEditTabBtnAi" role="tab" aria-selected="false" aria-controls="batchEditTabAi" data-action="switchBatchEditTab" data-tab="ai" class="px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-charcoal/55 hover:text-charcoal transition cursor-pointer whitespace-nowrap flex items-center gap-1.5">
-          <span data-icon="ai-sparkle" data-icon-class="w-3.5 h-3.5"></span>
-          <span>AI補完</span>
-        </button>
-      </div>
-
       <div class="ui-modal-body text-xs">
-        <!-- Tab 1: Location -->
-        <div id="batchEditTabLocation" role="tabpanel" aria-labelledby="batchEditTabBtnLocation" class="space-y-3.5">
-          <div id="batchEditLocationNeedSelection" class="hidden bg-canvas rounded-2xl p-3 text-[11px] text-charcoal/70 leading-relaxed">
-            対象株が選択されていません。一覧で株を選択してから適用できます。
-          </div>
+        <!-- Section 1: Location -->
+        <div id="batchEditTabLocation" class="space-y-3.5">
           <div class="space-y-2">
             <label for="batchEditLocationSelect" class="block text-xs font-medium text-charcoal">置き場所</label>
             <div class="ui-select-wrap ui-lg">
@@ -1256,11 +1239,8 @@
           </label>
         </div>
 
-        <!-- Tab 2: Calendar -->
-        <div id="batchEditTabCalendar" role="tabpanel" aria-labelledby="batchEditTabBtnCalendar" class="hidden space-y-3.5">
-          <div id="batchEditCalendarNeedSelection" class="hidden bg-canvas rounded-2xl p-3 text-[11px] text-charcoal/70 leading-relaxed">
-            対象株が選択されていません。一覧で株を選択してから反映できます。
-          </div>
+        <!-- Section 2: Calendar -->
+        <div id="batchEditTabCalendar" class="hidden space-y-3.5">
           <div id="batchEditCalendarCopyWrap">
             <label for="batchEditCalendarCopySelect" class="block text-xs font-medium text-charcoal mb-1">他の株からコピー</label>
             <div class="ui-select-wrap ui-lg">
@@ -1272,15 +1252,15 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <p class="text-xs font-medium text-charcoal">栽培カレンダー</p>
+              <p class="text-xs font-medium text-charcoal">定期作業</p>
               <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-charcoal/55 hover:text-red-600 cursor-pointer">クリア</button>
             </div>
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
           </div>
         </div>
 
-        <!-- Tab 3: AI Plant Info Assist -->
-        <div id="batchEditTabAi" role="tabpanel" aria-labelledby="batchEditTabBtnAi" class="hidden space-y-4">
+        <!-- Section 3: AI Plant Info Assist -->
+        <div id="batchEditTabAi" class="hidden space-y-4">
           <div role="tablist" aria-label="AI補完のステップ切り替え" class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-xl">
             <button type="button" id="aiAssistTabBtnExport" role="tab" aria-selected="true" aria-controls="aiAssistTabExport" data-action="switchAiAssistTab" data-tab="export" class="ui-btn ui-md ui-primary w-full">
               1. AI用データ作成
@@ -1510,11 +1490,11 @@
             </button>
             <button type="button" data-action="startBatchEdit" class="ui-btn ui-lg w-full justify-start gap-2.5">
               <span data-icon="list-checks" data-icon-class="text-sage-600"></span>
-              <span class="font-medium">一括編集（置き場所・カレンダー・AI補完）</span>
+              <span class="font-medium">一括編集（置き場所・定期作業・AI補完）</span>
             </button>
-            <button type="button" data-action="openBatchEditAiDirect" class="ui-btn ui-md ui-sage-soft w-full justify-start gap-2.5">
-              <span data-icon="ai-sparkle" data-icon-class="text-sage-700"></span>
-              <span class="font-medium">AI補完をすぐ開く（選択なしで全株・未設定対象）</span>
+            <button type="button" data-action="openBatchEditAiDirect" class="ui-btn ui-lg w-full justify-start gap-2.5">
+              <span data-icon="ai-sparkle" data-icon-class="text-sage-600"></span>
+              <span class="font-medium">クイックAI補完（全株・未設定対象）</span>
             </button>
           </div>
         </div>
@@ -1544,22 +1524,22 @@
   <!-- ================= BOTTOM FLOATING NAVIGATION & FAB ================= -->
   <div id="bottomFloatingBar" class="fixed bottom-4 inset-x-0 z-30 pointer-events-none px-4 sm:px-6">
     <div class="max-w-7xl mx-auto relative flex items-end justify-between sm:justify-center gap-2">
-      <nav id="bottomNavBar" aria-label="メインナビゲーション" class="pointer-events-auto inline-flex items-center gap-0.5 bg-surface/95 backdrop-blur-md rounded-full p-1 ui-float-pill border border-charcoal/[0.06] max-w-full overflow-x-auto no-scrollbar">
-        <button type="button" data-action="switchMainView" data-view="plants" aria-current="page" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap transition cursor-pointer bg-sage-100 text-sage-800">
+      <nav id="bottomNavBar" aria-label="メインナビゲーション" class="pointer-events-auto grid grid-cols-4 items-center gap-0.5 bg-surface/95 backdrop-blur-md rounded-full p-1 ui-float-pill border border-charcoal/[0.06] max-w-full overflow-x-auto no-scrollbar">
+        <button type="button" data-action="switchMainView" data-view="plants" aria-current="page" class="w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap transition cursor-pointer bg-sage-100 text-sage-800">
           <span data-icon="leaf" data-icon-class="w-4 h-4 shrink-0"></span>
           <span>植物</span>
         </button>
-        <button type="button" data-action="switchMainView" data-view="calendar" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+        <button type="button" data-action="switchMainView" data-view="calendar" class="w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
           <span data-icon="calendar" data-icon-class="w-4 h-4 shrink-0"></span>
-          <span>カレンダー</span>
+          <span>定期作業</span>
         </button>
-        <button type="button" data-action="switchMainView" data-view="timeline" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+        <button type="button" data-action="switchMainView" data-view="timeline" class="w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
           <span data-icon="clock" data-icon-class="w-4 h-4 shrink-0"></span>
-          <span>タイムライン</span>
+          <span>育成ログ</span>
         </button>
-        <button type="button" data-action="switchMainView" data-view="summary" class="px-2.5 sm:px-3.5 py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
+        <button type="button" data-action="switchMainView" data-view="summary" class="w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-medium leading-none whitespace-nowrap transition cursor-pointer text-charcoal/65 hover:text-charcoal hover:bg-canvas">
           <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 shrink-0"></span>
-          <span>統計</span>
+          <span>まとめ</span>
         </button>
       </nav>
 
