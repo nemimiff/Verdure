@@ -277,9 +277,10 @@
           <span class="hidden md:inline">一括操作</span>
         </button>
 
-        <button id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg" title="写真を含む全データをJSONファイルに書き出し">
+        <button id="exportDataBtn" data-action="exportData" class="ui-btn ui-lg relative" title="写真を含む全データをJSONファイルに書き出し">
           <span data-icon="download" data-icon-class="text-gray-600"></span>
           <span class="hidden lg:inline">保存(Export)</span>
+          <span id="exportReminderDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-terracotta ring-2 ring-canvas"></span>
         </button>
 
         <button id="importDataBtn" data-action="triggerImport" class="ui-btn ui-lg" title="JSONファイルからデータを復元">
@@ -350,6 +351,30 @@
       </button>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="openTimelineModalBtn"
+          data-action="openTimelineModal"
+          class="ui-btn ui-sm"
+          title="全株の育成タイムライン"
+          aria-label="全株の育成タイムライン"
+        >
+          <span data-icon="clock" data-icon-class="text-sage-600"></span>
+          <span class="hidden sm:inline">タイムライン</span>
+        </button>
+
+        <button
+          type="button"
+          id="openSummaryModalBtn"
+          data-action="openSummaryModal"
+          class="ui-btn ui-sm"
+          title="コレクション統計・容量"
+          aria-label="コレクション統計・容量"
+        >
+          <span data-icon="bar-chart-3" data-icon-class="text-sage-600"></span>
+          <span class="hidden sm:inline">統計</span>
+        </button>
+
         <button
           type="button"
           id="openFilterModalBtn"
@@ -601,6 +626,10 @@
                   <img id="compareFirstImg" src="" alt="First record" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
                   <span class="ui-chip ui-ss absolute top-2 left-2 bg-black/60 text-white border-transparent">BEFORE</span>
                 </div>
+                <div class="ui-select-wrap ui-sm mb-1.5">
+                  <select id="compareBeforeSelect" class="ui-field text-[11px]" aria-label="比較元(BEFORE)の写真を選択"></select>
+                  <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
+                </div>
                 <p id="compareFirstDate" class="text-[11px] font-bold text-charcoal"></p>
                 <p id="compareFirstNote" class="text-[11px] text-gray-500 truncate"></p>
               </div>
@@ -608,6 +637,10 @@
                 <div class="aspect-square rounded-lg overflow-hidden bg-gray-100 mb-1.5 relative">
                   <img id="compareLatestImg" src="" alt="Latest record" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
                   <span class="ui-chip ui-ss absolute top-2 left-2 bg-sage-600 text-white border-transparent">NOW</span>
+                </div>
+                <div class="ui-select-wrap ui-sm mb-1.5">
+                  <select id="compareNowSelect" class="ui-field text-[11px]" aria-label="比較先(NOW)の写真を選択"></select>
+                  <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
                 </div>
                 <p id="compareLatestDate" class="text-[11px] font-bold text-charcoal"></p>
                 <p id="compareLatestNote" class="text-[11px] text-gray-500 truncate"></p>
@@ -985,6 +1018,47 @@
         </button>
       </div>
       <div id="sortOptionsList" class="p-3 sm:p-4 space-y-1.5 text-xs overflow-y-auto min-h-0 overscroll-contain"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 8: ALL PLANTS TIMELINE ================= -->
+  <div id="timelineModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
+    <div class="bg-white border border-stoneborder rounded-3xl max-w-3xl w-full modal-box-fixed flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <h3 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="clock" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span>育成タイムライン</span>
+          <span id="timelineTotalBadge" class="text-xs font-normal text-gray-500 tabular-nums"></span>
+        </h3>
+        <button type="button" data-action="closeTimelineModal" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 shrink-0 cursor-pointer">
+          <span data-icon="x" data-icon-class="w-4 h-4"></span>
+        </button>
+      </div>
+      <div class="border-b border-stoneborder bg-canvas px-4 sm:px-5 py-2.5 space-y-2 shrink-0">
+        <div id="timelineFilterControls" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-3">
+        <div id="timelineList" class="space-y-3"></div>
+        <div id="timelineLoadMoreWrap" class="hidden pt-2 text-center">
+          <button type="button" id="timelineLoadMoreBtn" data-action="loadMoreTimeline" class="ui-btn ui-md"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 9: COLLECTION SUMMARY ================= -->
+  <div id="summaryModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain">
+    <div class="bg-white border border-stoneborder rounded-3xl max-w-2xl w-full modal-box-responsive sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in my-auto">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-stoneborder bg-canvas flex items-center justify-between gap-2 shrink-0">
+        <h3 class="font-bold text-sm sm:text-base text-charcoal flex items-center gap-2 min-w-0">
+          <span data-icon="bar-chart-3" data-icon-class="w-4 h-4 text-sage-600"></span>
+          <span>コレクション統計・容量</span>
+        </h3>
+        <button type="button" data-action="closeSummaryModal" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 shrink-0 cursor-pointer">
+          <span data-icon="x" data-icon-class="w-4 h-4"></span>
+        </button>
+      </div>
+      <div id="summaryContent" class="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 overscroll-contain space-y-4 text-xs"></div>
     </div>
   </div>
   

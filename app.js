@@ -75,6 +75,9 @@ const DB_VERSION = 1;
 const STORE_NAME = 'appData';
 const STATE_KEY = 'verdure_state_v1';
 const UI_PREFS_KEY = 'verdure_ui_prefs_v1';
+const BACKUP_META_KEY = 'verdure_backup_meta_v1';
+const BACKUP_REMINDER_DAYS = 14;
+const TIMELINE_PAGE_SIZE = 50;
 const MAX_IMPORT_BYTES = 1000 * 1024 * 1024;
 
 const appState = {
@@ -86,6 +89,12 @@ const appState = {
   selectedStatuses: new Set(),
   selectedCalendarTasks: new Set(),
   selectedSort: 'water_priority',
+  compareBeforeIdx: 0,
+  compareNowIdx: 0,
+  timelineOnlyPhotos: false,
+  timelineSelectedTag: '',
+  timelineLimit: TIMELINE_PAGE_SIZE,
+  backupMeta: { lastExportedAt: null, lastModifiedAt: null },
   batchMode: false,
   batchSelectedIds: new Set(),
   batchSelectedMaterials: new Set(),
@@ -242,6 +251,9 @@ async function saveToDB(plants = appState.plants, allowRecovery = false) {
       plants
     }, STATE_KEY);
     await waitForTransaction(tx);
+    if (!allowRecovery) {
+      saveBackupMeta({ lastModifiedAt: new Date().toISOString() });
+    }
   } catch (err) {
     console.error('IndexedDB Save Error:', err);
     showToast(`保存に失敗しました: ${err.message || err.name}。画面を閉じる前にJSONに書き出してください`, true);
@@ -272,6 +284,9 @@ async function saveUIPrefs() {
       onlyMonthlyTasks: Boolean(appState.onlyMonthlyTasks)
     }, UI_PREFS_KEY);
     await waitForTransaction(tx);
+    if (!allowRecovery) {
+      saveBackupMeta({ lastModifiedAt: new Date().toISOString() });
+    }
   } catch (err) {
     console.warn('UI Preferences Save Warning:', err);
   }
@@ -303,6 +318,65 @@ async function loadUIPrefs() {
     appState.onlyMonthlyTasks = Boolean(prefs.onlyMonthlyTasks);
   } catch (err) {
     console.warn('UI Preferences Load Warning:', err);
+  }
+}
+
+function getBackupReminderStatus() {
+  const { lastExportedAt, lastModifiedAt } = appState.backupMeta || {};
+  const hasUnsavedChanges = Boolean(lastModifiedAt && (!lastExportedAt || lastModifiedAt > lastExportedAt));
+  const parsedExportMs = lastExportedAt ? Date.parse(lastExportedAt) : NaN;
+  const daysSinceExport = Number.isFinite(parsedExportMs)
+    ? Math.max(0, Math.floor((Date.now() - parsedExportMs) / (1000 * 60 * 60 * 24)))
+    : null;
+  const shouldRemind =
+    appState.plants.length > 0 &&
+    ((!lastExportedAt && Boolean(lastModifiedAt)) ||
+      (daysSinceExport !== null && daysSinceExport >= BACKUP_REMINDER_DAYS && (!lastModifiedAt || lastModifiedAt > lastExportedAt)));
+  return { shouldRemind, daysSinceExport, hasUnsavedChanges, lastExportedAt, lastModifiedAt };
+}
+
+function updateBackupReminderUI() {
+  const dot = document.getElementById('exportReminderDot');
+  const btn = document.getElementById('exportDataBtn');
+  if (!dot || !btn) return;
+  const status = getBackupReminderStatus();
+  dot.classList.toggle('hidden', !status.shouldRemind);
+  if (status.shouldRemind) {
+    btn.title = status.lastExportedAt
+      ? `前回のJSON書き出しから${status.daysSinceExport}日経過しています（バックアップ推奨）`
+      : 'まだJSONバックアップが書き出されていません（バックアップ推奨）';
+  } else {
+    btn.title = '写真を含む全データをJSONファイルに書き出し';
+  }
+}
+
+async function saveBackupMeta(patch = {}) {
+  appState.backupMeta = { ...appState.backupMeta, ...patch };
+  updateBackupReminderUI();
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(appState.backupMeta, BACKUP_META_KEY);
+    await waitForTransaction(tx);
+  } catch (err) {
+    console.warn('Backup Meta Save Warning:', err);
+  }
+}
+
+async function loadBackupMeta() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(BACKUP_META_KEY);
+    const meta = await waitForTransaction(tx, () => req.result);
+    if (meta && typeof meta === 'object') {
+      appState.backupMeta = {
+        lastExportedAt: typeof meta.lastExportedAt === 'string' ? meta.lastExportedAt : null,
+        lastModifiedAt: typeof meta.lastModifiedAt === 'string' ? meta.lastModifiedAt : null
+      };
+    }
+  } catch (err) {
+    console.warn('Backup Meta Load Warning:', err);
   }
 }
 
@@ -635,6 +709,7 @@ function renderApp() {
   renderPlantGrid();
   updateHeaderBadges();
   updateActiveFilterDot();
+  updateBackupReminderUI();
 }
 
 function hasMonthlyWorkTask(plant, month = new Date().getMonth() + 1) {
@@ -997,7 +1072,7 @@ function createPlantCard(plant) {
   const photoLogs = getPhotoLogs(plant);
   const latestLog = photoLogs[photoLogs.length - 1];
   const latestPhotos = getLogPhotos(latestLog);
-  const latestPhoto = latestPhotos[latestPhotos.length - 1] || null;
+  const latestPhoto = latestPhotos[0] || null;
   const totalPhotoCount = photoLogs.reduce((sum, g) => sum + getLogPhotos(g).length, 0);
 
   const daysSinceWater = plant.lastWatered ? calcDaysBetween(plant.lastWatered) : null;
@@ -1783,11 +1858,50 @@ function getPlantPhotoGallery(plant) {
       const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
       items.push({
         src,
-        caption: `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim()
+        caption: `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim(),
+        date: entry.date || '',
+        note: entry.note || '',
+        tagLabel: tagInfo.label,
+        logId: entry.id,
+        photoIdx,
+        photoCount: photos.length
       });
     });
   });
   return items;
+}
+
+function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant)) {
+  if (!plant || galleryItems.length < 2) return;
+  const beforeIdx = Math.min(Math.max(0, appState.compareBeforeIdx), galleryItems.length - 1);
+  const nowIdx = Math.min(Math.max(0, appState.compareNowIdx), galleryItems.length - 1);
+  const before = galleryItems[beforeIdx];
+  const now = galleryItems[nowIdx];
+
+  const firstImg = document.getElementById('compareFirstImg');
+  firstImg.src = before.src;
+  firstImg.dataset.caption = `BEFORE ${before.caption}`.trim();
+  firstImg.dataset.plantId = plant.id;
+  firstImg.dataset.photoIndex = String(beforeIdx);
+  document.getElementById('compareFirstDate').textContent = before.date || '日付なし';
+  document.getElementById('compareFirstNote').textContent = before.note || `[${before.tagLabel}]`;
+
+  const latestImg = document.getElementById('compareLatestImg');
+  latestImg.src = now.src;
+  latestImg.dataset.caption = `NOW ${now.caption}`.trim();
+  latestImg.dataset.plantId = plant.id;
+  latestImg.dataset.photoIndex = String(nowIdx);
+  document.getElementById('compareLatestDate').textContent = now.date || '日付なし';
+  document.getElementById('compareLatestNote').textContent = now.note || `[${now.tagLabel}]`;
+
+  const diffDays = (before.date && now.date) ? calcDaysBetween(before.date, now.date) : null;
+  let spanText = '成長記録比較';
+  if (diffDays !== null) {
+    if (diffDays > 0) spanText = `${diffDays}日間`;
+    else if (diffDays === 0) spanText = '同日比較';
+    else spanText = `${Math.abs(diffDays)}日前との比較`;
+  }
+  document.getElementById('comparisonSpanBadge').textContent = spanText;
 }
 
 function populateDetailModal(plantId) {
@@ -1903,31 +2017,34 @@ function populateDetailModal(plantId) {
   document.getElementById('growthCountBadge').textContent = `(${logs.length}件)`;
 
   const compSec = document.getElementById('growthComparisonSection');
-  if (photoLogs.length >= 2) {
+  if (galleryItems.length >= 2) {
     compSec.classList.remove('hidden');
-    const first = photoLogs[0];
-    const latest = photoLogs[photoLogs.length - 1];
+    const latestLog = photoLogs[photoLogs.length - 1];
+    const defaultBeforeIdx = 0;
+    let defaultNowIdx = latestLog ? (logStartIndexMap.get(latestLog.id) ?? (galleryItems.length - 1)) : (galleryItems.length - 1);
+    if (defaultNowIdx === defaultBeforeIdx) {
+      defaultNowIdx = galleryItems.length - 1;
+    }
+    appState.compareBeforeIdx = defaultBeforeIdx;
+    appState.compareNowIdx = defaultNowIdx;
 
-    const firstImg = document.getElementById('compareFirstImg');
-    firstImg.src = getLogPhotos(first)[0];
-    firstImg.dataset.caption = `BEFORE (${first.date}) ${first.note || ''}`.trim();
-    firstImg.dataset.plantId = plant.id;
-    firstImg.dataset.photoIndex = '0';
-    document.getElementById('compareFirstDate').textContent = first.date;
-    document.getElementById('compareFirstNote').textContent = first.note || '初回記録';
+    const beforeSelect = document.getElementById('compareBeforeSelect');
+    const nowSelect = document.getElementById('compareNowSelect');
+    [beforeSelect, nowSelect].forEach(sel => {
+      if (!sel) return;
+      sel.replaceChildren();
+      galleryItems.forEach((item, idx) => {
+        const suffix = item.photoCount > 1 ? ` (${item.photoIdx + 1}/${item.photoCount})` : '';
+        const noteSnippet = item.note ? ` ${item.note.slice(0, 12)}` : '';
+        const opt = createElement('option', '', `${item.date || '日付なし'}${suffix} [${item.tagLabel}]${noteSnippet}`);
+        opt.value = String(idx);
+        sel.appendChild(opt);
+      });
+    });
+    if (beforeSelect) beforeSelect.value = String(defaultBeforeIdx);
+    if (nowSelect) nowSelect.value = String(defaultNowIdx);
 
-    const latestPhotos = getLogPhotos(latest);
-    const latestImg = document.getElementById('compareLatestImg');
-    latestImg.src = latestPhotos[latestPhotos.length - 1];
-    latestImg.dataset.caption = `NOW (${latest.date}) ${latest.note || ''}`.trim();
-    latestImg.dataset.plantId = plant.id;
-    latestImg.dataset.photoIndex = String(Math.max(0, galleryItems.length - 1));
-    document.getElementById('compareLatestDate').textContent = latest.date;
-    document.getElementById('compareLatestNote').textContent = latest.note || '最新記録';
-
-    const diffDays = calcDaysBetween(first.date, latest.date);
-    document.getElementById('comparisonSpanBadge').textContent =
-      diffDays !== null && diffDays > 0 ? `${diffDays}日間` : '成長記録比較';
+    renderGrowthComparison(plant, galleryItems);
   } else {
     compSec.classList.add('hidden');
   }
@@ -2602,6 +2719,433 @@ function closeSortModal() {
   updateActiveFilterDot();
 }
 
+/********************************************************************
+- 7B. ALL-PLANTS TIMELINE & COLLECTION SUMMARY MODALS
+ ********************************************************************/
+function getAllTimelineEntries() {
+  const entries = [];
+  appState.plants.forEach(plant => {
+    const logs = getSortedGrowthLogs(plant);
+    let runningPhotoIdx = 0;
+    logs.forEach((entry, orderInPlant) => {
+      const photos = getLogPhotos(entry);
+      const basePhotoIdx = runningPhotoIdx;
+      runningPhotoIdx += photos.length;
+      entries.push({ plant, entry, photos, basePhotoIdx, orderInPlant });
+    });
+  });
+  entries.sort((a, b) => {
+    const dateCmp = (b.entry.date || '').localeCompare(a.entry.date || '');
+    if (dateCmp !== 0) return dateCmp;
+    if (a.plant.id === b.plant.id) return b.orderInPlant - a.orderInPlant;
+    return (b.entry.id || '').localeCompare(a.entry.id || '');
+  });
+  return entries;
+}
+
+function renderTimelineFilterControls(allEntries) {
+  const container = document.getElementById('timelineFilterControls');
+  if (!container) return;
+  container.replaceChildren();
+
+  const photoCount = allEntries.filter(item => item.photos.length > 0).length;
+  const photoBtn = createElement(
+    'button',
+    appState.timelineOnlyPhotos ? 'ui-btn ui-sm ui-soft !border-sage-600 font-semibold' : 'ui-btn ui-sm'
+  );
+  photoBtn.type = 'button';
+  photoBtn.addEventListener('click', () => {
+    appState.timelineOnlyPhotos = !appState.timelineOnlyPhotos;
+    appState.timelineLimit = TIMELINE_PAGE_SIZE;
+    renderTimelineModal();
+    resetModalScroll('timelineModal');
+  });
+  photoBtn.append(
+    createLucideIcon('images', appState.timelineOnlyPhotos ? 'text-sage-700' : 'text-gray-400'),
+    createElement('span', '', '写真ありのみ'),
+    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${appState.timelineOnlyPhotos ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(photoCount))
+  );
+  container.appendChild(photoBtn);
+
+  const tagCounts = new Map();
+  allEntries.forEach(item => {
+    const key = LOG_TAGS[item.entry.tag] ? item.entry.tag : 'growth';
+    tagCounts.set(key, (tagCounts.get(key) || 0) + 1);
+  });
+
+  if (appState.timelineSelectedTag && !tagCounts.has(appState.timelineSelectedTag)) {
+    appState.timelineSelectedTag = '';
+  }
+
+  const allTagActive = !appState.timelineSelectedTag;
+  const allBtn = createElement('button', allTagActive ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm', 'すべて');
+  allBtn.type = 'button';
+  allBtn.addEventListener('click', () => {
+    appState.timelineSelectedTag = '';
+    appState.timelineLimit = TIMELINE_PAGE_SIZE;
+    renderTimelineModal();
+    resetModalScroll('timelineModal');
+  });
+  container.appendChild(allBtn);
+
+  Object.entries(LOG_TAGS).forEach(([tagKey, info]) => {
+    const count = tagCounts.get(tagKey) || 0;
+    if (count === 0) return;
+    const active = appState.timelineSelectedTag === tagKey;
+    const btn = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      appState.timelineSelectedTag = active ? '' : tagKey;
+      appState.timelineLimit = TIMELINE_PAGE_SIZE;
+      renderTimelineModal();
+      resetModalScroll('timelineModal');
+    });
+    btn.append(
+      createElement('span', '', info.label),
+      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-sage-700 text-sage-100' : 'bg-gray-100 text-gray-500'}`, String(count))
+    );
+    container.appendChild(btn);
+  });
+}
+
+function renderTimelineModal() {
+  const allEntries = getAllTimelineEntries();
+  renderTimelineFilterControls(allEntries);
+
+  const filtered = allEntries.filter(item => {
+    if (appState.timelineOnlyPhotos && item.photos.length === 0) return false;
+    if (appState.timelineSelectedTag) {
+      const key = LOG_TAGS[item.entry.tag] ? item.entry.tag : 'growth';
+      if (key !== appState.timelineSelectedTag) return false;
+    }
+    return true;
+  });
+
+  const badge = document.getElementById('timelineTotalBadge');
+  if (badge) badge.textContent = `(${filtered.length}件)`;
+
+  const listEl = document.getElementById('timelineList');
+  const loadMoreWrap = document.getElementById('timelineLoadMoreWrap');
+  const loadMoreBtn = document.getElementById('timelineLoadMoreBtn');
+  if (!listEl) return;
+  listEl.replaceChildren();
+
+  if (filtered.length === 0) {
+    loadMoreWrap?.classList.add('hidden');
+    listEl.appendChild(createElement(
+      'div',
+      'py-10 text-center text-xs text-gray-400 border border-dashed border-stoneborder rounded-2xl',
+      allEntries.length === 0
+        ? 'まだ育成ログがありません。株カードから写真やメモを記録してみましょう。'
+        : '条件に一致する育成ログがありません。'
+    ));
+    return;
+  }
+
+  const visibleItems = filtered.slice(0, appState.timelineLimit);
+  let lastMonthKey = null;
+
+  visibleItems.forEach(({ plant, entry, photos, basePhotoIdx }) => {
+    const dateStr = entry.date || '';
+    const parts = dateStr.split('-');
+    const monthKey = parts.length === 3 ? `${parts[0]}年${Number(parts[1])}月` : '日付未設定';
+    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (dateStr || '-');
+
+    if (monthKey !== lastMonthKey) {
+      const divider = createElement('div', `flex items-center gap-2.5 ${lastMonthKey === null ? 'mb-1' : 'pt-2 mb-1'}`);
+      divider.append(
+        createElement('span', 'h-px flex-1 bg-stoneborder/80'),
+        createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas border border-stoneborder text-[11px] font-bold text-sage-700 tabular-nums', monthKey),
+        createElement('span', 'h-px flex-1 bg-stoneborder/80')
+      );
+      listEl.appendChild(divider);
+      lastMonthKey = monthKey;
+    }
+
+    const card = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3 space-y-2');
+    const topRow = createElement('div', 'flex items-center justify-between gap-2');
+
+    const plantBtn = createElement('button', 'flex items-center gap-1.5 min-w-0 text-left group cursor-pointer');
+    plantBtn.type = 'button';
+    plantBtn.title = `「${plant.name}」の詳細を開く`;
+    plantBtn.addEventListener('click', () => {
+      closeTimelineModal();
+      openDetailModal(plant.id);
+    });
+    const svgInfo = BOTANICAL_SVGS[plant.svgType] || BOTANICAL_SVGS.agave;
+    const svgBadge = createElement('span', 'w-6 h-6 rounded-lg bg-white border border-stoneborder p-0.5 shrink-0 flex items-center justify-center');
+    appendBotanicalSvg(svgBadge, svgInfo.svg);
+    plantBtn.append(
+      svgBadge,
+      createElement('span', 'font-bold text-xs text-charcoal group-hover:text-sage-600 transition truncate', plant.name)
+    );
+
+    const metaWrap = createElement('div', 'flex items-center gap-1.5 shrink-0');
+    const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
+    const tagBadge = createElement('span', `ui-chip ui-ss font-bold ${tagInfo.badgeClass}`);
+    const tagIconWrap = createElement('span', 'chip-illust');
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
+    tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
+    metaWrap.append(
+      tagBadge,
+      createElement('span', 'text-[11px] font-semibold text-gray-500 tabular-nums', shortDate)
+    );
+
+    topRow.append(plantBtn, metaWrap);
+    card.appendChild(topRow);
+
+    if (entry.note) {
+      card.appendChild(createElement('p', 'text-xs text-charcoal whitespace-pre-line leading-relaxed', entry.note));
+    }
+
+    if (photos.length > 0) {
+      const imgWrap = createElement('div', 'flex flex-wrap gap-1.5');
+      const thumbSize = photos.length === 1 ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-20 h-20 sm:w-24 sm:h-24';
+      photos.forEach((src, photoIdx) => {
+        const image = createElement('img', `${thumbSize} rounded-xl object-cover border border-stoneborder cursor-zoom-in shadow-2xs`);
+        image.src = src;
+        image.alt = `${plant.name} 育成ログ`;
+        image.dataset.action = 'viewImageFullscreen';
+        image.dataset.plantId = plant.id;
+        image.dataset.photoIndex = String(basePhotoIdx + photoIdx);
+        const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
+        image.dataset.caption = `${plant.name} / ${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
+        imgWrap.appendChild(image);
+      });
+      card.appendChild(imgWrap);
+    }
+
+    listEl.appendChild(card);
+  });
+
+  const remain = filtered.length - visibleItems.length;
+  if (remain > 0 && loadMoreWrap && loadMoreBtn) {
+    loadMoreWrap.classList.remove('hidden');
+    loadMoreBtn.textContent = `さらに${Math.min(TIMELINE_PAGE_SIZE, remain)}件表示（残り${remain}件）`;
+  } else {
+    loadMoreWrap?.classList.add('hidden');
+  }
+}
+
+function openTimelineModal() {
+  appState.timelineLimit = TIMELINE_PAGE_SIZE;
+  renderTimelineModal();
+  const modal = document.getElementById('timelineModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    resetModalScroll(modal);
+  }
+}
+
+function closeTimelineModal() {
+  document.getElementById('timelineModal')?.classList.add('hidden');
+}
+
+function loadMoreTimeline() {
+  appState.timelineLimit += TIMELINE_PAGE_SIZE;
+  renderTimelineModal();
+}
+
+function formatByteSize(bytes) {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatIsoDateTime(isoStr) {
+  if (!isoStr) return '未実施';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '未実施';
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${formatLocalDate(d)} ${hm}`;
+}
+
+function renderSummaryModal() {
+  const container = document.getElementById('summaryContent');
+  if (!container) return;
+  container.replaceChildren();
+
+  const totalPlants = appState.plants.length;
+  let totalLogs = 0;
+  let totalPhotos = 0;
+  let pricedCount = 0;
+  let totalPrice = 0;
+
+  appState.plants.forEach(p => {
+    const logs = Array.isArray(p.growthLogs) ? p.growthLogs : [];
+    totalLogs += logs.length;
+    logs.forEach(g => { totalPhotos += getLogPhotos(g).length; });
+    if (p.price !== null && p.price !== undefined && Number.isFinite(Number(p.price))) {
+      pricedCount++;
+      totalPrice += Number(p.price);
+    }
+  });
+
+  const dataBytes = new Blob([JSON.stringify(appState.plants)]).size;
+
+  // 1. 概要カード
+  const overviewSec = createElement('div', 'space-y-2');
+  overviewSec.appendChild(createElement('h4', 'text-[11px] font-bold uppercase tracking-wider text-gray-400', 'コレクション概要'));
+  const kpiGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
+  const kpis = [
+    { label: '管理中の株数', value: `${totalPlants}株`, sub: pricedCount > 0 ? `購入総額 ¥${totalPrice.toLocaleString()} (${pricedCount}株)` : '価格未登録' },
+    { label: '写真総数', value: `${totalPhotos}枚`, sub: totalPlants > 0 ? `平均 ${(totalPhotos / totalPlants).toFixed(1)}枚/株` : '-' },
+    { label: '育成ログ総数', value: `${totalLogs}件`, sub: totalPlants > 0 ? `平均 ${(totalLogs / totalPlants).toFixed(1)}件/株` : '-' },
+    { label: 'データ概算容量', value: formatByteSize(dataBytes), sub: 'IndexedDB保存中' }
+  ];
+  kpis.forEach(kpi => {
+    const card = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3');
+    card.append(
+      createElement('p', 'text-[11px] text-gray-500', kpi.label),
+      createElement('p', 'text-base sm:text-lg font-bold text-charcoal mt-0.5 tabular-nums', kpi.value),
+      createElement('p', 'text-[10px] text-gray-400 mt-0.5 truncate tabular-nums', kpi.sub)
+    );
+    kpiGrid.appendChild(card);
+  });
+  overviewSec.appendChild(kpiGrid);
+  container.appendChild(overviewSec);
+
+  // 2. バックアップ状況
+  const backupStatus = getBackupReminderStatus();
+  const backupCard = createElement(
+    'div',
+    `rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+      backupStatus.shouldRemind ? 'bg-terracotta/5 border-terracotta/40' : 'bg-canvas border-stoneborder'
+    }`
+  );
+  const backupInfo = createElement('div', 'space-y-1 min-w-0');
+  const backupTitleRow = createElement('div', 'flex items-center gap-1.5');
+  backupTitleRow.append(
+    createLucideIcon('download', backupStatus.shouldRemind ? 'w-4 h-4 text-terracotta' : 'w-4 h-4 text-sage-600'),
+    createElement('span', 'font-bold text-xs text-charcoal', 'バックアップ状況')
+  );
+  if (backupStatus.shouldRemind) {
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta', '書き出し推奨'));
+  } else if (backupStatus.hasUnsavedChanges) {
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-amber-50 text-amber-800', '更新あり'));
+  }
+  const exportDateText = backupStatus.lastExportedAt
+    ? `最終JSON書き出し: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
+    : '最終JSON書き出し: 未実施（端末内データ保護のため定期書き出しをおすすめします）';
+  backupInfo.append(
+    backupTitleRow,
+    createElement('p', 'text-[11px] text-gray-500 leading-relaxed', exportDateText)
+  );
+  const exportBtn = createElement('button', 'ui-btn ui-md ui-primary shrink-0');
+  exportBtn.type = 'button';
+  exportBtn.dataset.action = 'exportData';
+  exportBtn.append(
+    createLucideIcon('download'),
+    createElement('span', '', 'JSONに書き出す')
+  );
+  backupCard.append(backupInfo, exportBtn);
+  container.appendChild(backupCard);
+
+  // 3. 今月の作業予定（クリックで該当作業に絞り込み）
+  const currentMonth = new Date().getMonth() + 1;
+  const calSec = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3.5 space-y-2.5');
+  calSec.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', `${currentMonth}月の作業予定（タップで絞り込み）`));
+  const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
+  Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
+    const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
+    const btn = createElement('button', 'bg-white border border-stoneborder hover:border-sage-500 hover:bg-sage-50/40 rounded-xl p-2.5 text-left transition cursor-pointer flex items-center justify-between gap-2');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      appState.selectedCalendarTasks = new Set([taskKey]);
+      appState.onlyMonthlyTasks = false;
+      saveUIPrefs();
+      closeSummaryModal();
+      renderApp();
+    });
+    const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
+    left.append(
+      createElement('span', `w-2.5 h-2.5 rounded-sm shrink-0 ${def.cellClass}`),
+      createElement('span', 'font-medium text-charcoal truncate', def.label)
+    );
+    btn.append(
+      left,
+      createElement('span', 'font-bold text-xs text-sage-700 tabular-nums shrink-0', `${cnt}株`)
+    );
+    calGrid.appendChild(btn);
+  });
+  calSec.appendChild(calGrid);
+  container.appendChild(calSec);
+
+  // 4. 種類別・置き場所別内訳
+  const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3');
+
+  const typeCounts = getSvgTypeCounts();
+  const typeBox = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3.5 space-y-2.5');
+  typeBox.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', '種類別の内訳'));
+  const typeList = createElement('div', 'space-y-2');
+  const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
+  if (typeEntries.length === 0) {
+    typeList.appendChild(createElement('p', 'text-[11px] text-gray-400', 'データがありません'));
+  } else {
+    typeEntries.forEach(([key, info]) => {
+      const cnt = typeCounts.get(key) || 0;
+      const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
+      const row = createElement('div', 'space-y-1');
+      const labelRow = createElement('div', 'flex items-center justify-between gap-2');
+      const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
+      const svgWrap = createElement('span', 'w-5 h-5 shrink-0 inline-flex items-center justify-center');
+      appendBotanicalSvg(svgWrap, info.svg);
+      left.append(svgWrap, createElement('span', 'text-charcoal font-medium truncate', info.label));
+      labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
+      const barBg = createElement('div', 'h-1.5 rounded-full bg-white border border-stoneborder/60 overflow-hidden');
+      const barFill = createElement('div', 'h-full bg-sage-500 rounded-full');
+      barFill.style.width = `${pct}%`;
+      barBg.appendChild(barFill);
+      row.append(labelRow, barBg);
+      typeList.appendChild(row);
+    });
+  }
+  typeBox.appendChild(typeList);
+
+  const locCounts = Array.from(getLocationCounts().entries()).sort((a, b) => b[1] - a[1]);
+  const locBox = createElement('div', 'bg-canvas border border-stoneborder rounded-2xl p-3.5 space-y-2.5');
+  locBox.appendChild(createElement('h4', 'text-[11px] font-bold text-charcoal', '置き場所別の内訳'));
+  const locList = createElement('div', 'space-y-2');
+  if (locCounts.length === 0) {
+    locList.appendChild(createElement('p', 'text-[11px] text-gray-400', 'データがありません'));
+  } else {
+    locCounts.forEach(([loc, cnt]) => {
+      const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
+      const row = createElement('div', 'space-y-1');
+      const labelRow = createElement('div', 'flex items-center justify-between gap-2');
+      const left = createElement('span', 'flex items-center gap-1.5 min-w-0');
+      left.append(
+        createLucideIcon('map-pin', 'w-3.5 h-3.5 text-sage-600 shrink-0'),
+        createElement('span', 'text-charcoal font-medium truncate', loc)
+      );
+      labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
+      const barBg = createElement('div', 'h-1.5 rounded-full bg-white border border-stoneborder/60 overflow-hidden');
+      const barFill = createElement('div', 'h-full bg-sage-500 rounded-full');
+      barFill.style.width = `${pct}%`;
+      barBg.appendChild(barFill);
+      row.append(labelRow, barBg);
+      locList.appendChild(row);
+    });
+  }
+  locBox.appendChild(locList);
+
+  breakdownGrid.append(typeBox, locBox);
+  container.appendChild(breakdownGrid);
+}
+
+function openSummaryModal() {
+  renderSummaryModal();
+  const modal = document.getElementById('summaryModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    resetModalScroll(modal);
+  }
+}
+
+function closeSummaryModal() {
+  document.getElementById('summaryModal')?.classList.add('hidden');
+}
+
 function updateActiveFilterDot() {
   const filterDot = document.getElementById('activeFilterDot');
   if (filterDot) {
@@ -3264,6 +3808,11 @@ function exportData() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveBackupMeta({ lastExportedAt: new Date().toISOString() }).then(() => {
+    if (!document.getElementById('summaryModal')?.classList.contains('hidden')) {
+      renderSummaryModal();
+    }
+  });
   showToast('📦 写真を含む全データをJSONに書き出しました');
 }
 
@@ -3306,6 +3855,8 @@ function handleImportFile(event) {
             appState.onlyNeedsWater = false;
             appState.onlyMonthlyTasks = false;
             appState.dbLoadError = false;
+            const nowIso = new Date().toISOString();
+            await saveBackupMeta({ lastExportedAt: nowIso, lastModifiedAt: nowIso });
             saveUIPrefs();
             setBatchMode(false);
             showToast(`✅ ${importedPlants.length}株のデータを復元しました`);
@@ -3879,6 +4430,11 @@ function initializeUIEvents() {
     closeFilterModal,
     openSortModal,
     closeSortModal,
+    openTimelineModal,
+    closeTimelineModal,
+    loadMoreTimeline,
+    openSummaryModal,
+    closeSummaryModal,
     closeDetailModal,
     addGrowthLogEntry,
     cancelEditGrowthLog,
@@ -3951,6 +4507,10 @@ function initializeUIEvents() {
       closeBatchEditModal();
     } else if (!document.getElementById('sortModal').classList.contains('hidden')) {
       closeSortModal();
+    } else if (!document.getElementById('summaryModal').classList.contains('hidden')) {
+      closeSummaryModal();
+    } else if (!document.getElementById('timelineModal').classList.contains('hidden')) {
+      closeTimelineModal();
     } else if (!document.getElementById('filterModal').classList.contains('hidden')) {
       closeFilterModal();
     } else if (!document.getElementById('quickLogModal').classList.contains('hidden')) {
@@ -3974,6 +4534,22 @@ function initializeUIEvents() {
   });
   document.getElementById('sortModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'sortModal') closeSortModal();
+  });
+  document.getElementById('timelineModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'timelineModal') closeTimelineModal();
+  });
+  document.getElementById('summaryModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'summaryModal') closeSummaryModal();
+  });
+  document.getElementById('compareBeforeSelect')?.addEventListener('change', (e) => {
+    appState.compareBeforeIdx = Number(e.target.value) || 0;
+    const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+    if (plant) renderGrowthComparison(plant);
+  });
+  document.getElementById('compareNowSelect')?.addEventListener('change', (e) => {
+    appState.compareNowIdx = Number(e.target.value) || 0;
+    const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+    if (plant) renderGrowthComparison(plant);
   });
   document.getElementById('batchMaterialModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'batchMaterialModal') closeBatchMaterialModal();
@@ -4017,6 +4593,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       await saveToDB();
     }
     await loadUIPrefs();
+    await loadBackupMeta();
   } catch (err) {
     console.error('Stored plant data load/validation failed:', err);
     appState.dbLoadError = true;
