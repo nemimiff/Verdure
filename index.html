@@ -72,6 +72,20 @@
       height: var(--ui-icon);
       flex-shrink: 0;
     }
+    .ui-btn .btn-illust {
+      width: calc(var(--ui-h) - 6px);
+      height: calc(var(--ui-h) - 6px);
+      margin-left: -3px;
+      margin-right: -3px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ui-btn .btn-illust svg {
+      width: 100%;
+      height: 100%;
+    }
     .ui-btn.card-action {
       --ui-px: 3px;
       gap: 2px;
@@ -326,13 +340,13 @@
   <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-2">
     <div class="flex items-center justify-between gap-2 w-full">
       <button
-        id="filterNeedsWaterBtn"
-        data-action="toggleNeedsWaterFilter"
-        class="ui-btn ui-sm ui-amber-soft"
+        id="filterMonthlyTaskBtn"
+        data-action="toggleMonthlyTaskFilter"
+        class="ui-btn ui-sm ui-sage-soft"
       >
-        <span data-icon="droplet" data-icon-class="text-amber-500"></span>
-        <span>水やり目安</span>
-        <span id="needsWaterCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">0</span>
+        <span data-icon="calendar" data-icon-class="text-sage-600"></span>
+        <span id="monthlyTaskBtnLabel">今月の作業</span>
+        <span id="monthlyTaskCountBadge" class="px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold leading-none">0</span>
       </button>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -372,6 +386,7 @@
         </button>
       </div>
     </div>
+    <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2"></div>
   </section>
 
   <!-- ================= MAIN PLANT GRID ================= -->
@@ -412,6 +427,10 @@
             <span id="detailDaysOwnedBadge" class="text-[10px] sm:text-[11px] text-gray-500 truncate"></span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新規登録">
+              <span data-icon="copy"></span>
+              <span class="hidden sm:inline">複製</span>
+            </button>
             <button id="detailEditBtn" data-action="editActivePlant" class="ui-btn ui-md" title="編集">
               <span data-icon="pencil"></span>
               <span class="hidden sm:inline">編集</span>
@@ -515,6 +534,10 @@
               <div class="min-w-0">
                 <span class="text-gray-400 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="droplets" data-icon-class="w-3.5 h-3.5 text-sky-600"></span>最終水やり</span>
                 <p id="specLastWatered" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="text-gray-400 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="flask-conical" data-icon-class="w-3.5 h-3.5 text-emerald-600"></span>最終肥料・薬剤</span>
+                <p id="specLastFertilized" class="font-semibold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
               </div>
               <div class="min-w-0">
                 <span class="text-gray-400 flex items-center gap-1 text-[10px] sm:text-[11px]"><span data-icon="shovel" data-icon-class="w-3.5 h-3.5 text-amber-600"></span>最終植替え</span>
@@ -804,12 +827,31 @@
             <input
               type="text"
               id="searchInput"
-              placeholder="名前・用土・購入店で検索"
+              placeholder="名前・種類・用土・購入店・ログメモで検索"
             />
             <button type="button" id="clearSearchBtn" data-action="clearSearch" class="hidden text-gray-400 hover:text-gray-600 shrink-0 cursor-pointer">
               <span data-icon="x"></span>
             </button>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-charcoal mb-1.5">種類</label>
+          <div id="svgTypeFilterChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-charcoal mb-1.5">水やり状態</label>
+          <button
+            type="button"
+            id="filterNeedsWaterBtn"
+            data-action="toggleNeedsWaterFilter"
+            class="ui-btn ui-md ui-amber-soft"
+          >
+            <span data-icon="droplet" data-icon-class="text-amber-500"></span>
+            <span>水やり目安のみ表示</span>
+            <span id="needsWaterCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold leading-none">0</span>
+          </button>
         </div>
 
         <div>

@@ -5,26 +5,30 @@
  ********************************************************************/
 const APP_NAME = 'VERDURE Botanical Manager';
 
+function formatCareDateWithDays(dateStr) {
+  if (!dateStr) return '未記録';
+  const days = calcDaysBetween(dateStr);
+  return `${dateStr} (${days === 0 ? '今日' : `${days}日前`})`;
+}
+
 const SPEC_DEFINITIONS = [
   {
     key: 'lastWatered',
     id: 'specLastWatered',
     label: '最終水やり',
-    formatValue: (plant) => {
-      if (!plant.lastWatered) return '未記録';
-      const days = calcDaysBetween(plant.lastWatered);
-      return `${plant.lastWatered} (${days === 0 ? '今日' : `${days}日前`})`;
-    }
+    formatValue: (plant) => formatCareDateWithDays(plant.lastWatered)
+  },
+  {
+    key: 'lastFertilized',
+    id: 'specLastFertilized',
+    label: '最終肥料・薬剤',
+    formatValue: (plant) => formatCareDateWithDays(plant.lastFertilized)
   },
   {
     key: 'lastRepotted',
     id: 'specLastRepotted',
     label: '最終植替え',
-    formatValue: (plant) => {
-      if (!plant.lastRepotted) return '未記録';
-      const days = calcDaysBetween(plant.lastRepotted);
-      return `${plant.lastRepotted} (${days === 0 ? '今日' : `${days}日前`})`;
-    }
+    formatValue: (plant) => formatCareDateWithDays(plant.lastRepotted)
   },
   { key: 'lightLevel', id: 'specLight', label: '光量目安' },
   { key: 'soil', id: 'specSoil', label: '用土・鉢' },
@@ -70,12 +74,15 @@ const DB_NAME = 'BotanicalLogDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'appData';
 const STATE_KEY = 'verdure_state_v1';
+const UI_PREFS_KEY = 'verdure_ui_prefs_v1';
 const MAX_IMPORT_BYTES = 1000 * 1024 * 1024;
 
 const appState = {
   plants: [],
+  selectedSvgTypes: new Set(),
   selectedLocations: new Set(),
   onlyNeedsWater: false,
+  onlyMonthlyTasks: false,
   selectedStatuses: new Set(),
   selectedCalendarTasks: new Set(),
   selectedSort: 'water_priority',
@@ -113,11 +120,17 @@ function createId(prefix) {
 const SORT_OPTIONS = [
   { value: 'water_priority', label: '水やりが必要な順（目安基準）' },
   { value: 'water_desc', label: '水やり経過が長い順' },
+  { value: 'log_desc', label: '最新の育成ログ順' },
+  { value: 'fertilized_desc', label: '肥料・薬剤の経過が長い順' },
+  { value: 'repotted_desc', label: '植替えの経過が長い順' },
+  { value: 'log_count_desc', label: '育成ログが多い順' },
   { value: 'name_asc', label: '植物名順 (A-Z)' },
   { value: 'purchase_desc', label: 'お迎えが新しい順' },
   { value: 'purchase_asc', label: 'お迎えが古い順' },
   { value: 'price_desc', label: '価格が高い順' }
 ];
+
+const MONTHLY_WORK_TASK_KEYS = ['repot', 'fertilizer', 'prune'];
 
 const PLANT_STATUSES = {
   normal:  { label: '通常', badgeClass: 'bg-sage-100 text-sage-800 border-sage-200' },
@@ -242,6 +255,55 @@ async function loadFromDB() {
   const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
   const stored = await waitForTransaction(tx, () => req.result);
   return stored == null ? null : validatePlantRecords(stored.plants);
+}
+
+async function saveUIPrefs() {
+  if (appState.dbLoadError) return;
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put({
+      selectedSort: appState.selectedSort,
+      selectedSvgTypes: Array.from(appState.selectedSvgTypes),
+      selectedLocations: Array.from(appState.selectedLocations),
+      selectedStatuses: Array.from(appState.selectedStatuses),
+      selectedCalendarTasks: Array.from(appState.selectedCalendarTasks),
+      onlyNeedsWater: Boolean(appState.onlyNeedsWater),
+      onlyMonthlyTasks: Boolean(appState.onlyMonthlyTasks)
+    }, UI_PREFS_KEY);
+    await waitForTransaction(tx);
+  } catch (err) {
+    console.warn('UI Preferences Save Warning:', err);
+  }
+}
+
+async function loadUIPrefs() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(UI_PREFS_KEY);
+    const prefs = await waitForTransaction(tx, () => req.result);
+    if (!prefs || typeof prefs !== 'object') return;
+
+    if (typeof prefs.selectedSort === 'string' && SORT_OPTIONS.some(opt => opt.value === prefs.selectedSort)) {
+      appState.selectedSort = prefs.selectedSort;
+    }
+    const restoreSet = (raw, targetSet, validator = () => true) => {
+      targetSet.clear();
+      if (!Array.isArray(raw)) return;
+      raw.forEach(item => {
+        if (typeof item === 'string' && validator(item)) targetSet.add(item);
+      });
+    };
+    restoreSet(prefs.selectedSvgTypes, appState.selectedSvgTypes, key => Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, key));
+    restoreSet(prefs.selectedLocations, appState.selectedLocations);
+    restoreSet(prefs.selectedStatuses, appState.selectedStatuses, key => Object.prototype.hasOwnProperty.call(PLANT_STATUSES, key));
+    restoreSet(prefs.selectedCalendarTasks, appState.selectedCalendarTasks, key => Object.prototype.hasOwnProperty.call(CALENDAR_TASK_DEFS, key));
+    appState.onlyNeedsWater = Boolean(prefs.onlyNeedsWater);
+    appState.onlyMonthlyTasks = Boolean(prefs.onlyMonthlyTasks);
+  } catch (err) {
+    console.warn('UI Preferences Load Warning:', err);
+  }
 }
 
 /********************************************************************
@@ -566,12 +628,83 @@ function appendBotanicalSvg(container, svgMarkup) {
 }
 
 function renderApp() {
+  renderSvgTypeFilters();
   renderStatusFilterChips();
   renderLocationTabs();
   renderCalendarFilterChips();
   renderPlantGrid();
   updateHeaderBadges();
   updateActiveFilterDot();
+}
+
+function hasMonthlyWorkTask(plant, month = new Date().getMonth() + 1) {
+  return MONTHLY_WORK_TASK_KEYS.some(
+    k => Array.isArray(plant.careCalendar?.[k]) && plant.careCalendar[k].includes(month)
+  );
+}
+
+function getSvgTypeCounts() {
+  const counts = new Map();
+  appState.plants.forEach(p => {
+    const key = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, p.svgType) ? p.svgType : 'agave';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  return counts;
+}
+
+function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) {
+  if (!container) return;
+  container.replaceChildren();
+
+  const isAll = appState.selectedSvgTypes.size === 0;
+  const allBtn = createElement('button', isAll ? `ui-btn ${sizeClass} ui-soft !border-sage-600 font-semibold` : `ui-btn ${sizeClass}`);
+  allBtn.type = 'button';
+  allBtn.addEventListener('click', () => {
+    appState.selectedSvgTypes.clear();
+    saveUIPrefs();
+    renderApp();
+  });
+  allBtn.append(
+    createLucideIcon('layout-grid', isAll ? 'text-sage-700' : 'text-gray-400'),
+    createElement('span', '', 'すべて'),
+    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(appState.plants.length))
+  );
+  container.appendChild(allBtn);
+
+  Object.entries(BOTANICAL_SVGS).forEach(([key, info]) => {
+    const count = counts.get(key) || 0;
+    if (count === 0) return;
+    const active = appState.selectedSvgTypes.has(key);
+    const btn = createElement('button', active ? `ui-btn ${sizeClass} ui-soft !border-sage-600 font-semibold` : `ui-btn ${sizeClass}`);
+    btn.type = 'button';
+    btn.title = info.label;
+    btn.setAttribute('aria-label', `${info.label} (${count})`);
+    btn.addEventListener('click', () => {
+      if (appState.selectedSvgTypes.has(key)) appState.selectedSvgTypes.delete(key);
+      else appState.selectedSvgTypes.add(key);
+      saveUIPrefs();
+      renderApp();
+    });
+    const svgWrap = createElement('span', 'btn-illust');
+    appendBotanicalSvg(svgWrap, info.svg);
+    btn.appendChild(svgWrap);
+    if (showLabel) {
+      btn.appendChild(createElement('span', '', info.label));
+    }
+    btn.appendChild(
+      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(count))
+    );
+    container.appendChild(btn);
+  });
+}
+
+function renderSvgTypeFilters() {
+  const counts = getSvgTypeCounts();
+  Array.from(appState.selectedSvgTypes).forEach(key => {
+    if (!counts.has(key)) appState.selectedSvgTypes.delete(key);
+  });
+  populateSvgTypeButtons(document.getElementById('quickSvgTypeBar'), counts, 'ui-sm', false);
+  populateSvgTypeButtons(document.getElementById('svgTypeFilterChips'), counts, 'ui-md', true);
 }
 
 function getWaterMarginDays(plant) {
@@ -590,15 +723,33 @@ function isPlantNeedingWater(plant) {
 function updateHeaderBadges() {
   const needsWaterCount = appState.plants.filter(isPlantNeedingWater).length;
   const badge = document.getElementById('needsWaterCountBadge');
-  badge.textContent = needsWaterCount;
-
   const btn = document.getElementById('filterNeedsWaterBtn');
-  if (appState.onlyNeedsWater) {
-    btn.className = 'ui-btn ui-sm ui-amber';
-    badge.className = 'px-1.5 py-0.5 rounded-full bg-white text-amber-800 text-[10px] font-bold leading-none';
-  } else {
-    btn.className = 'ui-btn ui-sm ui-amber-soft';
-    badge.className = 'px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold leading-none';
+  if (badge && btn) {
+    badge.textContent = needsWaterCount;
+    if (appState.onlyNeedsWater) {
+      btn.className = 'ui-btn ui-md ui-amber';
+      badge.className = 'px-1.5 py-0.5 rounded-full bg-white text-amber-800 text-[10px] font-bold leading-none tabular-nums';
+    } else {
+      btn.className = 'ui-btn ui-md ui-amber-soft';
+      badge.className = 'px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold leading-none tabular-nums';
+    }
+  }
+
+  const currentMonth = new Date().getMonth() + 1;
+  const monthlyCount = appState.plants.filter(p => hasMonthlyWorkTask(p, currentMonth)).length;
+  const monthBtn = document.getElementById('filterMonthlyTaskBtn');
+  const monthLabel = document.getElementById('monthlyTaskBtnLabel');
+  const monthBadge = document.getElementById('monthlyTaskCountBadge');
+  if (monthBtn && monthLabel && monthBadge) {
+    monthLabel.textContent = `${currentMonth}月の作業`;
+    monthBadge.textContent = monthlyCount;
+    if (appState.onlyMonthlyTasks) {
+      monthBtn.className = 'ui-btn ui-sm ui-primary';
+      monthBadge.className = 'px-1.5 py-0.5 rounded-full bg-white text-sage-800 text-[10px] font-bold leading-none tabular-nums';
+    } else {
+      monthBtn.className = 'ui-btn ui-sm ui-sage-soft';
+      monthBadge.className = 'px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold leading-none tabular-nums';
+    }
   }
 }
 
@@ -667,12 +818,13 @@ function renderLocationTabs() {
   allBtn.type = 'button';
   allBtn.addEventListener('click', () => {
     appState.selectedLocations.clear();
+    saveUIPrefs();
     renderApp();
   });
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-sage-200' : 'text-gray-400'),
     createElement('span', '', 'すべて'),
-    createElement('span', `text-[10px] px-1.5 py-0.5 rounded-full ${isAll ? 'bg-sage-700 text-sage-100' : 'bg-gray-100 text-gray-500'}`, String(appState.plants.length))
+    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-sage-700 text-sage-100' : 'bg-gray-100 text-gray-500'}`, String(appState.plants.length))
   );
   container.appendChild(allBtn);
 
@@ -686,12 +838,13 @@ function renderLocationTabs() {
       } else {
         appState.selectedLocations.add(loc);
       }
+      saveUIPrefs();
       renderApp();
     });
     button.append(
       createLucideIcon('map-pin', active ? 'text-sage-200' : 'text-gray-400'),
       createElement('span', '', loc),
-      createElement('span', `text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-sage-700 text-sage-100' : 'bg-gray-100 text-gray-500'}`, String(count))
+      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-sage-700 text-sage-100' : 'bg-gray-100 text-gray-500'}`, String(count))
     );
     container.appendChild(button);
   });
@@ -707,6 +860,7 @@ function renderStatusFilterChips() {
   allBtn.type = 'button';
   allBtn.addEventListener('click', () => {
     appState.selectedStatuses.clear();
+    saveUIPrefs();
     renderApp();
   });
   container.appendChild(allBtn);
@@ -718,6 +872,7 @@ function renderStatusFilterChips() {
     btn.addEventListener('click', () => {
       if (appState.selectedStatuses.has(key)) appState.selectedStatuses.delete(key);
       else appState.selectedStatuses.add(key);
+      saveUIPrefs();
       renderApp();
     });
     container.appendChild(btn);
@@ -734,6 +889,7 @@ function renderCalendarFilterChips() {
   allBtn.type = 'button';
   allBtn.addEventListener('click', () => {
     appState.selectedCalendarTasks.clear();
+    saveUIPrefs();
     renderApp();
   });
   container.appendChild(allBtn);
@@ -745,26 +901,41 @@ function renderCalendarFilterChips() {
     btn.addEventListener('click', () => {
       if (appState.selectedCalendarTasks.has(key)) appState.selectedCalendarTasks.delete(key);
       else appState.selectedCalendarTasks.add(key);
+      saveUIPrefs();
       renderApp();
     });
     container.appendChild(btn);
   });
 }
 
+function getLatestGrowthLogDate(plant) {
+  if (!Array.isArray(plant.growthLogs) || plant.growthLogs.length === 0) return '';
+  let maxDate = '';
+  plant.growthLogs.forEach(g => {
+    if (g.date && g.date > maxDate) maxDate = g.date;
+  });
+  return maxDate;
+}
+
 function getFilteredAndSortedPlants() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
+  const currentMonth = new Date().getMonth() + 1;
   const list = appState.plants.filter(p => {
+    if (appState.selectedSvgTypes.size > 0) {
+      const typeKey = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, p.svgType) ? p.svgType : 'agave';
+      if (!appState.selectedSvgTypes.has(typeKey)) return false;
+    }
     if (appState.selectedLocations.size > 0) {
       const loc = p.location || '未設定';
       if (!appState.selectedLocations.has(loc)) return false;
     }
     if (appState.onlyNeedsWater && !isPlantNeedingWater(p)) return false;
-    const plantStatus = p.status || 'normal';
+    if (appState.onlyMonthlyTasks && !hasMonthlyWorkTask(p, currentMonth)) return false;
+    const plantStatus = p.status && PLANT_STATUSES[p.status] ? p.status : 'normal';
     if (appState.selectedStatuses.size > 0 && !appState.selectedStatuses.has(plantStatus)) return false;
     if (appState.selectedCalendarTasks.size > 0) {
-      const currentMonth = new Date().getMonth() + 1;
       const matched = Array.from(appState.selectedCalendarTasks).some(taskKey => {
         const months = p.careCalendar?.[taskKey];
         return Array.isArray(months) && months.includes(currentMonth);
@@ -772,7 +943,9 @@ function getFilteredAndSortedPlants() {
       if (!matched) return false;
     }
     if (q) {
-      const hay = `${p.name || ''} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.notes || ''}`.toLowerCase();
+      const typeLabel = BOTANICAL_SVGS[p.svgType]?.label || '';
+      const logNotes = Array.isArray(p.growthLogs) ? p.growthLogs.map(g => g.note || '').join(' ') : '';
+      const hay = `${p.name || ''} ${typeLabel} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.lightLevel || ''} ${p.waterMethod || ''} ${p.notes || ''} ${logNotes}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -792,6 +965,22 @@ function getFilteredAndSortedPlants() {
       const da = a.lastWatered ? calcDaysBetween(a.lastWatered) : 9999;
       const db = b.lastWatered ? calcDaysBetween(b.lastWatered) : 9999;
       return db - da;
+    }
+    if (sortVal === 'log_desc') {
+      return getLatestGrowthLogDate(b).localeCompare(getLatestGrowthLogDate(a));
+    }
+    if (sortVal === 'fertilized_desc') {
+      const da = a.lastFertilized ? calcDaysBetween(a.lastFertilized) : 9999;
+      const db = b.lastFertilized ? calcDaysBetween(b.lastFertilized) : 9999;
+      return db - da;
+    }
+    if (sortVal === 'repotted_desc') {
+      const da = a.lastRepotted ? calcDaysBetween(a.lastRepotted) : 9999;
+      const db = b.lastRepotted ? calcDaysBetween(b.lastRepotted) : 9999;
+      return db - da;
+    }
+    if (sortVal === 'log_count_desc') {
+      return (b.growthLogs?.length || 0) - (a.growthLogs?.length || 0);
     }
     if (sortVal === 'name_asc') return (a.name || '').localeCompare(b.name || '', 'ja');
     if (sortVal === 'purchase_desc') return (b.purchaseDate || '').localeCompare(a.purchaseDate || '');
@@ -1181,6 +1370,15 @@ async function recordMaterialUsage(plantId, code) {
   showToast(isUndo ? `${def.label}の記録を取り消しました（${plant.name}）` : `🧪 ${def.label}を記録しました（${plant.name}）`);
 }
 
+function resetModalScroll(modalOrId) {
+  const modal = typeof modalOrId === 'string' ? document.getElementById(modalOrId) : modalOrId;
+  if (!modal) return;
+  modal.scrollTop = 0;
+  modal.querySelectorAll('.overflow-y-auto').forEach(el => {
+    el.scrollTop = 0;
+  });
+}
+
 function openBatchMaterialModal() {
   if (!canEditData()) return;
   if (appState.batchSelectedIds.size === 0) {
@@ -1191,6 +1389,7 @@ function openBatchMaterialModal() {
   document.getElementById('batchMaterialTitle').textContent = `${appState.batchSelectedIds.size}株に肥料・薬剤を記録`;
   renderBatchMaterialChips();
   document.getElementById('batchMaterialModal').classList.remove('hidden');
+  resetModalScroll('batchMaterialModal');
 }
 
 function closeBatchMaterialModal() {
@@ -1307,6 +1506,7 @@ function openBatchEditModal() {
   renderCalendarEditorGrid('batchEditCalendarGrid', {});
   switchBatchEditTab('location');
   document.getElementById('batchEditModal').classList.remove('hidden');
+  resetModalScroll('batchEditModal');
 }
 
 function closeBatchEditModal() {
@@ -1318,6 +1518,7 @@ function switchBatchEditTab(tab) {
   const isLoc = appState.activeBatchEditTab === 'location';
   document.getElementById('batchEditTabLocation')?.classList.toggle('hidden', !isLoc);
   document.getElementById('batchEditTabCalendar')?.classList.toggle('hidden', isLoc);
+  resetModalScroll('batchEditModal');
 
   const locBtn = document.getElementById('batchEditTabBtnLocation');
   const calBtn = document.getElementById('batchEditTabBtnCalendar');
@@ -1506,6 +1707,7 @@ function openDetailModal(plantId, initialTab = 'log') {
   switchDetailTab(initialTab);
   populateDetailModal(plantId);
   document.getElementById('detailModal').classList.remove('hidden');
+  resetModalScroll('detailModal');
 }
 
 function closeDetailModal() {
@@ -2347,7 +2549,10 @@ function updateQuickLogPhotoPreviewUI() {
 
 function openFilterModal() {
   const modal = document.getElementById('filterModal');
-  if (modal) modal.classList.remove('hidden');
+  if (modal) {
+    modal.classList.remove('hidden');
+    resetModalScroll(modal);
+  }
 }
 
 function closeFilterModal() {
@@ -2378,6 +2583,7 @@ function renderSortOptions() {
     }
     btn.addEventListener('click', () => {
       appState.selectedSort = opt.value;
+      saveUIPrefs();
       renderApp();
       closeSortModal();
     });
@@ -2388,6 +2594,7 @@ function renderSortOptions() {
 function openSortModal() {
   renderSortOptions();
   document.getElementById('sortModal')?.classList.remove('hidden');
+  resetModalScroll('sortModal');
 }
 
 function closeSortModal() {
@@ -2400,9 +2607,11 @@ function updateActiveFilterDot() {
   if (filterDot) {
     const searchVal = (document.getElementById('searchInput')?.value || '').trim();
     const isFilterActive =
+      appState.selectedSvgTypes.size > 0 ||
       appState.selectedLocations.size > 0 ||
       appState.selectedStatuses.size > 0 ||
       appState.selectedCalendarTasks.size > 0 ||
+      appState.onlyNeedsWater ||
       Boolean(searchVal);
     filterDot.classList.toggle('hidden', !isFilterActive);
   }
@@ -2422,6 +2631,7 @@ function openQuickLogModal(plantId) {
   document.getElementById('quickLogDateInput').value = getTodayStr();
   document.getElementById('quickLogNoteInput').value = '';
   document.getElementById('quickLogModal').classList.remove('hidden');
+  resetModalScroll('quickLogModal');
 }
 
 function closeQuickLogModal() {
@@ -2689,6 +2899,30 @@ function renderFieldSuggestions(containerId, inputId, options) {
   });
 }
 
+function finalizePlantFormOpen() {
+  renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions());
+  renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
+  renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
+  renderSvgSelector();
+  document.getElementById('formModal').classList.remove('hidden');
+  resetModalScroll('formModal');
+}
+
+function applyTemplateFieldsToForm(plant) {
+  appState.selectedFormSvgType = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, plant.svgType) ? plant.svgType : 'agave';
+  document.getElementById('formLocation').value = plant.location && plant.location !== '未設定' ? plant.location : '';
+  document.getElementById('formSoil').value = plant.soil || '';
+  document.getElementById('formLight').value = plant.lightLevel || '';
+  document.getElementById('formWaterInterval').value = plant.waterIntervalDays || '';
+  document.getElementById('formWaterMethod').value = plant.waterMethod || '通常水やり';
+  document.getElementById('formShop').value = plant.shop || '';
+  document.getElementById('formNotes').value = plant.notes || '';
+  document.getElementById('formStatus').value = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
+  document.getElementById('formMaterialAutoLogWrap')?.classList.remove('hidden');
+  renderFormMaterialAutoLogGrid(Array.isArray(plant.materialAutoLog) ? plant.materialAutoLog : []);
+  renderFormCalendarGrid(plant.careCalendar || {});
+}
+
 function openPlantFormModal(editPlantId = null) {
   const form = document.getElementById('plantForm');
   form.reset();
@@ -2701,20 +2935,9 @@ function openPlantFormModal(editPlantId = null) {
     setPlantFormTitle('pencil', `「${p.name}」を編集`);
     document.getElementById('formPlantId').value = p.id;
     document.getElementById('formName').value = p.name || '';
-    appState.selectedFormSvgType = p.svgType || 'agave';
-    document.getElementById('formLocation').value = p.location || '';
-    document.getElementById('formSoil').value = p.soil || '';
-    document.getElementById('formLight').value = p.lightLevel || '';
-    document.getElementById('formWaterInterval').value = p.waterIntervalDays || '';
-    document.getElementById('formWaterMethod').value = p.waterMethod || '通常水やり';
+    applyTemplateFieldsToForm(p);
     document.getElementById('formPurchaseDate').value = p.purchaseDate || '';
     document.getElementById('formPrice').value = p.price ?? '';
-    document.getElementById('formShop').value = p.shop || '';
-    document.getElementById('formNotes').value = p.notes || '';
-    document.getElementById('formStatus').value = PLANT_STATUSES[p.status] ? p.status : 'normal';
-    document.getElementById('formMaterialAutoLogWrap')?.classList.remove('hidden');
-    renderFormMaterialAutoLogGrid(Array.isArray(p.materialAutoLog) ? p.materialAutoLog : []);
-    renderFormCalendarGrid(p.careCalendar || {});
   } else {
     setPlantFormTitle('sprout', '新しい株を追加');
     document.getElementById('formPlantId').value = '';
@@ -2732,11 +2955,29 @@ function openPlantFormModal(editPlantId = null) {
     }
   }
 
-  renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions());
-  renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
-  renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
-  renderSvgSelector();
-  document.getElementById('formModal').classList.remove('hidden');
+  finalizePlantFormOpen();
+}
+
+function openDuplicatePlantFormModal(sourcePlantId) {
+  if (!canEditData()) return;
+  const src = appState.plants.find(x => x.id === sourcePlantId);
+  if (!src) return;
+
+  const form = document.getElementById('plantForm');
+  form.reset();
+  clearFormPhoto();
+
+  setPlantFormTitle('copy', `「${src.name}」を複製して登録`);
+  document.getElementById('formPlantId').value = '';
+  const nameInput = document.getElementById('formName');
+  nameInput.value = `${src.name} (コピー)`;
+  applyTemplateFieldsToForm(src);
+  document.getElementById('formPurchaseDate').value = getTodayStr();
+  document.getElementById('formPrice').value = '';
+
+  finalizePlantFormOpen();
+  nameInput.focus();
+  nameInput.select();
 }
 
 function setPlantFormTitle(iconName, title) {
@@ -2945,10 +3186,18 @@ async function savePlantForm(event) {
       return;
     }
 
+    const savedSvgType = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, appState.selectedFormSvgType)
+      ? appState.selectedFormSvgType
+      : 'agave';
+    if (appState.selectedSvgTypes.size > 0 && !appState.selectedSvgTypes.has(savedSvgType)) {
+      appState.selectedSvgTypes.clear();
+    }
     if (appState.selectedLocations.size > 0 && !appState.selectedLocations.has(location)) {
       appState.selectedLocations.clear();
     }
     appState.onlyNeedsWater = false;
+    appState.onlyMonthlyTasks = false;
+    saveUIPrefs();
 
     closePlantFormModal();
     renderApp();
@@ -3050,10 +3299,14 @@ function handleImportFile(event) {
               return;
             }
             appState.plants = importedPlants;
+            appState.selectedSvgTypes.clear();
             appState.selectedLocations.clear();
             appState.selectedStatuses.clear();
             appState.selectedCalendarTasks.clear();
+            appState.onlyNeedsWater = false;
+            appState.onlyMonthlyTasks = false;
             appState.dbLoadError = false;
+            saveUIPrefs();
             setBatchMode(false);
             showToast(`✅ ${importedPlants.length}株のデータを復元しました`);
           });
@@ -3492,8 +3745,15 @@ function initializeImageViewerEvents() {
 /********************************************************************
 - 11. FILTER HELPERS, DIALOG, TOAST & EVENT INITIALIZATION
  ********************************************************************/
+function toggleMonthlyTaskFilter() {
+  appState.onlyMonthlyTasks = !appState.onlyMonthlyTasks;
+  saveUIPrefs();
+  renderApp();
+}
+
 function toggleNeedsWaterFilter() {
   appState.onlyNeedsWater = !appState.onlyNeedsWater;
+  saveUIPrefs();
   renderApp();
 }
 
@@ -3503,11 +3763,14 @@ function clearSearch() {
 }
 
 function resetFilters() {
+  appState.selectedSvgTypes.clear();
   appState.selectedLocations.clear();
   appState.selectedStatuses.clear();
   appState.selectedCalendarTasks.clear();
   appState.onlyNeedsWater = false;
+  appState.onlyMonthlyTasks = false;
   document.getElementById('searchInput').value = '';
+  saveUIPrefs();
   renderApp();
 }
 
@@ -3586,6 +3849,13 @@ function initializeUIEvents() {
       const btn = event?.target?.closest('[data-tab]');
       if (btn) switchDetailTab(btn.dataset.tab);
     },
+    duplicateActivePlant: () => {
+      if (!appState.activeDetailPlantId) return;
+      const targetId = appState.activeDetailPlantId;
+      appState.returnToDetailPlantId = null;
+      closeDetailModal();
+      openDuplicatePlantFormModal(targetId);
+    },
     editActivePlant: () => {
       if (!appState.activeDetailPlantId) return;
       const targetId = appState.activeDetailPlantId;
@@ -3598,6 +3868,7 @@ function initializeUIEvents() {
       confirmDeletePlant(appState.activeDetailPlantId);
     },
     clearSearch,
+    toggleMonthlyTaskFilter,
     toggleNeedsWaterFilter,
     resortGrid: () => {
       renderApp();
@@ -3745,6 +4016,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       appState.dbLoadError = false;
       await saveToDB();
     }
+    await loadUIPrefs();
   } catch (err) {
     console.error('Stored plant data load/validation failed:', err);
     appState.dbLoadError = true;
