@@ -781,7 +781,7 @@ function createElement(tagName, className = '', text = null) {
 const lucidePathCache = new Map();
 const botanicalSvgCache = new Map();
 
-function createLucideIcon(name, className = '', strokeWidth = '1.75') {
+function createLucideIcon(name, className = '', strokeWidth = '1.5') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
@@ -821,7 +821,7 @@ function initializeIconPlaceholders() {
   document.querySelectorAll('span[data-icon]').forEach(element => {
     const iconName = element.dataset.icon;
     const iconClasses = element.dataset.iconClass || '';
-    const iconStroke = element.dataset.iconStroke || '1.75';
+    const iconStroke = element.dataset.iconStroke || '1.5';
     if (iconName && ICON_PATHS[iconName]) {
       element.replaceWith(createLucideIcon(iconName, iconClasses, iconStroke));
     }
@@ -908,7 +908,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) 
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-sage-700' : 'text-gray-400'),
     createElement('span', '', 'すべて'),
-    createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(appState.plants.length))
+    createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${isAll ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(appState.plants.length))
   );
   container.appendChild(allBtn);
 
@@ -934,7 +934,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true) 
       btn.appendChild(createElement('span', '', info.label));
     }
     btn.appendChild(
-      createElement('span', `px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(count))
+      createElement('span', `inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full text-[10px] font-bold leading-none tabular-nums ${active ? 'bg-sage-600 text-white' : 'bg-gray-100 text-gray-500'}`, String(count))
     );
     container.appendChild(btn);
   });
@@ -989,10 +989,10 @@ function updateHeaderBadges() {
     monthBtn.setAttribute('aria-pressed', String(appState.onlyMonthlyTasks));
     if (appState.onlyMonthlyTasks) {
       monthBtn.className = 'ui-btn ui-sm ui-primary';
-      monthBadge.className = 'px-1.5 py-0.5 rounded-full bg-white text-sage-800 text-[10px] font-bold leading-none tabular-nums';
+      monthBadge.className = 'inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-white text-sage-800 text-[10px] font-bold leading-none tabular-nums';
     } else {
-      monthBtn.className = 'ui-btn ui-sm ui-sage-soft';
-      monthBadge.className = 'px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold leading-none tabular-nums';
+      monthBtn.className = 'ui-btn ui-sm ui-soft';
+      monthBadge.className = 'inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-white/80 text-sage-800 text-[10px] font-bold leading-none tabular-nums';
     }
   }
 }

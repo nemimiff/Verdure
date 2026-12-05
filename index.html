@@ -62,10 +62,10 @@
       --color-terracotta: #D97757;
     }
 
-    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  4px; --ui-icon: 10px; --ui-stroke: 2; --ui-r: 0.40rem; }
-    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.85; --ui-r: 0.60rem; }
-    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.75; --ui-r: 0.65rem; }
-    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.6; --ui-r: 0.70rem; }
+    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  4px; --ui-icon: 10px; --ui-stroke: 1.75; --ui-r: 0.40rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.6; --ui-r: 0.60rem; }
+    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.5; --ui-r: 0.65rem; }
+    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.5; --ui-r: 0.70rem; }
 
     /* ボタン・タブ共通（デフォルト＝白ボタン・横幅可変） */
     .ui-btn {
@@ -503,11 +503,11 @@
         id="filterMonthlyTaskBtn"
         data-action="toggleMonthlyTaskFilter"
         aria-pressed="false"
-        class="ui-btn ui-sm ui-sage-soft"
+        class="ui-btn ui-sm ui-soft"
       >
-        <span data-icon="calendar" data-icon-class="text-sage-600"></span>
+        <span data-icon="calendar"></span>
         <span id="monthlyTaskBtnLabel">今月の作業</span>
-        <span id="monthlyTaskCountBadge" class="px-1.5 py-0.5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold leading-none tabular-nums">0</span>
+        <span id="monthlyTaskCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[16px] px-1.5 rounded-full bg-white/80 text-sage-800 text-[10px] font-bold leading-none tabular-nums">0</span>
       </button>
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
