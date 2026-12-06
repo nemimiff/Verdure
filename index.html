@@ -598,6 +598,14 @@
 
     .ui-primary { background-color: var(--color-sage-600); color: var(--color-surface); }
     .ui-primary:hover { background-color: var(--color-sage-700); }
+    .ui-btn.ui-primary .ui-illust {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-radius: 9999px;
+      padding: 2px;
+      box-sizing: border-box;
+      width: calc(var(--svg-illust, var(--ui-illust)) + 4px);
+      height: calc(var(--svg-illust, var(--ui-illust)) + 4px);
+    }
 
     .ui-soft { background-color: var(--color-sage-100); color: var(--color-sage-800); }
     .ui-soft:hover { background-color: var(--color-sage-200); }
