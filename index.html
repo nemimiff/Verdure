@@ -66,10 +66,10 @@
       --shadow-float: 0 2px 8px rgba(47, 62, 70, 0.08), 0 8px 20px -4px rgba(47, 62, 70, 0.12);
     }
 
-    .ui-ss { --ui-h: 20px; --ui-fs: 10px; --ui-lh: 14px; --ui-px:  6px; --ui-icon: 12px; --ui-illust: 16px; --ui-stroke: 1.6; --ui-r: 0.375rem; }
-    .ui-sm { --ui-h: 28px; --ui-fs: 11px; --ui-lh: 15px; --ui-px: 10px; --ui-icon: 14px; --ui-illust: 20px; --ui-stroke: 1.5; --ui-r: 0.5rem; }
-    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-illust: 20px; --ui-stroke: 1.5; --ui-r: 0.625rem; }
-    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-illust: 24px; --ui-stroke: 1.5; --ui-r: 0.625rem; }
+    .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  5px; --ui-icon: 10px; --ui-stroke: 1.75; --ui-r: 0.375rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.6;  --ui-r: 0.5rem; }
+    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
+    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
 
     /* ボタン・タブ共通（デフォルト＝枠線なしの淡いニュートラル面） */
     .ui-btn {
@@ -106,10 +106,10 @@
       flex-shrink: 0;
     }
     .ui-btn .btn-illust {
-      width: var(--ui-illust);
-      height: var(--ui-illust);
-      margin-left: calc(var(--ui-illust) * -0.15);
-      margin-right: calc(var(--ui-illust) * -0.1);
+      width: calc(var(--ui-h) - 6px);
+      height: calc(var(--ui-h) - 6px);
+      margin-left: -3px;
+      margin-right: -3px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -121,6 +121,7 @@
     }
     .ui-btn.card-action {
       --ui-px: 4px;
+      gap: 3px;
       min-width: 0;
       flex-shrink: 1;
     }
@@ -149,9 +150,12 @@
 
     /* SVGサイズ定義4種（単独SVG・アイコン＋同一行ラベル・単独イラスト共通トークン） */
     .ui-svg-sm { --svg-size: 12px; --svg-illust: 16px; --svg-stroke: 1.6; --svg-gap: 0.25rem;   --svg-fs: 11px; --svg-lh: 15px; --svg-fw: 500; }
-    .ui-svg-md { --svg-size: 14px; --svg-illust: 20px; --svg-stroke: 1.5; --svg-gap: 0.3125rem; --svg-fs: 13px; --svg-lh: 18px; --svg-fw: 500; }
+    .ui-svg-md { --svg-size: 14px; --svg-illust: 20px; --svg-stroke: 1.5; --svg-gap: 0.3125rem; --svg-fs: 12px; --svg-lh: 16px; --svg-fw: 500; }
     .ui-svg-lg { --svg-size: 16px; --svg-illust: 24px; --svg-stroke: 1.5; --svg-gap: 0.375rem;  --svg-fs: 14px; --svg-lh: 20px; --svg-fw: 700; }
     .ui-svg-xl { --svg-size: 20px; --svg-illust: 32px; --svg-stroke: 1.5; --svg-gap: 0.375rem;  --svg-fs: 16px; --svg-lh: 22px; --svg-fw: 700; }
+    @media (min-width: 640px) {
+      .ui-svg-lg { --svg-fs: 16px; --svg-lh: 22px; }
+    }
 
     /* 単独SVGへ直接付与した場合の寸法制御（.ui-btn svg より後宣言で上書き可能） */
     svg.ui-svg-sm,
@@ -510,10 +514,8 @@
       flex-shrink: 0;
     }
     .ui-chip .chip-illust {
-      width: var(--ui-illust);
-      height: var(--ui-illust);
-      margin-left: calc(var(--ui-illust) * -0.15);
-      margin-right: calc(var(--ui-illust) * -0.1);
+      width: calc(var(--ui-h) - 2px);
+      height: calc(var(--ui-h) - 2px);
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -755,7 +757,7 @@
       <div class="ui-modal-header">
         <div class="flex items-start justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div id="detailSvgBadge" class="w-10 h-10 p-1 rounded-xl bg-sage-50 flex items-center justify-center shrink-0"></div>
+            <div id="detailSvgBadge" class="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-sage-50 flex items-center justify-center shrink-0"></div>
             <div class="min-w-0 flex-1">
               <h2 id="detailPlantName" class="font-bold text-base sm:text-lg text-charcoal truncate leading-tight"></h2>
               <p id="detailDaysOwnedBadge" class="hidden text-[11px] text-charcoal/55 truncate mt-0.5 tabular-nums"></p>
@@ -818,7 +820,7 @@
             <div id="detailMaterialsWrap" class="hidden space-y-2.5 pt-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] text-charcoal/70">タップで今日ON/OFF（水やり兼用は最終水やり日も更新）</span>
-                <span class="ui-icon-label ui-svg-sm text-charcoal/65 shrink-0">
+                <span class="ui-icon-label ui-svg-sm text-[10px] text-charcoal/65 shrink-0">
                   <span data-icon="file-check" data-icon-class="text-sage-600"></span>
                   <span>自動ログ</span>
                 </span>
@@ -879,59 +881,59 @@
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="droplets" data-icon-class="text-charcoal/65"></span><span>最終水やり</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="droplets" data-icon-class="text-charcoal/65"></span><span>最終水やり</span></span>
                 <p id="specLastWatered" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="flask-conical" data-icon-class="text-charcoal/65"></span><span>最終肥料・薬剤</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="flask-conical" data-icon-class="text-charcoal/65"></span><span>最終肥料・薬剤</span></span>
                 <p id="specLastFertilized" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="shovel" data-icon-class="text-charcoal/65"></span><span>最終植替え</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="shovel" data-icon-class="text-charcoal/65"></span><span>最終植替え</span></span>
                 <p id="specLastRepotted" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="calendar" data-icon-class="text-charcoal/65"></span><span>お迎え日</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="calendar" data-icon-class="text-charcoal/65"></span><span>お迎え日</span></span>
                 <p id="specPurchaseDate" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="store" data-icon-class="text-charcoal/65"></span><span>購入店</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="store" data-icon-class="text-charcoal/65"></span><span>購入店</span></span>
                 <p id="specShop" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="japanese-yen" data-icon-class="text-charcoal/65"></span><span>購入価格</span></span>
+                <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="japanese-yen" data-icon-class="text-charcoal/65"></span><span>購入価格</span></span>
                 <p id="specPrice" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
             </div>
             <div class="mt-3 pt-3 border-t border-stoneborder">
-              <p class="text-xs font-bold text-charcoal/70 mb-2.5">育成ガイド（環境・管理目安）</p>
+              <p class="text-[10px] sm:text-[11px] font-bold text-charcoal/70 mb-2.5">育成ガイド（環境・管理目安）</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="leaf" data-icon-class="text-charcoal/65"></span><span>生育型</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="leaf" data-icon-class="text-charcoal/65"></span><span>生育型</span></span>
                   <p id="specGrowthType" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="sun" data-icon-class="text-charcoal/65"></span><span>光量目安</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="sun" data-icon-class="text-charcoal/65"></span><span>光量目安</span></span>
                   <p id="specLight" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="timer" data-icon-class="text-charcoal/65"></span><span>水やり目安・方法</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="timer" data-icon-class="text-charcoal/65"></span><span>水やり目安・方法</span></span>
                   <p id="specWaterInterval" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
                 </div>
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="cloud-drizzle" data-icon-class="text-charcoal/65"></span><span>湿度・葉水</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="cloud-drizzle" data-icon-class="text-charcoal/65"></span><span>湿度・葉水</span></span>
                   <p id="specHumidity" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="wind" data-icon-class="text-charcoal/65"></span><span>風通し・送風</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="wind" data-icon-class="text-charcoal/65"></span><span>風通し・送風</span></span>
                   <p id="specAirflow" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
                 <div class="min-w-0">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="thermometer" data-icon-class="text-charcoal/65"></span><span>耐寒・適温</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="thermometer" data-icon-class="text-charcoal/65"></span><span>耐寒・適温</span></span>
                   <p id="specTemperature" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
                 </div>
                 <div class="min-w-0 col-span-2 sm:col-span-3">
-                  <span class="ui-icon-label ui-svg-sm flex text-charcoal/75"><span data-icon="sprout" data-icon-class="text-charcoal/65"></span><span>用土・鉢</span></span>
+                  <span class="ui-icon-label ui-svg-sm flex text-[10px] sm:text-[11px] text-charcoal/75"><span data-icon="sprout" data-icon-class="text-charcoal/65"></span><span>用土・鉢</span></span>
                   <p id="specSoil" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
                 </div>
               </div>
@@ -970,11 +972,11 @@
                   <span class="ui-chip ui-ss absolute top-2 left-2 bg-charcoal/70 text-white">BEFORE</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
-                  <select id="compareBeforeSelect" class="ui-field" aria-label="比較元(BEFORE)の写真を選択"></select>
+                  <select id="compareBeforeSelect" class="ui-field text-[11px]" aria-label="比較元(BEFORE)の写真を選択"></select>
                   <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
                 </div>
-                <p id="compareFirstDate" class="text-xs font-bold text-charcoal tabular-nums"></p>
-                <p id="compareFirstNote" class="text-xs text-charcoal/65 truncate"></p>
+                <p id="compareFirstDate" class="text-[11px] font-bold text-charcoal tabular-nums"></p>
+                <p id="compareFirstNote" class="text-[11px] text-charcoal/65 truncate"></p>
               </div>
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
@@ -982,11 +984,11 @@
                   <span class="ui-chip ui-ss absolute top-2 left-2 bg-sage-600 text-white">NOW</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
-                  <select id="compareNowSelect" class="ui-field" aria-label="比較先(NOW)の写真を選択"></select>
+                  <select id="compareNowSelect" class="ui-field text-[11px]" aria-label="比較先(NOW)の写真を選択"></select>
                   <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
                 </div>
-                <p id="compareLatestDate" class="text-xs font-bold text-charcoal tabular-nums"></p>
-                <p id="compareLatestNote" class="text-xs text-charcoal/65 truncate"></p>
+                <p id="compareLatestDate" class="text-[11px] font-bold text-charcoal tabular-nums"></p>
+                <p id="compareLatestNote" class="text-[11px] text-charcoal/65 truncate"></p>
               </div>
             </div>
           </div>
@@ -1042,7 +1044,7 @@
               <div class="relative w-14 h-14 shrink-0">
                 <img id="formPhotoPreview" alt="選択した写真のプレビュー" class="w-full h-full rounded-xl object-cover" />
                 <button type="button" data-action="clearFormPhoto" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-charcoal/85 hover:bg-red-700 text-white flex items-center justify-center transition cursor-pointer" title="この写真を外す" aria-label="この写真を外す">
-                  <span data-icon="x" data-icon-class="ui-svg-md"></span>
+                  <span data-icon="x" data-icon-class="ui-svg-sm"></span>
                 </button>
               </div>
             </div>
@@ -1334,7 +1336,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-xs font-medium text-charcoal">定期作業</p>
-              <button type="button" data-action="clearBatchCalendarGrid" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+              <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
             </div>
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
           </div>
@@ -1406,7 +1408,7 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
-                <button type="button" data-action="clearAiImportInput" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+                <button type="button" data-action="clearAiImportInput" class="text-[11px] text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
               </div>
               <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
             </div>
@@ -1544,7 +1546,7 @@
 
     <!-- Bottom Caption & Compact Zoom Pill -->
     <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-6 flex flex-col items-center gap-2.5 z-20 pointer-events-none">
-      <p id="imageViewerCaption" tabindex="0" class="hidden px-3 py-1.5 rounded-lg bg-charcoal/75 backdrop-blur-md text-white/95 text-xs font-medium leading-relaxed w-fit max-w-[min(100%,28rem)] max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
+      <p id="imageViewerCaption" tabindex="0" class="hidden px-3 py-1.5 rounded-lg bg-charcoal/75 backdrop-blur-md text-white/95 text-[11px] font-medium leading-relaxed w-fit max-w-[min(100%,28rem)] max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-center pointer-events-auto"></p>
       <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill pointer-events-auto whitespace-nowrap">
         <button type="button" data-action="zoomOutImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
         <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-[3.25rem] h-8 px-1.5 rounded-full hover:bg-sage-50 hover:text-sage-700 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
@@ -1568,7 +1570,7 @@
 
       <div class="ui-modal-body space-y-5 text-xs">
         <div class="space-y-2">
-          <h3 class="text-xs font-bold text-charcoal/70">まとめて操作</h3>
+          <h3 class="text-[11px] font-bold text-charcoal/60">まとめて操作</h3>
           <div class="space-y-2">
             <button type="button" data-action="startBatchCare" class="ui-btn ui-lg w-full justify-start gap-2">
               <span data-icon="droplet-check" data-icon-class="text-sage-600"></span>
@@ -1586,7 +1588,7 @@
         </div>
 
         <div class="border-t border-stoneborder pt-4 space-y-2.5">
-          <h3 class="text-xs font-bold text-charcoal/70">データ管理</h3>
+          <h3 class="text-[11px] font-bold text-charcoal/60">データ管理</h3>
           <div id="settingsBackupStatusBox"></div>
           <div id="settingsProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
             保存データを読み込めなかったため、既存データの保護モードで表示しています。「インポート」からバックアップJSONを読み込むと復旧できます。
