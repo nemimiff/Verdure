@@ -66,9 +66,10 @@
       --shadow-float: 0 2px 8px rgba(47, 62, 70, 0.08), 0 8px 20px -4px rgba(47, 62, 70, 0.12);
     }
 
-    .ui-sm { --ui-h: 28px; --ui-fs: 11px; --ui-lh: 15px; --ui-px: 10px; --ui-icon: 12px; --ui-stroke: 1.6;  --ui-r: 0.5rem; }
-    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
-    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-stroke: 1.5;  --ui-r: 0.625rem; }
+    .ui-ss { --ui-h: 20px; --ui-fs: 10px; --ui-lh: 14px; --ui-px:  6px; --ui-icon: 12px; --ui-illust: 16px; --ui-stroke: 1.6; --ui-r: 0.375rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 11px; --ui-lh: 15px; --ui-px: 10px; --ui-icon: 14px; --ui-illust: 20px; --ui-stroke: 1.5; --ui-r: 0.5rem; }
+    .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-illust: 20px; --ui-stroke: 1.5; --ui-r: 0.625rem; }
+    .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-illust: 24px; --ui-stroke: 1.5; --ui-r: 0.625rem; }
 
     /* ボタン・タブ共通（デフォルト＝枠線なしの淡いニュートラル面） */
     .ui-btn {
@@ -105,10 +106,10 @@
       flex-shrink: 0;
     }
     .ui-btn .btn-illust {
-      width: calc(var(--ui-h) - 6px);
-      height: calc(var(--ui-h) - 6px);
-      margin-left: -3px;
-      margin-right: -3px;
+      width: var(--ui-illust);
+      height: var(--ui-illust);
+      margin-left: calc(var(--ui-illust) * -0.15);
+      margin-right: calc(var(--ui-illust) * -0.1);
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -146,11 +147,11 @@
       transform: scale(0.95);
     }
 
-    /* SVGサイズ定義4種（単独SVG・アイコン＋同一行ラベル共通トークン） */
-    .ui-svg-sm { --svg-size: 12px; --svg-illust: 16px; --svg-stroke: 1.6; --svg-gap: 0.25rem;  --svg-fs: 11px; --svg-lh: 15px; --svg-fw: 500; }
-    .ui-svg-md { --svg-size: 14px; --svg-illust: 20px; --svg-stroke: 1.5; --svg-gap: 0.25rem;  --svg-fs: 12px; --svg-lh: 16px; --svg-fw: 500; }
-    .ui-svg-lg { --svg-size: 16px; --svg-illust: 22px; --svg-stroke: 1.5; --svg-gap: 0.375rem; --svg-fs: 14px; --svg-lh: 20px; --svg-fw: 700; }
-    .ui-svg-xl { --svg-size: 20px; --svg-illust: 26px; --svg-stroke: 1.5; --svg-gap: 0.375rem; --svg-fs: 16px; --svg-lh: 22px; --svg-fw: 700; }
+    /* SVGサイズ定義4種（単独SVG・アイコン＋同一行ラベル・単独イラスト共通トークン） */
+    .ui-svg-sm { --svg-size: 12px; --svg-illust: 16px; --svg-stroke: 1.6; --svg-gap: 0.25rem;   --svg-fs: 11px; --svg-lh: 15px; --svg-fw: 500; }
+    .ui-svg-md { --svg-size: 14px; --svg-illust: 20px; --svg-stroke: 1.5; --svg-gap: 0.3125rem; --svg-fs: 13px; --svg-lh: 18px; --svg-fw: 500; }
+    .ui-svg-lg { --svg-size: 16px; --svg-illust: 24px; --svg-stroke: 1.5; --svg-gap: 0.375rem;  --svg-fs: 14px; --svg-lh: 20px; --svg-fw: 700; }
+    .ui-svg-xl { --svg-size: 20px; --svg-illust: 32px; --svg-stroke: 1.5; --svg-gap: 0.375rem;  --svg-fs: 16px; --svg-lh: 22px; --svg-fw: 700; }
 
     /* 単独SVGへ直接付与した場合の寸法制御（.ui-btn svg より後宣言で上書き可能） */
     svg.ui-svg-sm,
@@ -161,6 +162,20 @@
       height: var(--svg-size);
       stroke-width: var(--svg-stroke);
       flex-shrink: 0;
+    }
+
+    /* イラスト枠共通クラス（単独 .ui-illust.ui-svg-* / .ui-icon-label 内兼用） */
+    .ui-illust {
+      width: var(--svg-illust);
+      height: var(--svg-illust);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ui-illust svg {
+      width: 100%;
+      height: 100%;
     }
 
     /* SVG＋ラベル（同一行）共通クラス */
@@ -180,18 +195,8 @@
       flex-shrink: 0;
     }
     .ui-icon-label > .ui-illust {
-      width: var(--svg-illust);
-      height: var(--svg-illust);
-      margin-left: calc(var(--svg-illust) * -0.18);
-      margin-right: calc(var(--svg-illust) * -0.18);
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ui-icon-label > .ui-illust svg {
-      width: 100%;
-      height: 100%;
+      margin-left: calc(var(--svg-illust) * -0.15);
+      margin-right: calc(var(--svg-illust) * -0.1);
     }
 
     /* === ボタンカラーパターン（ミニマル・トーナル設計） === */
@@ -505,10 +510,10 @@
       flex-shrink: 0;
     }
     .ui-chip .chip-illust {
-      width: calc(var(--ui-h) - 6px);
-      height: calc(var(--ui-h) - 6px);
-      margin-left: -3px;
-      margin-right: -2px;
+      width: var(--ui-illust);
+      height: var(--ui-illust);
+      margin-left: calc(var(--ui-illust) * -0.15);
+      margin-right: calc(var(--ui-illust) * -0.1);
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -627,7 +632,7 @@
       <!-- 上段: モード表示・選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span id="batchModeLabel" class="ui-chip ui-sm font-bold bg-white/15 text-white shrink-0">一括ケア</span>
+          <span id="batchModeLabel" class="ui-chip ui-ss font-bold bg-white/15 text-white shrink-0">一括ケア</span>
           <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sage-600 text-xs font-bold shrink-0 tabular-nums" id="batchSelectedCount">0</span>
           <span class="text-xs sm:text-sm font-medium whitespace-nowrap">株を選択中</span>
           <button type="button" data-action="selectAllVisibleInBatch" class="ui-btn ui-sm ui-dark ml-1">
@@ -700,7 +705,7 @@
             <span data-icon="calendar" data-icon-class="text-sage-600"></span>
             <span id="calendarViewHeading" class="truncate">12月の定期作業</span>
           </h2>
-          <span id="calendarViewCurrentBadge" class="ui-chip ui-sm font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
+          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
@@ -750,7 +755,7 @@
       <div class="ui-modal-header">
         <div class="flex items-start justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div id="detailSvgBadge" class="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-sage-50 flex items-center justify-center shrink-0"></div>
+            <div id="detailSvgBadge" class="w-10 h-10 p-1 rounded-xl bg-sage-50 flex items-center justify-center shrink-0"></div>
             <div class="min-w-0 flex-1">
               <h2 id="detailPlantName" class="font-bold text-base sm:text-lg text-charcoal truncate leading-tight"></h2>
               <p id="detailDaysOwnedBadge" class="hidden text-[11px] text-charcoal/55 truncate mt-0.5 tabular-nums"></p>
@@ -762,8 +767,8 @@
         </div>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="ui-chip ui-sm font-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
-            <span id="detailStatusBadge" class="hidden ui-chip ui-sm font-bold shrink-0"></span>
+            <span class="ui-chip ui-ss font-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
+            <span id="detailStatusBadge" class="hidden ui-chip ui-ss font-bold shrink-0"></span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button type="button" id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新しい株を追加" aria-label="複製">
@@ -801,7 +806,7 @@
           <div id="growthLogFormBox" class="bg-canvas rounded-2xl p-3 sm:p-3.5 space-y-3">
             <!-- 1. 日付 -->
             <div id="newGrowthDateWrap">
-              <input type="date" id="newGrowthDateInput" aria-label="記録日" class="ui-field ui-lg ui-surface" />
+              <input type="date" id="newGrowthDateInput" aria-label="記録日" class="ui-field ui-md ui-surface" />
             </div>
 
             <!-- 2. カテゴリ -->
@@ -828,7 +833,7 @@
 
               <!-- 3. 写真 -->
               <div>
-                <label id="newGrowthPhotoLabelWrap" class="ui-btn ui-lg ui-dashed w-full">
+                <label id="newGrowthPhotoLabelWrap" class="ui-btn ui-md ui-dashed w-full">
                   <span data-icon="camera"></span>
                   <span id="newGrowthPhotoLabel">写真を追加（最大6枚）</span>
                   <input type="file" id="newGrowthPhotoInput" accept="image/*" multiple class="hidden" />
@@ -845,15 +850,15 @@
 
               <!-- 4. メモ -->
               <div>
-                <textarea id="newGrowthNoteInput" rows="2" aria-label="育成ログメモ" maxlength="1000" placeholder="メモ（例: 新葉展開、根張り良好など）" class="ui-field ui-lg ui-surface"></textarea>
+                <textarea id="newGrowthNoteInput" rows="2" aria-label="育成ログメモ" maxlength="1000" placeholder="メモ（例: 新葉展開、根張り良好など）" class="ui-field ui-md ui-surface"></textarea>
               </div>
 
               <!-- 5. 追加（編集）ボタン -->
               <div class="flex items-center justify-end gap-2 pt-0.5">
-                <button type="button" data-action="cancelEditGrowthLog" id="cancelEditGrowthLogBtn" class="hidden ui-btn ui-lg">
+                <button type="button" data-action="cancelEditGrowthLog" id="cancelEditGrowthLogBtn" class="hidden ui-btn ui-md">
                   キャンセル
                 </button>
-                <button type="button" data-action="addGrowthLogEntry" id="addGrowthLogBtn" class="ui-btn ui-lg ui-primary">
+                <button type="button" data-action="addGrowthLogEntry" id="addGrowthLogBtn" class="ui-btn ui-md ui-primary">
                   追加
                 </button>
               </div>
@@ -944,7 +949,7 @@
                 <span data-icon="calendar" data-icon-class="text-charcoal/65"></span>
                 <span>定期作業</span>
               </h3>
-              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-sm font-bold text-sage-700 bg-sage-100 tabular-nums"></span>
+              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss font-bold text-sage-700 bg-sage-100 tabular-nums"></span>
             </div>
             <div id="detailCalendarGrid" class="overflow-x-auto no-scrollbar"></div>
           </div>
@@ -956,13 +961,13 @@
                 <span data-icon="sparkles" data-icon-class="text-sage-600"></span>
                 <span>成長変化</span>
               </h3>
-              <span id="comparisonSpanBadge" class="ui-chip ui-sm font-medium bg-surface text-sage-700 tabular-nums"></span>
+              <span id="comparisonSpanBadge" class="ui-chip ui-ss font-medium bg-surface text-sage-700 tabular-nums"></span>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareFirstImg" alt="比較元の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-sm absolute top-2 left-2 bg-charcoal/70 text-white">BEFORE</span>
+                  <span class="ui-chip ui-ss absolute top-2 left-2 bg-charcoal/70 text-white">BEFORE</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
                   <select id="compareBeforeSelect" class="ui-field" aria-label="比較元(BEFORE)の写真を選択"></select>
@@ -974,7 +979,7 @@
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareLatestImg" alt="比較先の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-sm absolute top-2 left-2 bg-sage-600 text-white">NOW</span>
+                  <span class="ui-chip ui-ss absolute top-2 left-2 bg-sage-600 text-white">NOW</span>
                 </div>
                 <div class="ui-select-wrap ui-sm mb-1.5">
                   <select id="compareNowSelect" class="ui-field" aria-label="比較先(NOW)の写真を選択"></select>
@@ -1384,7 +1389,7 @@
                 <label for="aiExportTextarea" class="text-xs font-medium text-charcoal">コピーされるテキスト</label>
                 <span id="aiExportCharCount" class="text-[11px] text-charcoal/55 tabular-nums"></span>
               </div>
-              <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-lg text-[11px] font-mono leading-relaxed"></textarea>
+              <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
             </div>
           </div>
 
@@ -1403,7 +1408,7 @@
                 <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
                 <button type="button" data-action="clearAiImportInput" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
               </div>
-              <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-lg text-[11px] font-mono leading-relaxed"></textarea>
+              <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
             </div>
 
             <div class="bg-canvas rounded-2xl p-3 space-y-1">
@@ -1496,8 +1501,8 @@
         <p id="confirmMessage" class="text-xs text-charcoal/75 leading-relaxed"></p>
       </div>
       <div class="ui-modal-footer flex items-center justify-end gap-2">
-        <button type="button" id="confirmCancelBtn" class="ui-btn ui-lg">キャンセル</button>
-        <button type="button" id="confirmOkBtn" class="ui-btn ui-lg ui-primary">実行</button>
+        <button type="button" id="confirmCancelBtn" class="ui-btn ui-md">キャンセル</button>
+        <button type="button" id="confirmOkBtn" class="ui-btn ui-md ui-primary">実行</button>
       </div>
     </div>
   </dialog>

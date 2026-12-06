@@ -474,9 +474,9 @@ function renderSettingsBackupStatus() {
   );
   titleRow.appendChild(left);
   if (status.shouldRemind) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-sm font-bold bg-terracotta/15 text-terracotta shrink-0', 'エクスポート推奨'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta shrink-0', 'エクスポート推奨'));
   } else if (status.hasUnsavedChanges) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-sm font-medium bg-terracotta/10 text-terracotta shrink-0', '未エクスポートの変更あり'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-terracotta/10 text-terracotta shrink-0', '未エクスポートの変更あり'));
   }
 
   const exportDateText = status.lastExportedAt
@@ -1355,7 +1355,7 @@ function createPlantCard(plant) {
   const body = createElement('div', 'bg-sage-50 px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
 
   // 1行目: [品種SVGアイコン] 植物名
-  const titleRow = createElement('div', 'ui-icon-label ui-svg-lg flex text-charcoal cursor-pointer');
+  const titleRow = createElement('div', 'ui-icon-label ui-svg-md flex text-charcoal cursor-pointer');
   titleRow.addEventListener('click', event => {
     event.stopPropagation();
     if (appState.batchMode) {
@@ -2214,10 +2214,10 @@ function populateDetailModal(plantId) {
   if (statusEl) {
     if (stKey !== 'normal') {
       const stInfo = PLANT_STATUSES[stKey];
-      statusEl.className = `ui-chip ui-sm font-bold shrink-0 ${stInfo.badgeClass}`;
+      statusEl.className = `ui-chip ui-ss font-bold shrink-0 ${stInfo.badgeClass}`;
       statusEl.textContent = stInfo.label;
     } else {
-      statusEl.className = 'hidden ui-chip ui-sm font-bold shrink-0';
+      statusEl.className = 'hidden ui-chip ui-ss font-bold shrink-0';
       statusEl.textContent = '';
     }
   }
@@ -2393,13 +2393,13 @@ function populateDetailModal(plantId) {
     // Left: Date (M/D)
     const dateCol = createElement(
       'div',
-      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-1.5 pr-2 text-right tabular-nums',
+      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
       shortDate
     );
 
     // Center: Dot & Vertical Line
     const axisCol = createElement('div', 'flex flex-col items-center shrink-0');
-    axisCol.appendChild(createElement('span', 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[9px] shrink-0 z-10'));
+    axisCol.appendChild(createElement('span', 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[5px] shrink-0 z-10'));
     if (!isYearLast) {
       axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
     }
@@ -2407,7 +2407,7 @@ function populateDetailModal(plantId) {
     // Right: Content
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : 'pb-5'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const tagBadge = createElement('span', `ui-chip ui-sm font-bold ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-ss font-bold ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'chip-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
@@ -2598,7 +2598,7 @@ function renderGrowthTagButtons() {
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(isActive));
     btn.addEventListener('click', () => selectGrowthLogTag(key));
-    const iconWrap = createElement('div', 'w-7 h-7 sm:w-8 sm:h-8 shrink-0');
+    const iconWrap = createElement('div', 'ui-illust ui-svg-xl');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[key] || LOG_TAG_SVGS.growth);
     btn.append(
       iconWrap,
@@ -2687,7 +2687,7 @@ function updateGrowthTagFormUI() {
     soilLabel.htmlFor = 'growthRepotSoilSelect';
     dynamicBox.appendChild(soilLabel);
 
-    const selectWrap = createElement('div', 'ui-select-wrap ui-lg');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
     const select = createElement('select', 'ui-field');
     select.id = 'growthRepotSoilSelect';
     const emptyOpt = createElement('option', '', '-- 未設定 --');
@@ -2705,7 +2705,7 @@ function updateGrowthTagFormUI() {
     select.appendChild(customOpt);
     select.value = currentSoil && soilOptions.includes(currentSoil) ? currentSoil : '';
 
-    const customInput = createElement('input', 'hidden ui-field ui-lg mt-1.5');
+    const customInput = createElement('input', 'hidden ui-field ui-md mt-1.5');
     customInput.type = 'text';
     customInput.id = 'growthRepotSoilInput';
     customInput.maxLength = 300;
@@ -2740,7 +2740,7 @@ function updateGrowthTagFormUI() {
     moveLabel.htmlFor = 'growthMoveLocationSelect';
     dynamicBox.appendChild(moveLabel);
 
-    const selectWrap = createElement('div', 'ui-select-wrap ui-lg');
+    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
     const select = createElement('select', 'ui-field');
     select.id = 'growthMoveLocationSelect';
     const emptyOpt = createElement('option', '', '-- 移動先を選択 --');
@@ -2758,7 +2758,7 @@ function updateGrowthTagFormUI() {
     select.appendChild(customOpt);
     select.value = currentLoc !== '未設定' && locOptions.includes(currentLoc) ? currentLoc : '';
 
-    const customInput = createElement('input', 'hidden ui-field ui-lg mt-1.5');
+    const customInput = createElement('input', 'hidden ui-field ui-md mt-1.5');
     customInput.type = 'text';
     customInput.id = 'growthMoveLocationInput';
     customInput.maxLength = 200;
@@ -3217,7 +3217,7 @@ function renderTimelineView() {
     // Left: Date (M/D — 同日2件目以降は省略)
     const dateCol = createElement(
       'div',
-      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-1.5 pr-2 text-right tabular-nums',
+      'w-11 sm:w-12 shrink-0 text-xs font-medium text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
       isSameDate ? '' : shortDate
     );
 
@@ -3226,8 +3226,8 @@ function renderTimelineView() {
     axisCol.appendChild(createElement(
       'span',
       isSameDate
-        ? 'w-2 h-2 rounded-full bg-sage-200 ring-4 ring-surface mt-2.5 shrink-0 z-10'
-        : 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[9px] shrink-0 z-10'
+        ? 'w-2 h-2 rounded-full bg-sage-200 ring-4 ring-surface mt-1.5 shrink-0 z-10'
+        : 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-[5px] shrink-0 z-10'
     ));
     if (!isMonthLast) {
       axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
@@ -3237,7 +3237,7 @@ function renderTimelineView() {
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
-    const plantBtn = createElement('button', 'ui-icon-label ui-svg-lg text-charcoal text-left group cursor-pointer');
+    const plantBtn = createElement('button', 'ui-icon-label ui-svg-md font-bold text-charcoal text-left group cursor-pointer');
     plantBtn.type = 'button';
     plantBtn.title = `「${plant.name}」の詳細を開く`;
     plantBtn.addEventListener('click', () => {
@@ -3252,7 +3252,7 @@ function renderTimelineView() {
     );
 
     const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
-    const tagBadge = createElement('span', `ui-chip ui-sm font-bold shrink-0 ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-ss font-bold shrink-0 ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'chip-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
@@ -3426,7 +3426,7 @@ function renderCalendarView() {
 
     const section = createElement('section', 'bg-canvas rounded-2xl p-3.5 sm:p-4 space-y-2.5');
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const left = createElement('h3', 'ui-icon-label ui-svg-lg text-charcoal');
+    const left = createElement('h3', 'ui-icon-label ui-svg-md font-bold text-charcoal');
     const iconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
     left.append(
@@ -3435,7 +3435,7 @@ function renderCalendarView() {
     );
     headerRow.append(
       left,
-      createElement('span', 'ui-chip ui-sm font-bold bg-surface text-charcoal/70 tabular-nums shrink-0', `${matched.length}株`)
+      createElement('span', 'ui-chip ui-ss font-bold bg-surface text-charcoal/70 tabular-nums shrink-0', `${matched.length}株`)
     );
     section.appendChild(headerRow);
 
@@ -3462,7 +3462,7 @@ function renderCalendarView() {
           thumb.decoding = 'async';
           card.appendChild(thumb);
         } else {
-          const thumbWrap = createElement('div', 'w-10 h-10 rounded-lg bg-sage-50 flex items-center justify-center shrink-0 p-1.5');
+          const thumbWrap = createElement('div', 'w-10 h-10 rounded-lg bg-sage-50 flex items-center justify-center shrink-0 p-1');
           appendBotanicalSvg(thumbWrap, svgInfo.svg);
           card.appendChild(thumbWrap);
         }
@@ -3577,9 +3577,9 @@ function renderSummaryView() {
   );
   backupTitleRow.appendChild(backupTitle);
   if (backupStatus.shouldRemind) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-sm font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-bold bg-terracotta/15 text-terracotta', 'エクスポート推奨'));
   } else if (backupStatus.hasUnsavedChanges) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-sm font-medium bg-terracotta/10 text-terracotta', '未エクスポートの変更あり'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss font-medium bg-terracotta/10 text-terracotta', '未エクスポートの変更あり'));
   }
   const exportDateText = backupStatus.lastExportedAt
     ? `最終JSONエクスポート: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
@@ -4333,7 +4333,7 @@ function renderAiImportPreview(plan) {
       const titleRow = createElement('div', 'flex items-center justify-between gap-2');
       titleRow.append(
         createElement('p', 'text-xs font-bold text-charcoal truncate', upd.plantName),
-        createElement('span', 'ui-chip ui-sm font-bold bg-sage-100 text-sage-800 shrink-0 tabular-nums', `${upd.changes.length}項目`)
+        createElement('span', 'ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0 tabular-nums', `${upd.changes.length}項目`)
       );
       card.appendChild(titleRow);
 
@@ -4653,7 +4653,7 @@ function renderSvgSelector() {
     button.type = 'button';
     button.setAttribute('aria-pressed', String(active));
     button.addEventListener('click', () => selectFormSvg(key));
-    const illustration = createElement('div', 'w-9 h-9');
+    const illustration = createElement('div', 'ui-illust ui-svg-xl');
     appendBotanicalSvg(illustration, item.svg);
     button.append(illustration, createElement('span', 'text-[11px] font-medium text-center leading-tight whitespace-nowrap', item.label));
     return button;
@@ -5920,8 +5920,8 @@ function openConfirmDialog(title, message, onConfirm, { confirmLabel = '実行',
   const okBtn = document.getElementById('confirmOkBtn');
   okBtn.textContent = confirmLabel;
   okBtn.className = danger
-    ? 'ui-btn ui-lg !bg-red-700 hover:!bg-red-800 !text-white'
-    : 'ui-btn ui-lg ui-primary';
+    ? 'ui-btn ui-md !bg-red-700 hover:!bg-red-800 !text-white'
+    : 'ui-btn ui-md ui-primary';
   const controller = new AbortController();
 
   const cleanup = () => {
