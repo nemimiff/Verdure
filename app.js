@@ -467,9 +467,9 @@ function renderSettingsBackupStatus() {
     `rounded-2xl p-3 space-y-1.5 ${status.shouldRemind ? 'bg-terracotta/10' : 'bg-canvas'}`
   );
   const titleRow = createElement('div', 'flex items-center justify-between flex-wrap gap-2');
-  const left = createElement('div', 'ui-icon-label ui-svg-md font-bold text-charcoal');
+  const left = createElement('div', status.shouldRemind ? 'ui-section-heading is-strong is-alert' : 'ui-section-heading is-strong');
   left.append(
-    createLucideIcon('download', status.shouldRemind ? 'text-terracotta' : 'text-sage-600'),
+    createLucideIcon('download'),
     createElement('span', '', 'バックアップ状況')
   );
   titleRow.appendChild(left);
@@ -972,7 +972,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
       saveUIPrefs();
       renderApp();
     });
-    const svgWrap = createElement('span', 'btn-illust');
+    const svgWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(svgWrap, info.svg);
     btn.appendChild(svgWrap);
     if (showLabel) {
@@ -1355,7 +1355,7 @@ function createPlantCard(plant) {
   const body = createElement('div', 'bg-sage-50 px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
 
   // 1行目: [品種SVGアイコン] 植物名
-  const titleRow = createElement('div', 'flex items-center gap-0.5 min-w-0 cursor-pointer');
+  const titleRow = createElement('div', 'ui-plant-title');
   titleRow.addEventListener('click', event => {
     event.stopPropagation();
     if (appState.batchMode) {
@@ -1364,10 +1364,10 @@ function createPlantCard(plant) {
     }
     openDetailModal(plant.id);
   });
-  const titleSvg = createElement('span', 'w-4 h-4 sm:w-[18px] sm:h-[18px] -ml-0.5 shrink-0 inline-flex items-center justify-center');
+  const titleSvg = createElement('span', 'ui-illust');
   titleSvg.title = svgInfo.label;
   appendBotanicalSvg(titleSvg, svgInfo.svg);
-  const name = createElement('h3', 'font-medium text-[13px] sm:text-sm text-charcoal group-hover:text-sage-700 transition truncate leading-snug min-w-0', plant.name);
+  const name = createElement('h3', 'group-hover:text-sage-700 transition truncate min-w-0', plant.name);
   titleRow.append(titleSvg, name);
   body.appendChild(titleRow);
 
@@ -1828,7 +1828,7 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
   if (titleEl) {
     const iconName = mode === 'location' ? 'map-pin' : (mode === 'calendar' ? 'calendar' : 'ai-sparkle');
     const existingSvg = titleEl.querySelector('svg');
-    const nextIcon = createLucideIcon(iconName, 'text-sage-600');
+    const nextIcon = createLucideIcon(iconName);
     if (existingSvg) existingSvg.replaceWith(nextIcon);
     else titleEl.prepend(nextIcon);
   }
@@ -2051,18 +2051,8 @@ function switchDetailTab(tab) {
 
   const logBtn = document.getElementById('detailTabBtnLog');
   const infoBtn = document.getElementById('detailTabBtnInfo');
-  if (logBtn) {
-    logBtn.setAttribute('aria-selected', String(isLog));
-    logBtn.className = `ui-icon-label ui-svg-md px-3.5 py-2.5 transition cursor-pointer border-b-2 ${
-      isLog ? 'font-bold border-sage-600 text-sage-800' : 'border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
-  }
-  if (infoBtn) {
-    infoBtn.setAttribute('aria-selected', String(!isLog));
-    infoBtn.className = `ui-icon-label ui-svg-md px-3.5 py-2.5 transition cursor-pointer border-b-2 ${
-      !isLog ? 'font-bold border-sage-600 text-sage-800' : 'border-transparent text-charcoal/55 hover:text-charcoal'
-    }`;
-  }
+  if (logBtn) logBtn.setAttribute('aria-selected', String(isLog));
+  if (infoBtn) infoBtn.setAttribute('aria-selected', String(!isLog));
 }
 
 function openDetailModal(plantId, initialTab = 'log') {
@@ -2358,8 +2348,8 @@ function populateDetailModal(plantId) {
 
   if (reversed.length === 0) {
     const emptyBox = createElement('div', 'py-8 px-4 text-center bg-canvas rounded-2xl space-y-2');
-    const emptyIcon = createElement('div', 'w-10 h-10 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('images', 'w-5 h-5', '1.5'));
+    const emptyIcon = createElement('div', 'ui-empty-icon');
+    emptyIcon.appendChild(createLucideIcon('images'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', 'まだ育成ログがありません'),
@@ -2408,7 +2398,7 @@ function populateDetailModal(plantId) {
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : 'pb-5'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
     const tagBadge = createElement('span', `ui-chip ui-ss font-bold ${tagInfo.badgeClass}`);
-    const tagIconWrap = createElement('span', 'chip-illust');
+    const tagIconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
@@ -2464,15 +2454,15 @@ function populateDetailModal(plantId) {
 function renderPhotoPreviewList(listEl, photos, onRemove) {
   listEl.replaceChildren();
   photos.forEach((src, idx) => {
-    const wrap = createElement('div', 'relative w-14 h-14 shrink-0');
-    const img = createElement('img', 'w-full h-full rounded-xl object-cover');
+    const wrap = createElement('div', 'ui-photo-thumb');
+    const img = createElement('img', '');
     img.src = src;
     img.alt = `選択した写真 ${idx + 1}`;
-    const removeBtn = createElement('button', 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-charcoal/85 hover:bg-red-700 text-white flex items-center justify-center transition cursor-pointer');
+    const removeBtn = createElement('button', 'ui-photo-thumb-remove');
     removeBtn.type = 'button';
     removeBtn.title = 'この写真を外す';
     removeBtn.setAttribute('aria-label', 'この写真を外す');
-    removeBtn.appendChild(createLucideIcon('x', 'ui-svg-sm'));
+    removeBtn.appendChild(createLucideIcon('x'));
     removeBtn.addEventListener('click', () => onRemove(idx));
     wrap.append(img, removeBtn);
     listEl.appendChild(wrap);
@@ -2589,20 +2579,15 @@ function renderGrowthTagButtons() {
 
   Object.entries(LOG_TAGS).forEach(([key, info]) => {
     const isActive = activeTag === key;
-    const btn = createElement(
-      'button',
-      `p-1.5 sm:p-2 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
-        isActive ? 'bg-sage-100 text-sage-800' : 'bg-surface hover:bg-sage-50/70 text-charcoal'
-      }`
-    );
+    const btn = createElement('button', 'ui-select-tile');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(isActive));
     btn.addEventListener('click', () => selectGrowthLogTag(key));
-    const iconWrap = createElement('div', 'w-7 h-7 sm:w-8 sm:h-8 shrink-0');
+    const iconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[key] || LOG_TAG_SVGS.growth);
     btn.append(
       iconWrap,
-      createElement('span', 'text-[10px] font-medium text-charcoal text-center leading-tight whitespace-nowrap', info.label)
+      createElement('span', '', info.label)
     );
     container.appendChild(btn);
   });
@@ -3145,8 +3130,8 @@ function renderTimelineView() {
     appState.timelineGalleryItems = [];
     loadMoreWrap?.classList.add('hidden');
     const emptyBox = createElement('div', 'py-10 px-4 text-center bg-canvas rounded-2xl space-y-2.5');
-    const emptyIcon = createElement('div', 'w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('clock', 'w-6 h-6', '1.5'));
+    const emptyIcon = createElement('div', 'ui-empty-icon');
+    emptyIcon.appendChild(createLucideIcon('clock'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', allEntries.length === 0 ? 'まだ育成ログがありません' : '条件に一致する育成ログがありません'),
@@ -3237,7 +3222,7 @@ function renderTimelineView() {
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
-    const plantBtn = createElement('button', 'ui-icon-label ui-svg-md font-bold text-charcoal text-left group cursor-pointer');
+    const plantBtn = createElement('button', 'ui-section-heading is-strong text-left group cursor-pointer');
     plantBtn.type = 'button';
     plantBtn.title = `「${plant.name}」の詳細を開く`;
     plantBtn.addEventListener('click', () => {
@@ -3253,7 +3238,7 @@ function renderTimelineView() {
 
     const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
     const tagBadge = createElement('span', `ui-chip ui-ss font-bold shrink-0 ${tagInfo.badgeClass}`);
-    const tagIconWrap = createElement('span', 'chip-illust');
+    const tagIconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
@@ -3331,11 +3316,6 @@ function switchMainView(view) {
   document.querySelectorAll('#bottomNavBar [data-view]').forEach(btn => {
     const active = btn.dataset.view === nextView;
     btn.setAttribute('aria-current', active ? 'page' : 'false');
-    btn.className = `w-[3.75rem] sm:w-[6.25rem] py-1.5 sm:py-0 sm:h-10 rounded-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs leading-none whitespace-nowrap transition cursor-pointer ${
-      active
-        ? 'font-bold bg-sage-100 text-sage-800'
-        : 'font-medium text-charcoal/65 hover:text-charcoal hover:bg-canvas'
-    }`;
   });
 
   if (nextView === 'calendar') {
@@ -3403,8 +3383,8 @@ function renderCalendarView() {
 
   if (appState.plants.length === 0) {
     const emptyBox = createElement('div', 'bg-canvas rounded-2xl p-8 text-center space-y-2.5');
-    const emptyIcon = createElement('div', 'w-12 h-12 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto');
-    emptyIcon.appendChild(createLucideIcon('calendar', 'w-6 h-6', '1.5'));
+    const emptyIcon = createElement('div', 'ui-empty-icon');
+    emptyIcon.appendChild(createLucideIcon('calendar'));
     emptyBox.append(
       emptyIcon,
       createElement('p', 'text-xs font-bold text-charcoal', 'まだ株が追加されていません'),
@@ -3426,7 +3406,7 @@ function renderCalendarView() {
 
     const section = createElement('section', 'bg-canvas rounded-2xl p-3.5 sm:p-4 space-y-2.5');
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const left = createElement('h3', 'ui-icon-label ui-svg-md sm:text-sm font-bold text-charcoal');
+    const left = createElement('h3', 'ui-section-heading is-strong');
     const iconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
     left.append(
@@ -3462,7 +3442,7 @@ function renderCalendarView() {
           thumb.decoding = 'async';
           card.appendChild(thumb);
         } else {
-          const thumbWrap = createElement('div', 'w-10 h-10 rounded-lg bg-sage-50 flex items-center justify-center shrink-0 p-1.5');
+          const thumbWrap = createElement('div', 'ui-plant-avatar');
           appendBotanicalSvg(thumbWrap, svgInfo.svg);
           card.appendChild(thumbWrap);
         }
@@ -3570,9 +3550,9 @@ function renderSummaryView() {
   );
   const backupInfo = createElement('div', 'space-y-1 min-w-0');
   const backupTitleRow = createElement('div', 'flex items-center flex-wrap gap-2');
-  const backupTitle = createElement('div', 'ui-icon-label ui-svg-md font-bold text-charcoal');
+  const backupTitle = createElement('div', backupStatus.shouldRemind ? 'ui-section-heading is-strong is-alert' : 'ui-section-heading is-strong');
   backupTitle.append(
-    createLucideIcon('download', backupStatus.shouldRemind ? 'text-terracotta' : 'text-sage-600'),
+    createLucideIcon('download'),
     createElement('span', '', 'バックアップ状況')
   );
   backupTitleRow.appendChild(backupTitle);
@@ -4647,15 +4627,13 @@ function renderSvgSelector() {
   const grid = document.getElementById('svgSelectorGrid');
   const buttons = Object.entries(BOTANICAL_SVGS).map(([key, item]) => {
     const active = appState.selectedFormSvgType === key;
-    const button = createElement('button', `p-2 rounded-xl flex flex-col items-center gap-1 transition cursor-pointer ${
-      active ? 'bg-sage-100 text-sage-800' : 'bg-canvas hover:bg-sage-50 text-charcoal'
-    }`);
+    const button = createElement('button', 'ui-select-tile is-canvas');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(active));
     button.addEventListener('click', () => selectFormSvg(key));
-    const illustration = createElement('div', 'w-9 h-9');
+    const illustration = createElement('span', 'ui-illust');
     appendBotanicalSvg(illustration, item.svg);
-    button.append(illustration, createElement('span', 'text-[10px] font-medium text-center leading-tight whitespace-nowrap', item.label));
+    button.append(illustration, createElement('span', '', item.label));
     return button;
   });
   grid.replaceChildren(...buttons);
@@ -4680,14 +4658,13 @@ function renderFormMaterialAutoLogGrid(selectedCodes = []) {
     cb.name = 'materialAutoLog';
     cb.checked = isChecked;
     cb.className = 'sr-only';
-    const iconSlot = createElement('span', isChecked ? 'inline-flex items-center' : 'hidden');
-    iconSlot.appendChild(createLucideIcon('check', 'text-white'));
+    const checkIcon = createLucideIcon('check', isChecked ? 'text-white' : 'hidden text-white');
     cb.addEventListener('change', () => {
       const active = cb.checked;
       label.className = active ? 'ui-btn ui-sm ui-primary select-none' : 'ui-btn ui-sm select-none';
-      iconSlot.className = active ? 'inline-flex items-center' : 'hidden';
+      checkIcon.classList.toggle('hidden', !active);
     });
-    label.append(cb, iconSlot, createElement('span', '', def.label));
+    label.append(cb, checkIcon, createElement('span', '', def.label));
     grid.appendChild(label);
   });
 }
@@ -4867,7 +4844,7 @@ function openDuplicatePlantFormModal(sourcePlantId) {
 function setPlantFormTitle(iconName, title) {
   const heading = document.getElementById('formModalTitle');
   heading.replaceChildren(
-    createLucideIcon(iconName, 'text-sage-600'),
+    createLucideIcon(iconName),
     createElement('span', 'truncate', title)
   );
 }
