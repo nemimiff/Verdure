@@ -2250,14 +2250,16 @@ function getPlantPhotoGallery(plant) {
   logs.forEach(entry => {
     const photos = getLogPhotos(entry);
     if (!photos.length) return;
-    const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
+    const tagKey = LOG_TAGS[entry.tag] ? entry.tag : 'growth';
+    const tagInfo = LOG_TAGS[tagKey];
     photos.forEach((src, photoIdx) => {
       const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
       items.push({
         src,
-        caption: `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim(),
+        caption: `${entry.date || ''}${suffix} ${entry.note || ''}`.trim(),
         date: entry.date || '',
         note: entry.note || '',
+        tagKey,
         tagLabel: tagInfo.label,
         logId: entry.id,
         photoIdx,
@@ -2281,8 +2283,8 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   const nowCaption = `NOW ${now.caption}`.trim();
 
   appState.compareGalleryItems = [
-    { ...before, caption: beforeCaption },
-    { ...now, caption: nowCaption }
+    { ...before, prefix: 'BEFORE', caption: beforeCaption },
+    { ...now, prefix: 'NOW', caption: nowCaption }
   ];
 
   const firstImg = document.getElementById('compareFirstImg');
@@ -2292,7 +2294,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   firstImg.dataset.galleryScope = 'compare';
   firstImg.dataset.photoIndex = '0';
   document.getElementById('compareFirstDate').textContent = before.date || '日付未設定';
-  document.getElementById('compareFirstNote').textContent = before.note || `[${before.tagLabel}]`;
+  document.getElementById('compareFirstNote').textContent = before.note || before.tagLabel;
 
   const latestImg = document.getElementById('compareLatestImg');
   latestImg.src = now.src;
@@ -2301,7 +2303,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   latestImg.dataset.galleryScope = 'compare';
   latestImg.dataset.photoIndex = '1';
   document.getElementById('compareLatestDate').textContent = now.date || '日付未設定';
-  document.getElementById('compareLatestNote').textContent = now.note || `[${now.tagLabel}]`;
+  document.getElementById('compareLatestNote').textContent = now.note || now.tagLabel;
 
   const diffDays = (before.date && now.date) ? calcDaysBetween(before.date, now.date) : null;
   let spanText = '成長変化の比較';
@@ -2375,7 +2377,10 @@ function renderDetailLogFilterBar(plant, logs) {
     const btn = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
+    const tagIconWrap = createElement('span', 'ui-illust');
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     btn.append(
+      tagIconWrap,
       createElement('span', '', info.label),
       createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
     );
@@ -2399,10 +2404,10 @@ function populateDetailModal(plantId) {
   if (statusEl) {
     if (stKey !== 'normal') {
       const stInfo = PLANT_STATUSES[stKey];
-      statusEl.className = `ui-chip ui-ss shrink-0 ${stInfo.badgeClass}`;
+      statusEl.className = `ui-chip ui-xs is-medium shrink-0 ${stInfo.badgeClass}`;
       statusEl.textContent = stInfo.label;
     } else {
-      statusEl.className = 'hidden ui-chip ui-ss shrink-0';
+      statusEl.className = 'hidden ui-chip ui-xs is-medium shrink-0';
       statusEl.textContent = '';
     }
   }
@@ -2470,7 +2475,7 @@ function populateDetailModal(plantId) {
       galleryItems.forEach((item, idx) => {
         const suffix = item.photoCount > 1 ? ` (${item.photoIdx + 1}/${item.photoCount})` : '';
         const noteSnippet = item.note ? ` ${item.note.slice(0, 12)}` : '';
-        const opt = createElement('option', '', `${item.date || '日付未設定'}${suffix} [${item.tagLabel}]${noteSnippet}`);
+        const opt = createElement('option', '', `${item.date || '日付未設定'}${suffix}・${item.tagLabel}${noteSnippet}`);
         opt.value = String(idx);
         sel.appendChild(opt);
       });
@@ -2525,7 +2530,8 @@ function populateDetailModal(plantId) {
   let lastYear = null;
   reversed.forEach((entry, idx) => {
     const isLast = idx === reversed.length - 1;
-    const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
+    const tagKey = LOG_TAGS[entry.tag] ? entry.tag : 'growth';
+    const tagInfo = LOG_TAGS[tagKey];
 
     const dateStr = entry.date || '';
     const parts = dateStr.split('-');
@@ -2560,9 +2566,9 @@ function populateDetailModal(plantId) {
     // Right: Content
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : 'pb-5'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const tagBadge = createElement('span', `ui-chip ui-xs ${tagInfo.badgeClass}`);
+    const tagBadge = createElement('span', `ui-chip ui-xs is-medium ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'ui-illust');
-    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
     const controlsWrap = createElement('div', 'flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0');
@@ -2603,7 +2609,8 @@ function populateDetailModal(plantId) {
         image.dataset.plantId = plant.id;
         image.dataset.photoIndex = String(basePhotoIdx + photoIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
-        image.dataset.caption = `${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
+        image.dataset.tagKey = tagKey;
+        image.dataset.caption = `${entry.date || ''}${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
       });
       contentCol.appendChild(imgWrap);
@@ -2782,7 +2789,10 @@ function renderTimelineFilterControls(allEntries) {
       renderTimelineView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+    const tagIconWrap = createElement('span', 'ui-illust');
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     btn.append(
+      tagIconWrap,
       createElement('span', '', info.label),
       createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
     );
@@ -2844,12 +2854,18 @@ function renderTimelineView() {
   filtered.forEach((item) => {
     if (item.photos.length === 0) return;
     timelineStartMap.set(item, timelineGallery.length);
-    const tagInfo = LOG_TAGS[item.entry.tag] || LOG_TAGS.growth;
+    const tagKey = LOG_TAGS[item.entry.tag] ? item.entry.tag : 'growth';
     item.photos.forEach((src, photoIdx) => {
       const suffix = item.photos.length > 1 ? ` (${photoIdx + 1}/${item.photos.length})` : '';
       timelineGallery.push({
         src,
-        caption: `${item.plant.name} / ${item.entry.date || ''} [${tagInfo.label}]${suffix} ${item.entry.note || ''}`.trim()
+        plantName: item.plant.name,
+        date: item.entry.date || '',
+        tagKey,
+        note: item.entry.note || '',
+        photoIdx,
+        photoCount: item.photos.length,
+        caption: `${item.plant.name} / ${item.entry.date || ''}${suffix} ${item.entry.note || ''}`.trim()
       });
     });
   });
@@ -2922,10 +2938,11 @@ function renderTimelineView() {
       createElement('span', 'group-hover:text-sage-600 transition truncate', plant.name)
     );
 
-    const tagInfo = LOG_TAGS[entry.tag] || LOG_TAGS.growth;
-    const tagBadge = createElement('span', `ui-chip ui-xs shrink-0 ${tagInfo.badgeClass}`);
+    const tagKey = LOG_TAGS[entry.tag] ? entry.tag : 'growth';
+    const tagInfo = LOG_TAGS[tagKey];
+    const tagBadge = createElement('span', `ui-chip ui-xs is-medium shrink-0 ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'ui-illust');
-    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[entry.tag] || LOG_TAG_SVGS.growth);
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
     headerRow.append(plantBtn, tagBadge);
@@ -2948,7 +2965,8 @@ function renderTimelineView() {
         image.dataset.galleryScope = 'timeline';
         image.dataset.photoIndex = String(timelineBaseIdx + photoIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
-        image.dataset.caption = `${plant.name} / ${entry.date || ''} [${tagInfo.label}]${suffix} ${entry.note || ''}`.trim();
+        image.dataset.tagKey = tagKey;
+        image.dataset.caption = `${plant.name} / ${entry.date || ''}${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
       });
       contentCol.appendChild(imgWrap);
@@ -3360,12 +3378,12 @@ function renderSummaryView() {
   container.appendChild(calSec);
 
   // 4. 種類別・置き場所別内訳
-  const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3');
+  const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4');
 
   const typeCounts = getSvgTypeCounts();
-  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
+  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-3.5');
   typeBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '種類別の内訳'));
-  const typeList = createElement('div', 'space-y-2');
+  const typeList = createElement('div', 'space-y-3');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
   if (typeEntries.length === 0) {
     typeList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
@@ -3373,7 +3391,7 @@ function renderSummaryView() {
     typeEntries.forEach(([key, info]) => {
       const cnt = typeCounts.get(key) || 0;
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
-      const row = createElement('div', 'space-y-1');
+      const row = createElement('div', 'space-y-1.5');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
       const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
       const svgWrap = createElement('span', 'ui-illust');
@@ -3391,15 +3409,15 @@ function renderSummaryView() {
   typeBox.appendChild(typeList);
 
   const locCounts = Array.from(getLocationCounts().entries()).sort((a, b) => b[1] - a[1]);
-  const locBox = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
+  const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-3.5');
   locBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '置き場所別の内訳'));
-  const locList = createElement('div', 'space-y-2');
+  const locList = createElement('div', 'space-y-3');
   if (locCounts.length === 0) {
     locList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
   } else {
     locCounts.forEach(([loc, cnt]) => {
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
-      const row = createElement('div', 'space-y-1');
+      const row = createElement('div', 'space-y-1.5');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
       const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
       left.append(
@@ -5666,13 +5684,42 @@ function updateViewerChrome(idx, force = false) {
   const total = imageViewerState.items.length;
 
   if (captionEl) {
-    if (item?.caption) {
-      captionEl.textContent = item.caption;
-      captionEl.classList.remove('hidden');
-    } else {
-      captionEl.textContent = '';
-      captionEl.classList.add('hidden');
+    captionEl.replaceChildren();
+    let hasContent = false;
+    const hasStructured = Boolean(item && (item.prefix || item.plantName || item.date || item.tagKey || item.note));
+    if (hasStructured) {
+      const metaRow = createElement('div', 'ui-viewer-caption-meta');
+      if (item.prefix) {
+        metaRow.appendChild(createElement('span', '', item.prefix));
+      }
+      const titleText = [item.plantName, item.date].filter(Boolean).join(' / ');
+      if (titleText) {
+        metaRow.appendChild(createElement('span', 'tabular-nums', titleText));
+      }
+      if (item.photoCount > 1) {
+        metaRow.appendChild(createElement('span', 'tabular-nums', `(${item.photoIdx + 1}/${item.photoCount})`));
+      }
+      if (item.tagKey && LOG_TAGS[item.tagKey]) {
+        const iconChip = createElement('span', 'ui-viewer-caption-icon');
+        iconChip.title = LOG_TAGS[item.tagKey].label;
+        iconChip.setAttribute('aria-label', LOG_TAGS[item.tagKey].label);
+        const illust = createElement('span', 'ui-illust');
+        appendBotanicalSvg(illust, LOG_TAG_SVGS[item.tagKey] || LOG_TAG_SVGS.growth);
+        iconChip.appendChild(illust);
+        metaRow.appendChild(iconChip);
+      }
+      if (metaRow.childNodes.length > 0) {
+        captionEl.appendChild(metaRow);
+      }
+      if (item.note) {
+        captionEl.appendChild(createElement('p', 'ui-viewer-caption-note', item.note));
+      }
+      hasContent = captionEl.childNodes.length > 0;
+    } else if (item?.caption) {
+      captionEl.appendChild(createElement('p', 'ui-viewer-caption-note', item.caption));
+      hasContent = true;
     }
+    captionEl.classList.toggle('hidden', !hasContent);
   }
 
   if (counterEl) {
@@ -5846,7 +5893,7 @@ function viewImageFullscreen(event) {
         ? requestedIdx
         : Math.max(0, gallery.findIndex(item => item.src === imgSrc));
   } else {
-    imageViewerState.items = [{ src: imgSrc, caption: target.dataset?.caption || '' }];
+    imageViewerState.items = [{ src: imgSrc, caption: target.dataset?.caption || '', tagKey: target.dataset?.tagKey || '' }];
     imageViewerState.currentIndex = 0;
   }
 
