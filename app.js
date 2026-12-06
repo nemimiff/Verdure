@@ -104,7 +104,6 @@ const appState = {
   tempQuickLogPhotos: [],
   quickLogPhotoSelectionId: 0,
   quickLogAutoDetectedDate: null,
-  quickLogSelectedStatus: null,
   quickLogSelectedMaterials: new Set(),
   quickLogAutoNote: '',
   quickLogReturnToCalendar: false,
@@ -139,26 +138,26 @@ const SORT_OPTIONS = [
 ];
 
 const PLANT_STATUSES = {
-  normal:  { label: '通常', badgeClass: 'is-sage' },
-  rooting: { label: '発根管理中', badgeClass: 'is-sage-soft' },
-  curing:  { label: '養生中', badgeClass: 'is-alert' }
+  normal:  { label: '通常', badgeClass: 'is-sage', btnClass: 'ui-canvas' },
+  rooting: { label: '発根管理中', badgeClass: 'is-sage-soft', btnClass: 'ui-soft' },
+  curing:  { label: '養生中', badgeClass: 'is-alert', btnClass: 'ui-alert-soft' }
 };
 
 const MATERIAL_DEFS = {
-  menedel:     { label: 'メネデール', group: 'water', updatesWatered: true },
-  hyponex_liq: { label: 'ハイポ原液', group: 'water', updatesWatered: true },
-  hyponex_pow: { label: '微粉ハイポ', group: 'water', updatesWatered: true },
-  magamp:      { label: 'マグァンプ', group: 'solid', updatesWatered: false },
-  fruit_fert:  { label: '果樹の肥料', group: 'solid', updatesWatered: false },
-  ortran:      { label: 'オルトラン', group: 'solid', updatesWatered: false },
-  benika:      { label: 'ベニカ',     group: 'solid', updatesWatered: false }
+  menedel:     { label: 'メネデール', group: 'water', updatesWatered: true,  logTag: 'fertilizer' },
+  hyponex_liq: { label: 'ハイポ原液', group: 'water', updatesWatered: true,  logTag: 'fertilizer' },
+  hyponex_pow: { label: '微粉ハイポ', group: 'water', updatesWatered: true,  logTag: 'fertilizer' },
+  magamp:      { label: 'マグァンプ', group: 'solid', updatesWatered: false, logTag: 'fertilizer' },
+  fruit_fert:  { label: '果樹の肥料', group: 'solid', updatesWatered: false, logTag: 'fertilizer' },
+  ortran:      { label: 'オルトラン', group: 'solid', updatesWatered: false, logTag: 'chemical' },
+  benika:      { label: 'ベニカ',     group: 'solid', updatesWatered: false, logTag: 'chemical' }
 };
 
 const CALENDAR_TASK_DEFS = {
-  repot:      { label: '植替え', svgKey: 'repot',    cellClass: 'bg-sage-500/80',    btnActiveClass: 'bg-sage-600 text-white' },
-  fertilizer: { label: '肥料',   svgKey: 'material', cellClass: 'bg-terracotta/75',  btnActiveClass: 'bg-terracotta text-white' },
-  prune:      { label: '剪定',   svgKey: 'cut',      cellClass: 'bg-amber-500/75',   btnActiveClass: 'bg-amber-600 text-white' },
-  dormant:    { label: '休眠',   svgKey: 'dormant',  cellClass: 'bg-charcoal/35',    btnActiveClass: 'bg-charcoal/75 text-white' }
+  repot:      { label: '植替え', svgKey: 'repot',      cellClass: 'bg-sage-500/80',    btnActiveClass: 'bg-sage-600 text-white' },
+  fertilizer: { label: '肥料',   svgKey: 'fertilizer', cellClass: 'bg-terracotta/75',  btnActiveClass: 'bg-terracotta text-white' },
+  prune:      { label: '剪定',   svgKey: 'cut',        cellClass: 'bg-amber-500/75',   btnActiveClass: 'bg-amber-600 text-white' },
+  dormant:    { label: '休眠',   svgKey: 'dormant',    cellClass: 'bg-charcoal/35',    btnActiveClass: 'bg-charcoal/75 text-white' }
 };
 
 const AI_PATCH_FORMAT = 'verdure-plant-info-v1';
@@ -277,14 +276,17 @@ const AI_ASSIST_FIELDS = [
 const AI_ASSIST_FIELD_MAP = Object.fromEntries(AI_ASSIST_FIELDS.map(field => [field.key, field]));
 
 const LOG_TAGS = {
-  growth:   { label: '成長記録', badgeClass: 'is-tint' },
-  repot:    { label: '植替え', badgeClass: 'is-tint' },
-  cut:      { label: '剪定', badgeClass: 'is-tint' },
-  rooting:  { label: '水差し', badgeClass: 'is-tint' },
-  check:    { label: '根を見る', badgeClass: 'is-tint' },
-  move:     { label: '場所変更', badgeClass: 'is-tint' },
-  status:   { label: '状態変更', badgeClass: 'is-alert-soft' },
-  material: { label: '肥料・薬剤', badgeClass: 'is-tint' }
+  growth:     { label: '成長記録',   badgeClass: 'is-tint' },
+  repot:      { label: '植替え',     badgeClass: 'is-tint' },
+  cut:        { label: '剪定',       badgeClass: 'is-tint' },
+  water:      { label: '水やり',     badgeClass: 'is-tint' },
+  fertilizer: { label: '肥料',       badgeClass: 'is-tint' },
+  chemical:   { label: '薬剤',       badgeClass: 'is-tint' },
+  material:   { label: '肥料・薬剤', badgeClass: 'is-tint', legacy: true },
+  rooting:    { label: '水差し',     badgeClass: 'is-tint', legacy: true },
+  check:      { label: '根を見る',   badgeClass: 'is-tint', legacy: true },
+  move:       { label: '場所変更',   badgeClass: 'is-tint', legacy: true },
+  status:     { label: '状態変更',   badgeClass: 'is-alert-soft', legacy: true }
 };
 
 
@@ -1447,6 +1449,16 @@ function updateRepottedFromLog(plant, date) {
   plant.lastRepotted = date;
 }
 
+function updateWateredFromLog(plant, date) {
+  if (plant.lastWatered && date < plant.lastWatered) return;
+  const entry = plant.careUndo?.fields.lastWatered;
+  if (entry) {
+    if (date === plant.careUndo.date) entry.previous = date;
+    else delete plant.careUndo.fields.lastWatered;
+  }
+  plant.lastWatered = date;
+}
+
 function getLatestLogDateByTag(plant, tagKey) {
   if (!Array.isArray(plant?.growthLogs)) return '';
   let maxDate = '';
@@ -1457,6 +1469,20 @@ function getLatestLogDateByTag(plant, tagKey) {
   return maxDate;
 }
 
+function getCalendarTaskLogTag(taskKey) {
+  if (taskKey === 'repot') return 'repot';
+  if (taskKey === 'fertilizer') return 'fertilizer';
+  if (taskKey === 'prune') return 'cut';
+  return '';
+}
+
+function isCalendarTaskTagMatch(logTag, taskKey) {
+  const normalized = LOG_TAGS[logTag] ? logTag : 'growth';
+  if (taskKey === 'fertilizer') return normalized === 'fertilizer' || normalized === 'material';
+  const target = getCalendarTaskLogTag(taskKey);
+  return Boolean(target) && normalized === target;
+}
+
 function getCalendarTaskLastDate(plant, taskKey) {
   if (taskKey === 'repot') {
     const logDate = getLatestLogDateByTag(plant, 'repot');
@@ -1464,7 +1490,9 @@ function getCalendarTaskLastDate(plant, taskKey) {
     return plant.lastRepotted || logDate || '';
   }
   if (taskKey === 'fertilizer') {
-    const logDate = getLatestLogDateByTag(plant, 'material');
+    const fertDate = getLatestLogDateByTag(plant, 'fertilizer');
+    const legacyMatDate = getLatestLogDateByTag(plant, 'material');
+    const logDate = fertDate > legacyMatDate ? fertDate : legacyMatDate;
     if (plant.lastFertilized && logDate) return plant.lastFertilized > logDate ? plant.lastFertilized : logDate;
     return plant.lastFertilized || logDate || '';
   }
@@ -1474,34 +1502,25 @@ function getCalendarTaskLastDate(plant, taskKey) {
   return '';
 }
 
-function getCalendarTaskLogTag(taskKey) {
-  if (taskKey === 'repot') return 'repot';
-  if (taskKey === 'fertilizer') return 'material';
-  if (taskKey === 'prune') return 'cut';
-  return '';
-}
-
 function isCalendarTaskDoneInMonth(plant, taskKey, year, month) {
   const ym = `${year}-${String(month).padStart(2, '0')}`;
   if (taskKey === 'repot' && plant.lastRepotted?.startsWith(ym)) return true;
   if (taskKey === 'fertilizer' && plant.lastFertilized?.startsWith(ym)) return true;
-  const tagKey = getCalendarTaskLogTag(taskKey);
-  if (!tagKey || !Array.isArray(plant?.growthLogs)) return false;
-  return plant.growthLogs.some(g => (LOG_TAGS[g?.tag] ? g.tag : 'growth') === tagKey && g.date?.startsWith(ym));
+  if (!getCalendarTaskLogTag(taskKey) || !Array.isArray(plant?.growthLogs)) return false;
+  return plant.growthLogs.some(g => isCalendarTaskTagMatch(g?.tag, taskKey) && g.date?.startsWith(ym));
 }
 
 function isCalendarTaskDoneToday(plant, taskKey, todayStr) {
   if (taskKey === 'repot' && plant.lastRepotted === todayStr) return true;
   if (taskKey === 'fertilizer' && plant.lastFertilized === todayStr) return true;
-  const tagKey = getCalendarTaskLogTag(taskKey);
-  if (!tagKey || !Array.isArray(plant?.growthLogs)) return false;
-  return plant.growthLogs.some(g => (LOG_TAGS[g?.tag] ? g.tag : 'growth') === tagKey && g.date === todayStr);
+  if (!getCalendarTaskLogTag(taskKey) || !Array.isArray(plant?.growthLogs)) return false;
+  return plant.growthLogs.some(g => isCalendarTaskTagMatch(g?.tag, taskKey) && g.date === todayStr);
 }
 
 async function quickRecordCalendarTask(plantId, taskKey, triggerBtn = null) {
   if (!canEditData()) return;
   if (taskKey === 'fertilizer') {
-    openQuickLogModal(plantId, { initialTag: 'material', returnToCalendar: true });
+    openQuickLogModal(plantId, { initialTag: 'fertilizer', returnToCalendar: true });
     return;
   }
   if (taskKey !== 'repot' && taskKey !== 'prune') return;
@@ -1562,7 +1581,7 @@ function undoTodayCalendarTask(plantId, taskKey) {
 
     if (tagKey && Array.isArray(plant.growthLogs)) {
       plant.growthLogs = plant.growthLogs.filter(g => {
-        const isTodayTarget = (LOG_TAGS[g?.tag] ? g.tag : 'growth') === tagKey && g.date === today;
+        const isTodayTarget = isCalendarTaskTagMatch(g?.tag, taskKey) && g.date === today;
         if (isTodayTarget && g.id) removedLogIds.add(g.id);
         return !isTodayTarget;
       });
@@ -1588,7 +1607,9 @@ function undoTodayCalendarTask(plantId, taskKey) {
         });
       }
       if (plant.lastFertilized === today) {
-        plant.lastFertilized = getLatestLogDateByTag(plant, 'material');
+        const fertDate = getLatestLogDateByTag(plant, 'fertilizer');
+        const legacyMatDate = getLatestLogDateByTag(plant, 'material');
+        plant.lastFertilized = fertDate > legacyMatDate ? fertDate : legacyMatDate;
       }
     }
 
@@ -1702,7 +1723,7 @@ function applyMaterialUsage(plant, code, today) {
     createdLogId = createId('g');
     plant.growthLogs.push({
       id: createdLogId,
-      tag: 'material',
+      tag: def.logTag || 'fertilizer',
       date: today,
       photos: [],
       photoDataUrl: '',
@@ -1948,7 +1969,6 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
 
   document.getElementById('batchEditLocationInput').value = '';
   document.getElementById('batchEditLocationInput').classList.add('hidden');
-  document.getElementById('batchEditLocationAutoLog').checked = false;
   populateBatchEditLocationSelect();
   populateBatchCalendarCopySelect();
   renderCalendarEditorGrid('batchEditCalendarGrid', {});
@@ -2034,8 +2054,6 @@ async function submitBatchLocation() {
       showToast('置き場所を入力してください');
       return;
     }
-    const autoLog = document.getElementById('batchEditLocationAutoLog').checked;
-    const today = getTodayStr();
     let count = 0;
 
     appState.plants.forEach(p => {
@@ -2043,17 +2061,6 @@ async function submitBatchLocation() {
       const prevLoc = p.location || '未設定';
       if (prevLoc !== newLoc) {
         p.location = newLoc;
-        if (autoLog) {
-          if (!Array.isArray(p.growthLogs)) p.growthLogs = [];
-          p.growthLogs.push({
-            id: createId('g'),
-            tag: 'move',
-            date: today,
-            photos: [],
-            photoDataUrl: '',
-            note: `場所: ${prevLoc} → ${newLoc}`.slice(0, 1000)
-          });
-        }
       }
       count++;
     });
@@ -2169,6 +2176,110 @@ function openDetailModal(plantId, initialTab = 'log') {
   switchDetailTab(initialTab);
   populateDetailModal(plantId);
   openNativeDialog('detailModal');
+}
+
+async function cycleActivePlantStatus() {
+  if (!canEditData()) return;
+  const plantId = appState.activeDetailPlantId;
+  const plant = appState.plants.find(p => p.id === plantId);
+  if (!plant) return;
+
+  const order = ['normal', 'rooting', 'curing'];
+  const currentKey = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
+  const nextKey = order[(order.indexOf(currentKey) + 1) % order.length];
+  plant.status = nextKey;
+
+  try {
+    await saveToDB();
+  } catch (err) {
+    renderApp();
+    populateDetailModal(plantId);
+    return;
+  }
+
+  populateDetailModal(plantId);
+  renderApp();
+  showToast(`状態を「${PLANT_STATUSES[nextKey].label}」に変更しました`);
+}
+
+function renderQuickLocationOptions(plant) {
+  const list = document.getElementById('quickLocationOptionsList');
+  if (!list || !plant) return;
+  list.replaceChildren();
+
+  const currentLoc = (plant.location || '').trim() || '未設定';
+  const options = [...getAllLocationOptions()];
+  if (currentLoc !== '未設定' && !options.includes(currentLoc)) {
+    options.unshift(currentLoc);
+  }
+  options.push('未設定');
+
+  options.forEach(loc => {
+    const active = loc === currentLoc;
+    const btn = createElement('button', 'ui-option-item');
+    btn.type = 'button';
+    btn.setAttribute('aria-selected', String(active));
+    btn.appendChild(createElement('span', 'truncate', loc));
+    if (active) {
+      btn.appendChild(createLucideIcon('check', 'ui-svg-lg text-sage-600'));
+    }
+    btn.addEventListener('click', () => applyQuickLocation(loc));
+    list.appendChild(btn);
+  });
+}
+
+function openQuickLocationModal() {
+  if (!canEditData()) return;
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant) return;
+
+  renderQuickLocationOptions(plant);
+  const input = document.getElementById('quickLocationCustomInput');
+  if (input) input.value = '';
+  openNativeDialog('quickLocationModal');
+}
+
+function closeQuickLocationModal() {
+  closeNativeDialog('quickLocationModal');
+}
+
+async function applyQuickLocation(rawLoc) {
+  if (!canEditData()) return;
+  const plantId = appState.activeDetailPlantId;
+  const plant = appState.plants.find(p => p.id === plantId);
+  if (!plant) return;
+
+  const nextLoc = (rawLoc || '').trim() || '未設定';
+  const prevLoc = (plant.location || '').trim() || '未設定';
+  if (nextLoc === prevLoc) {
+    closeQuickLocationModal();
+    return;
+  }
+
+  plant.location = nextLoc;
+  try {
+    await saveToDB();
+  } catch (err) {
+    renderApp();
+    populateDetailModal(plantId);
+    return;
+  }
+
+  closeQuickLocationModal();
+  populateDetailModal(plantId);
+  renderApp();
+  showToast(`置き場所を「${nextLoc}」に変更しました`);
+}
+
+function submitCustomQuickLocation() {
+  const input = document.getElementById('quickLocationCustomInput');
+  const val = (input?.value || '').trim();
+  if (!val) {
+    showToast('新しい置き場所を入力してください');
+    input?.focus();
+    return;
+  }
+  applyQuickLocation(val);
 }
 
 function closeDetailModal() {
@@ -2400,16 +2511,14 @@ function populateDetailModal(plantId) {
   appendBotanicalSvg(document.getElementById('detailSvgBadge'), svgInfo.svg);
   document.getElementById('detailLocationBadge').textContent = plant.location || '未設定';
   const statusEl = document.getElementById('detailStatusBadge');
+  const statusLabelEl = document.getElementById('detailStatusLabel');
   const stKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
+  const stInfo = PLANT_STATUSES[stKey];
   if (statusEl) {
-    if (stKey !== 'normal') {
-      const stInfo = PLANT_STATUSES[stKey];
-      statusEl.className = `ui-chip ui-xs is-medium shrink-0 ${stInfo.badgeClass}`;
-      statusEl.textContent = stInfo.label;
-    } else {
-      statusEl.className = 'hidden ui-chip ui-xs is-medium shrink-0';
-      statusEl.textContent = '';
-    }
+    statusEl.className = `ui-btn ui-xs shrink-0 ${stInfo.btnClass}`;
+  }
+  if (statusLabelEl) {
+    statusLabelEl.textContent = stInfo.label;
   }
   document.getElementById('detailPlantName').textContent = plant.name;
 
@@ -4247,6 +4356,7 @@ function renderQuickLogTagButtons() {
   container.replaceChildren();
 
   Object.entries(LOG_TAGS).forEach(([key, info]) => {
+    if (info.legacy && key !== activeTag) return;
     const isActive = activeTag === key;
     const btn = createElement('button', 'ui-select-tile is-canvas');
     btn.type = 'button';
@@ -4262,10 +4372,17 @@ function renderQuickLogTagButtons() {
   });
 }
 
-function renderQuickLogMaterials(plant) {
+function renderQuickLogMaterials(plant, tagKey = document.getElementById('quickLogTagInput')?.value || 'growth') {
   const container = document.getElementById('quickLogMaterialsContainer');
   if (!container || !plant) return;
   container.replaceChildren();
+
+  const titleEl = document.getElementById('quickLogMaterialsTitle');
+  if (titleEl) {
+    if (tagKey === 'chemical') titleEl.textContent = '使用した薬剤を選択（複数可）';
+    else if (tagKey === 'material') titleEl.textContent = '使用した肥料・薬剤を選択（複数可）';
+    else titleEl.textContent = '使用した肥料を選択（複数可）';
+  }
 
   const matLogs = plant.materialLogs || {};
   const autoList = Array.isArray(plant.materialAutoLog) ? plant.materialAutoLog : [];
@@ -4273,11 +4390,20 @@ function renderQuickLogMaterials(plant) {
 
   const groups = [
     { key: 'water', title: '水やり兼用（最終水やり日も更新）' },
-    { key: 'solid', title: '固形肥料・薬剤（水やり日とは独立）' }
+    {
+      key: 'solid',
+      title: tagKey === 'chemical'
+        ? '薬剤（水やり日とは独立）'
+        : (tagKey === 'material' ? '固形肥料・薬剤（水やり日とは独立）' : '固形肥料（水やり日とは独立）')
+    }
   ];
 
   groups.forEach(grp => {
-    const entries = Object.entries(MATERIAL_DEFS).filter(([, def]) => def.group === grp.key);
+    const entries = Object.entries(MATERIAL_DEFS).filter(([, def]) => {
+      if (def.group !== grp.key) return false;
+      if (tagKey === 'fertilizer' || tagKey === 'chemical') return def.logTag === tagKey;
+      return true;
+    });
     if (!entries.length) return;
     const section = createElement('div', 'space-y-1.5');
     section.appendChild(createElement('p', 'ui-subtext is-muted', grp.title));
@@ -4321,7 +4447,7 @@ function renderQuickLogMaterials(plant) {
           .filter(([c]) => appState.quickLogSelectedMaterials.has(c))
           .map(([, d]) => d.label);
         applyQuickLogAutoNote(selectedLabels.length > 0 ? `${selectedLabels.join('・')}を使用` : '');
-        renderQuickLogMaterials(plant);
+        renderQuickLogMaterials(plant, tagKey);
       });
       grid.appendChild(itemBtn);
     });
@@ -4343,8 +4469,13 @@ function selectQuickLogTag(tagKey, { preserveNote = false } = {}) {
     }
     appState.quickLogAutoNote = '';
     appState.quickLogSelectedMaterials.clear();
+  } else {
+    Array.from(appState.quickLogSelectedMaterials).forEach(code => {
+      const def = MATERIAL_DEFS[code];
+      const allowed = nextTag === 'material' || (def && def.logTag === nextTag);
+      if (!allowed) appState.quickLogSelectedMaterials.delete(code);
+    });
   }
-  appState.quickLogSelectedStatus = null;
   renderQuickLogTagButtons();
   updateQuickLogTagFormUI();
 }
@@ -4355,10 +4486,10 @@ function updateQuickLogTagFormUI() {
   const dynamicBox = document.getElementById('quickLogTagDynamicBox');
   const plant = appState.plants.find(p => p.id === appState.activeQuickLogPlantId);
 
-  const showMaterials = tagKey === 'material' && Boolean(plant);
+  const showMaterials = (tagKey === 'fertilizer' || tagKey === 'chemical' || tagKey === 'material') && Boolean(plant);
   matWrap?.classList.toggle('hidden', !showMaterials);
   if (showMaterials) {
-    renderQuickLogMaterials(plant);
+    renderQuickLogMaterials(plant, tagKey);
   }
 
   if (!dynamicBox) return;
@@ -4366,34 +4497,6 @@ function updateQuickLogTagFormUI() {
 
   if (!plant || showMaterials) {
     dynamicBox.classList.add('hidden');
-    return;
-  }
-
-  if (tagKey === 'status') {
-    const currentStatus = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-    const selectedStatus = appState.quickLogSelectedStatus || currentStatus;
-    dynamicBox.classList.remove('hidden');
-    dynamicBox.appendChild(createElement('p', 'ui-field-label', `変更後のステータスを選択（現在: ${PLANT_STATUSES[currentStatus].label}）`));
-    const row = createElement('div', 'flex flex-wrap gap-1.5');
-
-    Object.entries(PLANT_STATUSES).forEach(([stKey, stInfo]) => {
-      const active = selectedStatus === stKey;
-      const chip = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm ui-surface');
-      chip.type = 'button';
-      chip.setAttribute('aria-pressed', String(active));
-      chip.textContent = stInfo.label;
-      chip.addEventListener('click', () => {
-        appState.quickLogSelectedStatus = stKey;
-        if (stKey !== currentStatus) {
-          applyQuickLogAutoNote(`状態: ${PLANT_STATUSES[currentStatus].label} → ${stInfo.label}`);
-        } else {
-          applyQuickLogAutoNote('');
-        }
-        updateQuickLogTagFormUI();
-      });
-      row.appendChild(chip);
-    });
-    dynamicBox.appendChild(row);
     return;
   }
 
@@ -4450,60 +4553,6 @@ function updateQuickLogTagFormUI() {
     return;
   }
 
-  if (tagKey === 'move') {
-    const currentLoc = plant.location || '未設定';
-    dynamicBox.classList.remove('hidden');
-    const moveLabel = createElement('label', 'ui-field-label', `移動先の置き場所（現在: ${currentLoc}）`);
-    moveLabel.htmlFor = 'quickLogMoveLocationSelect';
-    dynamicBox.appendChild(moveLabel);
-
-    const selectWrap = createElement('div', 'ui-select-wrap ui-md');
-    const select = createElement('select', 'ui-field ui-surface');
-    select.id = 'quickLogMoveLocationSelect';
-    const emptyOpt = createElement('option', '', '-- 移動先を選択 --');
-    emptyOpt.value = '';
-    select.appendChild(emptyOpt);
-
-    const locOptions = getAllLocationOptions();
-    locOptions.forEach(loc => {
-      const opt = createElement('option', '', loc);
-      opt.value = loc;
-      select.appendChild(opt);
-    });
-    const customOpt = createElement('option', '', '＋ 新しく場所を入力...');
-    customOpt.value = '__custom__';
-    select.appendChild(customOpt);
-    select.value = currentLoc !== '未設定' && locOptions.includes(currentLoc) ? currentLoc : '';
-
-    const customInput = createElement('input', 'hidden ui-field ui-md ui-surface mt-1.5');
-    customInput.type = 'text';
-    customInput.id = 'quickLogMoveLocationInput';
-    customInput.maxLength = 200;
-    customInput.placeholder = '新しい置き場所を入力';
-
-    const syncLocNote = () => {
-      const rawNext = select.value === '__custom__' ? customInput.value.trim() : select.value;
-      const nextLoc = rawNext || '未設定';
-      if (nextLoc !== currentLoc) {
-        applyQuickLogAutoNote(`場所: ${currentLoc} → ${nextLoc}`);
-      } else {
-        applyQuickLogAutoNote('');
-      }
-    };
-
-    select.addEventListener('change', () => {
-      const isCustom = select.value === '__custom__';
-      customInput.classList.toggle('hidden', !isCustom);
-      if (isCustom) customInput.focus();
-      syncLocNote();
-    });
-    customInput.addEventListener('input', syncLocNote);
-
-    selectWrap.append(select, createLucideIcon('chevron-down', 'ui-select-chevron'));
-    dynamicBox.append(selectWrap, customInput);
-    return;
-  }
-
   dynamicBox.classList.add('hidden');
 }
 
@@ -4544,7 +4593,6 @@ function openQuickLogModal(plantId, { initialTag = 'growth', editLogId = '', ret
 
   appState.activeQuickLogPlantId = plantId;
   appState.quickLogReturnToCalendar = Boolean(returnToCalendar);
-  appState.quickLogSelectedStatus = null;
   appState.quickLogSelectedMaterials.clear();
   appState.quickLogAutoNote = '';
   clearQuickLogPhoto();
@@ -4565,8 +4613,9 @@ function openQuickLogModal(plantId, { initialTag = 'growth', editLogId = '', ret
     if (dateInput) dateInput.value = log.date || getTodayStr();
     if (noteInput) noteInput.value = log.note || '';
     appState.tempQuickLogPhotos = [...getLogPhotos(log)];
-    if (targetTag === 'material' && log.note) {
+    if ((targetTag === 'fertilizer' || targetTag === 'chemical' || targetTag === 'material') && log.note) {
       Object.entries(MATERIAL_DEFS).forEach(([code, def]) => {
+        if (targetTag !== 'material' && def.logTag !== targetTag) return;
         if (log.note.includes(def.label)) {
           appState.quickLogSelectedMaterials.add(code);
         }
@@ -4592,7 +4641,6 @@ function openQuickLogModal(plantId, { initialTag = 'growth', editLogId = '', ret
 function resetQuickLogModalState() {
   appState.activeQuickLogPlantId = null;
   appState.quickLogReturnToCalendar = false;
-  appState.quickLogSelectedStatus = null;
   appState.quickLogSelectedMaterials.clear();
   appState.quickLogAutoNote = '';
   const editIdInput = document.getElementById('quickLogEditLogId');
@@ -4689,18 +4737,7 @@ async function submitQuickLog() {
     const editLogId = document.getElementById('quickLogEditLogId')?.value || '';
     const selectedMaterials = Array.from(appState.quickLogSelectedMaterials);
 
-    if (tagVal === 'status') {
-      const prevStatus = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-      const nextStatus = appState.quickLogSelectedStatus && PLANT_STATUSES[appState.quickLogSelectedStatus]
-        ? appState.quickLogSelectedStatus
-        : prevStatus;
-      if (nextStatus !== prevStatus) {
-        plant.status = nextStatus;
-        if (!noteVal) {
-          noteVal = `状態: ${PLANT_STATUSES[prevStatus].label} → ${PLANT_STATUSES[nextStatus].label}`.slice(0, 1000);
-        }
-      }
-    } else if (tagVal === 'repot') {
+    if (tagVal === 'repot') {
       const soilSelect = document.getElementById('quickLogRepotSoilSelect');
       const soilInput = document.getElementById('quickLogRepotSoilInput');
       if (soilSelect) {
@@ -4722,27 +4759,11 @@ async function submitQuickLog() {
       if (!editLogId && !noteVal && appState.tempQuickLogPhotos.length === 0) {
         noteVal = '植替えを実施';
       }
-    } else if (tagVal === 'move') {
-      const locSelect = document.getElementById('quickLogMoveLocationSelect');
-      const locInput = document.getElementById('quickLogMoveLocationInput');
-      if (locSelect) {
-        if (locSelect.value === '__custom__' && !locInput?.value.trim()) {
-          showToast('新しい置き場所を入力してください');
-          return;
-        }
-        const prevLoc = plant.location || '未設定';
-        const rawNext = locSelect.value === '__custom__'
-          ? locInput.value.trim()
-          : locSelect.value;
-        const nextLoc = rawNext || '未設定';
-        if (nextLoc !== prevLoc) {
-          plant.location = nextLoc;
-          if (!noteVal) {
-            noteVal = `場所: ${prevLoc} → ${nextLoc}`.slice(0, 1000);
-          }
-        }
+    } else if (tagVal === 'water') {
+      if (!editLogId && !noteVal && appState.tempQuickLogPhotos.length === 0) {
+        noteVal = '水やりを実施';
       }
-    } else if (tagVal === 'material') {
+    } else if (tagVal === 'fertilizer' || tagVal === 'chemical' || tagVal === 'material') {
       if (selectedMaterials.length > 0 && !noteVal) {
         const labels = selectedMaterials.map(c => MATERIAL_DEFS[c]?.label).filter(Boolean);
         if (labels.length > 0) {
@@ -4751,6 +4772,7 @@ async function submitQuickLog() {
       }
     }
 
+    const isMaterialTag = tagVal === 'fertilizer' || tagVal === 'chemical' || tagVal === 'material';
     if (appState.tempQuickLogPhotos.length === 0 && !noteVal) {
       showToast('写真またはメモを入力してください');
       return;
@@ -4775,7 +4797,8 @@ async function submitQuickLog() {
         note: noteVal
       };
       if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
-      if (tagVal === 'material' && selectedMaterials.length > 0) {
+      if (tagVal === 'water') updateWateredFromLog(plant, dateVal);
+      if (isMaterialTag && selectedMaterials.length > 0) {
         applyMaterialDatesFromLog(plant, selectedMaterials, dateVal, editLogId);
       }
       successMessage = '育成ログを更新しました';
@@ -4790,7 +4813,8 @@ async function submitQuickLog() {
         note: noteVal
       });
       if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
-      if (tagVal === 'material' && selectedMaterials.length > 0) {
+      if (tagVal === 'water') updateWateredFromLog(plant, dateVal);
+      if (isMaterialTag && selectedMaterials.length > 0) {
         applyMaterialDatesFromLog(plant, selectedMaterials, dateVal, targetLogId);
       }
       successMessage = `「${plant.name}」に記録を追加しました`;
@@ -5183,15 +5207,8 @@ async function savePlantForm(event) {
         showToast('更新する株が見つかりません');
         return;
       }
-      const prevLocation = plant.location || '未設定';
       const prevSoil = plant.soil || '';
-      const prevStatus = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-      const autoChanges = [];
-      if (prevLocation !== location) autoChanges.push(`場所: ${prevLocation} → ${location}`);
-      if (prevSoil !== soil) autoChanges.push(`用土: ${prevSoil || '未設定'} → ${soil || '未設定'}`);
-      if (prevStatus !== status) {
-        autoChanges.push(`状態: ${PLANT_STATUSES[prevStatus].label} → ${PLANT_STATUSES[status].label}`);
-      }
+      const isSoilChanged = prevSoil !== soil;
 
       Object.assign(plant, {
         name,
@@ -5214,18 +5231,17 @@ async function savePlantForm(event) {
         careCalendar
       });
       if (!Array.isArray(plant.growthLogs)) plant.growthLogs = [];
-      if (autoChanges.length > 0) {
+      if (isSoilChanged) {
         const today = getTodayStr();
-        const isSoilChanged = prevSoil !== soil;
         plant.growthLogs.push({
           id: createId('g'),
-          tag: isSoilChanged ? 'repot' : (prevStatus !== status ? 'status' : 'move'),
+          tag: 'repot',
           date: today,
           photos: [],
           photoDataUrl: '',
-          note: autoChanges.join('\n').slice(0, 1000)
+          note: `用土: ${prevSoil || '未設定'} → ${soil || '未設定'}`.slice(0, 1000)
         });
-        if (isSoilChanged) updateRepottedFromLog(plant, today);
+        updateRepottedFromLog(plant, today);
       }
       if (appState.tempFormPhotoDataUrl) {
         plant.growthLogs.push({
@@ -6291,6 +6307,10 @@ function initializeUIEvents() {
     closeFilterModal,
     openSortModal,
     closeSortModal,
+    cycleActivePlantStatus,
+    openQuickLocationModal,
+    closeQuickLocationModal,
+    submitCustomQuickLocation,
     loadMoreTimeline,
     switchAiAssistTab: (event) => {
       const btn = event?.target?.closest('[data-tab]');
@@ -6384,6 +6404,13 @@ function initializeUIEvents() {
   document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
+  bindDialogBackdropClose('quickLocationModal', closeQuickLocationModal);
+  document.getElementById('quickLocationCustomInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitCustomQuickLocation();
+    }
+  });
   document.getElementById('aiExportIncludePrompt')?.addEventListener('change', (e) => {
     appState.aiExportIncludePrompt = Boolean(e.target.checked);
     renderAiExportTab();

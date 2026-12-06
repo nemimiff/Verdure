@@ -631,6 +631,9 @@
     .ui-batch-mat { background-color: var(--color-sage-500); color: var(--color-surface); }
     .ui-batch-mat:hover { background-color: var(--color-sage-600); }
 
+    .ui-alert-soft { background-color: rgba(217, 119, 87, 0.14); color: var(--color-terracotta); }
+    .ui-alert-soft:hover { background-color: rgba(217, 119, 87, 0.22); }
+
     /* 入力欄・セレクト共通（ボタン・サジェストと完全統一された淡いニュートラル面） */
     .ui-field {
       width: 100%;
@@ -1374,8 +1377,13 @@
         </div>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="ui-chip ui-xs is-medium is-canvas min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
-            <span id="detailStatusBadge" class="hidden ui-chip ui-xs is-medium shrink-0"></span>
+            <button type="button" id="detailLocationBtn" data-action="openQuickLocationModal" class="ui-btn ui-xs ui-canvas min-w-0 max-w-full" title="タップして置き場所を変更">
+              <span data-icon="map-pin" data-icon-class="text-charcoal/55"></span>
+              <span id="detailLocationBadge" class="truncate"></span>
+            </button>
+            <button type="button" id="detailStatusBadge" data-action="cycleActivePlantStatus" class="ui-btn ui-xs ui-canvas shrink-0" title="タップして状態を切り替え">
+              <span id="detailStatusLabel">通常</span>
+            </button>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button type="button" id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新しい株を追加" aria-label="複製">
@@ -1746,7 +1754,7 @@
 
         <div>
           <p class="ui-field-label mb-1.5">分類</p>
-          <div id="quickLogTagButtons" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+          <div id="quickLogTagButtons" class="grid grid-cols-3 gap-1.5 sm:gap-2"></div>
           <input type="hidden" id="quickLogTagInput" value="growth" />
           <input type="hidden" id="quickLogEditLogId" value="" />
         </div>
@@ -1754,7 +1762,7 @@
         <!-- 肥料・薬剤の選択リスト（新規・編集共通） -->
         <div id="quickLogMaterialsWrap" class="hidden bg-canvas rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="ui-subtext">使用した肥料・薬剤を選択（複数可）</span>
+            <span id="quickLogMaterialsTitle" class="ui-subtext">使用した肥料を選択（複数可）</span>
             <span class="ui-icon-label ui-svg-sm text-charcoal/65 shrink-0">
               <span data-icon="file-check" data-icon-class="text-sage-600"></span>
               <span>自動反映</span>
@@ -1763,7 +1771,7 @@
           <div id="quickLogMaterialsContainer" class="space-y-2.5"></div>
         </div>
 
-        <!-- カテゴリ連動の専用入力欄（状態変更 / 用土・鉢 / 置き場所） -->
+        <!-- カテゴリ連動の専用入力欄（用土・鉢など） -->
         <div id="quickLogTagDynamicBox" class="hidden bg-canvas rounded-2xl p-3 space-y-2"></div>
 
         <div>
@@ -1891,10 +1899,6 @@
             </div>
             <input type="text" id="batchEditLocationInput" aria-label="新しい置き場所を入力" maxlength="200" placeholder="新しい置き場所を入力" class="hidden ui-field ui-lg" />
           </div>
-          <label class="flex items-center gap-2 text-xs text-charcoal cursor-pointer select-none">
-            <input type="checkbox" id="batchEditLocationAutoLog" class="accent-sage-600 cursor-pointer" />
-            <span>育成ログに場所変更を記録</span>
-          </label>
         </div>
 
         <!-- Section 2: Calendar -->
@@ -2067,6 +2071,33 @@
         </button>
       </div>
       <div id="sortOptionsList" class="ui-modal-body space-y-1 text-xs"></div>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 8: QUICK LOCATION ================= -->
+  <dialog id="quickLocationModal" aria-labelledby="quickLocationModalTitle" class="ui-dialog max-w-sm">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="quickLocationModalTitle" class="ui-page-heading">
+          <span data-icon="map-pin"></span>
+          <span>置き場所を変更</span>
+        </h2>
+        <button type="button" data-action="closeQuickLocationModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="ui-svg-lg"></span>
+        </button>
+      </div>
+      <div class="ui-modal-body space-y-3 text-xs">
+        <div id="quickLocationOptionsList" class="space-y-1"></div>
+        <div class="border-t border-stoneborder pt-3 space-y-1.5">
+          <label for="quickLocationCustomInput" class="ui-field-label">新しい置き場所を入力</label>
+          <div class="flex items-center gap-1.5">
+            <div class="min-w-0 flex-1">
+              <input type="text" id="quickLocationCustomInput" maxlength="200" placeholder="例: 南側ベランダ" class="ui-field ui-md" />
+            </div>
+            <button type="button" data-action="submitCustomQuickLocation" class="ui-btn ui-md ui-primary shrink-0">適用</button>
+          </div>
+        </div>
+      </div>
     </div>
   </dialog>
 
