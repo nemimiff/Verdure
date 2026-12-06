@@ -60,6 +60,7 @@
       --color-charcoal: #2F3E46;
       --color-stoneborder: #E8EAE8;
       --color-terracotta: #D97757;
+      --color-danger: #B91C1C;
       --color-tint: #F3F5F3;
       --color-tint-hover: #E9EDE9;
       --shadow-modal: 0 4px 14px rgba(47, 62, 70, 0.06), 0 22px 48px -12px rgba(47, 62, 70, 0.18);
@@ -104,6 +105,10 @@
       height: var(--ui-icon);
       stroke-width: var(--ui-stroke);
       flex-shrink: 0;
+    }
+    .ui-btn.is-icon {
+      width: var(--ui-h);
+      padding: 0;
     }
     .ui-btn.card-action {
       --ui-px: 4px;
@@ -403,7 +408,7 @@
       transition: background-color 0.15s ease;
     }
     .ui-photo-thumb-remove:hover {
-      background-color: #B91C1C;
+      background-color: var(--color-danger);
     }
     .ui-photo-thumb-remove > svg {
       width: 12px;
@@ -493,6 +498,9 @@
     .ui-ghost { background-color: transparent; color: var(--color-charcoal); padding: 0 calc(var(--ui-px) - 5px); }
     .ui-ghost:hover { background-color: var(--color-tint); }
 
+    .ui-ghost-danger { background-color: transparent; color: rgba(47, 62, 70, 0.55); }
+    .ui-ghost-danger:hover { background-color: rgba(185, 28, 28, 0.08); color: var(--color-danger); }
+
     .ui-surface { background-color: var(--color-surface); color: var(--color-charcoal); }
     .ui-surface:hover { background-color: var(--color-canvas); }
 
@@ -517,8 +525,11 @@
     .ui-amber-soft { background-color: var(--color-tint); color: var(--color-charcoal); }
     .ui-amber-soft:hover { background-color: var(--color-tint-hover); }
 
-    .ui-danger { background-color: rgba(185, 28, 28, 0.07); color: #B91C1C; }
+    .ui-danger { background-color: rgba(185, 28, 28, 0.07); color: var(--color-danger); }
     .ui-danger:hover { background-color: rgba(185, 28, 28, 0.13); }
+
+    .ui-danger-solid { background-color: var(--color-danger); color: var(--color-surface); }
+    .ui-danger-solid:hover { background-color: color-mix(in srgb, var(--color-danger) 88%, var(--color-charcoal)); }
 
     .ui-dashed { background-color: transparent; color: var(--color-sage-700); border-style: dashed; border-color: var(--color-stoneborder); }
     .ui-dashed:hover { background-color: var(--color-sage-50); border-color: var(--color-sage-500); }
@@ -787,17 +798,77 @@
       height: var(--ui-h);
       padding: 0 var(--ui-px);
       font-size: var(--ui-fs);
+      font-weight: 700;
       line-height: var(--ui-lh);
       border-radius: var(--ui-r);
       border: 0;
       white-space: nowrap;
       box-sizing: border-box;
     }
+    .ui-chip.is-medium {
+      font-weight: 500;
+    }
     .ui-chip svg {
       width: var(--ui-icon);
       height: var(--ui-icon);
       stroke-width: var(--ui-stroke);
       flex-shrink: 0;
+    }
+    .ui-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 0.25rem;
+      border-radius: 0.375rem;
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 500;
+      color: rgba(47, 62, 70, 0.6);
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .ui-clear-btn:hover {
+      color: var(--color-danger);
+      background-color: rgba(185, 28, 28, 0.06);
+    }
+    .ui-option-item {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.75rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-weight: 500;
+      color: var(--color-charcoal);
+      background-color: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .ui-option-item:hover {
+      background-color: var(--color-canvas);
+    }
+    .ui-option-item[aria-selected="true"] {
+      background-color: var(--color-sage-100);
+      color: var(--color-sage-800);
+      font-weight: 700;
+    }
+    .ui-cal-month-btn {
+      height: 2rem;
+      border-radius: 0.5rem;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .ui-cal-month-btn:not(.is-active) {
+      background-color: var(--color-surface);
+      color: rgba(47, 62, 70, 0.6);
+    }
+    .ui-cal-month-btn:not(.is-active):hover {
+      background-color: var(--color-sage-50);
     }
     .ui-count {
       display: inline-flex;
@@ -848,7 +919,7 @@
 
       <!-- Right Action Buttons -->
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-lg ui-ghost relative w-10 px-0" title="設定・データ管理" aria-label="設定">
+        <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-lg ui-ghost is-icon relative" title="設定・データ管理" aria-label="設定">
           <span data-icon="settings" data-icon-class="ui-svg-xl text-charcoal/75"></span>
           <span id="exportReminderDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
         </button>
@@ -867,7 +938,7 @@
             type="button"
             id="openFilterModalBtn"
             data-action="openFilterModal"
-            class="ui-btn ui-lg ui-ghost relative w-10 px-0"
+            class="ui-btn ui-lg ui-ghost is-icon relative"
             title="検索・絞り込み"
             aria-label="検索・絞り込み"
           >
@@ -879,7 +950,7 @@
             type="button"
             id="openSortModalBtn"
             data-action="openSortModal"
-            class="ui-btn ui-lg ui-ghost relative w-10 px-0"
+            class="ui-btn ui-lg ui-ghost is-icon relative"
             title="並び替え"
             aria-label="並び替え"
           >
@@ -891,7 +962,7 @@
             type="button"
             id="resortBtn"
             data-action="resortGrid"
-            class="ui-btn ui-lg ui-ghost w-10 px-0"
+            class="ui-btn ui-lg ui-ghost is-icon"
             title="現在の条件で並び順を更新"
             aria-label="現在の条件で並び順を更新"
           >
@@ -908,8 +979,8 @@
       <!-- 上段: モード表示・選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span id="batchModeLabel" class="ui-chip ui-ss font-bold bg-white/15 text-white shrink-0">一括ケア</span>
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sage-600 text-xs font-bold shrink-0 tabular-nums" id="batchSelectedCount">0</span>
+          <span id="batchModeLabel" class="ui-chip ui-ss bg-white/15 text-white shrink-0">一括ケア</span>
+          <span class="ui-count bg-sage-600 text-white" id="batchSelectedCount">0</span>
           <span class="text-xs sm:text-sm font-medium whitespace-nowrap">株を選択中</span>
           <button type="button" data-action="selectAllVisibleInBatch" class="ui-btn ui-sm ui-dark ml-1">
             <span data-icon="check"></span>
@@ -920,7 +991,7 @@
             <span>全解除</span>
           </button>
         </div>
-        <button type="button" data-action="toggleBatchMode" class="ui-btn ui-sm ui-dark w-7 px-0" title="一括モードを閉じる" aria-label="一括モードを閉じる">
+        <button type="button" data-action="toggleBatchMode" class="ui-btn ui-sm ui-dark is-icon" title="一括モードを閉じる" aria-label="一括モードを閉じる">
           <span data-icon="x"></span>
         </button>
       </div>
@@ -981,7 +1052,7 @@
             <span data-icon="calendar"></span>
             <span id="calendarViewHeading" class="truncate">12月の定期作業</span>
           </h2>
-          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss font-bold bg-sage-100 text-sage-800 shrink-0">今月</span>
+          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss bg-sage-100 text-sage-800 shrink-0">今月</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
@@ -1043,8 +1114,8 @@
         </div>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="ui-chip ui-ss font-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
-            <span id="detailStatusBadge" class="hidden ui-chip ui-ss font-bold shrink-0"></span>
+            <span class="ui-chip ui-ss is-medium bg-canvas text-charcoal/75 min-w-0 max-w-full"><span data-icon="map-pin" data-icon-class="text-charcoal/55"></span><span id="detailLocationBadge" class="truncate"></span></span>
+            <span id="detailStatusBadge" class="hidden ui-chip ui-ss shrink-0"></span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button type="button" id="detailDuplicateBtn" data-action="duplicateActivePlant" class="ui-btn ui-md" title="この株の設定を引き継いで新しい株を追加" aria-label="複製">
@@ -1065,7 +1136,7 @@
       <!-- Detail Modal Tabs -->
       <div role="tablist" aria-label="株詳細の表示切り替え" class="ui-modal-tabs">
         <button type="button" id="detailTabBtnLog" role="tab" aria-selected="true" aria-controls="detailTabLog" data-action="switchDetailTab" data-tab="log" class="ui-tab-btn">
-          <span data-icon="images"></span>
+          <span data-icon="clock"></span>
           <span>育成ログ</span>
           <span id="growthCountBadge" class="ui-heading-sub"></span>
         </button>
@@ -1118,7 +1189,7 @@
                 <div id="newGrowthPreviewBox" class="hidden mt-2.5">
                   <div class="flex items-center justify-between mb-2">
                     <p id="newGrowthSizeInfo" class="text-[11px] font-medium text-sage-700 tabular-nums"></p>
-                    <button type="button" data-action="clearNewGrowthPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">すべてクリア</button>
+                    <button type="button" data-action="clearNewGrowthPhoto" class="ui-clear-btn">クリア</button>
                   </div>
                   <div id="newGrowthPreviewList" class="flex flex-wrap gap-2 pt-1.5"></div>
                 </div>
@@ -1180,7 +1251,7 @@
               </div>
             </div>
             <div class="mt-3 pt-3 border-t border-stoneborder">
-              <p class="text-[10px] sm:text-[11px] font-bold text-charcoal/70 mb-2.5">育成ガイド（環境・管理目安）</p>
+              <p class="ui-section-heading mb-2.5">育成ガイド（環境・管理目安）</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
                 <div class="min-w-0">
                   <span class="ui-spec-label"><span data-icon="leaf"></span><span>生育型</span></span>
@@ -1213,7 +1284,7 @@
               </div>
             </div>
             <div id="specNotesBox" class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-stoneborder text-xs text-charcoal/85 hidden">
-              <span class="text-charcoal/75 block mb-0.5 text-[10px] sm:text-xs font-medium">育成メモ</span>
+              <span class="ui-spec-label mb-0.5">育成メモ</span>
               <p id="specNotes" class="whitespace-pre-line leading-relaxed text-[11px] sm:text-xs"></p>
             </div>
           </div>
@@ -1225,7 +1296,7 @@
                 <span data-icon="calendar"></span>
                 <span>定期作業</span>
               </h3>
-              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss font-bold text-sage-700 bg-sage-100 tabular-nums"></span>
+              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss text-sage-700 bg-sage-100 tabular-nums"></span>
             </div>
             <div id="detailCalendarGrid" class="overflow-x-auto no-scrollbar"></div>
           </div>
@@ -1237,7 +1308,7 @@
                 <span data-icon="sparkles"></span>
                 <span>成長変化</span>
               </h3>
-              <span id="comparisonSpanBadge" class="ui-chip ui-ss font-medium bg-surface text-sage-700 tabular-nums"></span>
+              <span id="comparisonSpanBadge" class="ui-chip ui-ss is-medium bg-surface text-sage-700 tabular-nums"></span>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-surface p-2 rounded-xl">
@@ -1312,7 +1383,7 @@
           <div id="formPhotoPreviewWrap" class="hidden mt-2.5">
             <div class="flex items-center justify-between mb-2">
               <span id="formPhotoSizeBadge" class="text-[11px] font-medium text-sage-700 tabular-nums"></span>
-              <button type="button" data-action="clearFormPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+              <button type="button" data-action="clearFormPhoto" class="ui-clear-btn">クリア</button>
             </div>
             <div class="flex flex-wrap gap-2 pt-1.5">
               <div class="ui-photo-thumb">
@@ -1410,14 +1481,14 @@
 
         <div class="border-t border-stoneborder pt-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-charcoal/70">定期作業</h3>
+            <h3 class="ui-section-heading">定期作業</h3>
             <span class="text-[10px] text-charcoal/55">該当月をタップ</span>
           </div>
           <div id="formCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
         </div>
 
         <div class="border-t border-stoneborder pt-4">
-          <h3 class="text-xs font-bold text-charcoal/70 mb-3">購入情報</h3>
+          <h3 class="ui-section-heading mb-3">購入情報</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="formPurchaseDate" class="block text-xs font-medium text-charcoal mb-1">お迎え日</label>
@@ -1476,7 +1547,7 @@
           <div id="quickLogPreviewWrap" class="hidden mt-2.5">
             <div class="flex items-center justify-between mb-2">
               <span id="quickLogPhotoCount" class="text-[11px] font-medium text-sage-700 tabular-nums"></span>
-              <button type="button" data-action="clearQuickLogPhoto" class="text-xs text-charcoal/60 hover:text-red-700 transition cursor-pointer">すべてクリア</button>
+              <button type="button" data-action="clearQuickLogPhoto" class="ui-clear-btn">クリア</button>
             </div>
             <div id="quickLogPreviewList" class="flex flex-wrap gap-2 pt-1.5"></div>
           </div>
@@ -1610,7 +1681,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-xs font-medium text-charcoal">定期作業</p>
-              <button type="button" data-action="clearBatchCalendarGrid" class="text-[11px] text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+              <button type="button" data-action="clearBatchCalendarGrid" class="ui-clear-btn">クリア</button>
             </div>
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
           </div>
@@ -1682,7 +1753,7 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="aiImportTextarea" class="text-xs font-medium text-charcoal">AIが作成したJSON</label>
-                <button type="button" data-action="clearAiImportInput" class="text-[11px] text-charcoal/60 hover:text-red-700 transition cursor-pointer">クリア</button>
+                <button type="button" data-action="clearAiImportInput" class="ui-clear-btn">クリア</button>
               </div>
               <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md text-[11px] font-mono leading-relaxed"></textarea>
             </div>
@@ -1844,7 +1915,7 @@
 
       <div class="ui-modal-body space-y-5 text-xs">
         <div class="space-y-2">
-          <h3 class="text-[11px] font-bold text-charcoal/60">まとめて操作</h3>
+          <h3 class="ui-section-heading">まとめて操作</h3>
           <div class="space-y-2">
             <button type="button" data-action="startBatchCare" class="ui-btn ui-lg w-full justify-start">
               <span data-icon="droplet-check" data-icon-class="text-sage-600"></span>
@@ -1862,7 +1933,7 @@
         </div>
 
         <div class="border-t border-stoneborder pt-4 space-y-2.5">
-          <h3 class="text-[11px] font-bold text-charcoal/60">データ管理</h3>
+          <h3 class="ui-section-heading">データ管理</h3>
           <div id="settingsBackupStatusBox"></div>
           <div id="settingsProtectionNotice" class="hidden bg-terracotta/10 rounded-2xl p-3 text-[11px] text-terracotta leading-relaxed">
             保存データを読み込めなかったため、既存データの保護モードで表示しています。「インポート」からバックアップJSONを読み込むと復旧できます。
