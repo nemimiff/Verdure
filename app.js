@@ -96,7 +96,7 @@ const appState = {
   detailLogOnlyPhotos: false,
   activeBatchEditTab: 'location',
   returnToDetailPlantId: null,
-  selectedFormSvgType: 'agave',
+  selectedFormSvgType: '',
   tempFormPhotoDataUrl: null,
   tempFormPhotoDate: null,
   formPhotoSelectionId: 0,
@@ -108,7 +108,7 @@ const appState = {
   quickLogAutoNote: '',
   quickLogReturnToCalendar: false,
   activeAiAssistTab: 'export',
-  aiExportSelectedFields: new Set(['careCalendar', 'lightLevel', 'waterIntervalDays']),
+  aiExportSelectedFields: new Set(),
   aiExportScope: 'missing',
   aiExportIncludePrompt: true,
   aiImportOnlyEmpty: true,
@@ -1973,6 +1973,7 @@ function openBatchEditModal(initialTabOrEvent = 'location') {
   populateBatchCalendarCopySelect();
   renderCalendarEditorGrid('batchEditCalendarGrid', {});
 
+  appState.aiExportSelectedFields.clear();
   appState.aiImportPlan = null;
   const onlyEmptyCb = document.getElementById('aiImportOnlyEmpty');
   if (onlyEmptyCb) onlyEmptyCb.checked = appState.aiImportOnlyEmpty;
@@ -4266,7 +4267,8 @@ async function applyAiImport() {
     }
 
     appState.plants = nextPlants;
-    appState.aiImportPlan = null;
+    appState.aiExportSelectedFields.clear();
+  appState.aiImportPlan = null;
     const importTextarea = document.getElementById('aiImportTextarea');
     if (importTextarea) importTextarea.value = '';
 
@@ -4286,6 +4288,7 @@ async function applyAiImport() {
 function clearAiImportInput() {
   const textarea = document.getElementById('aiImportTextarea');
   if (textarea) textarea.value = '';
+  appState.aiExportSelectedFields.clear();
   appState.aiImportPlan = null;
   renderAiImportPreview(null);
 }
@@ -4352,7 +4355,7 @@ function applyQuickLogAutoNote(nextAutoNote) {
 function renderQuickLogTagButtons() {
   const container = document.getElementById('quickLogTagButtons');
   if (!container) return;
-  const activeTag = document.getElementById('quickLogTagInput')?.value || 'growth';
+  const activeTag = document.getElementById('quickLogTagInput')?.value || '';
   container.replaceChildren();
 
   Object.entries(LOG_TAGS).forEach(([key, info]) => {
@@ -4372,7 +4375,7 @@ function renderQuickLogTagButtons() {
   });
 }
 
-function renderQuickLogMaterials(plant, tagKey = document.getElementById('quickLogTagInput')?.value || 'growth') {
+function renderQuickLogMaterials(plant, tagKey = document.getElementById('quickLogTagInput')?.value || '') {
   const container = document.getElementById('quickLogMaterialsContainer');
   if (!container || !plant) return;
   container.replaceChildren();
@@ -4481,7 +4484,7 @@ function selectQuickLogTag(tagKey, { preserveNote = false } = {}) {
 }
 
 function updateQuickLogTagFormUI() {
-  const tagKey = document.getElementById('quickLogTagInput')?.value || 'growth';
+  const tagKey = document.getElementById('quickLogTagInput')?.value || '';
   const matWrap = document.getElementById('quickLogMaterialsWrap');
   const dynamicBox = document.getElementById('quickLogTagDynamicBox');
   const plant = appState.plants.find(p => p.id === appState.activeQuickLogPlantId);
@@ -4586,7 +4589,7 @@ function applyMaterialDatesFromLog(plant, codes, dateVal, logId) {
   });
 }
 
-function openQuickLogModal(plantId, { initialTag = 'growth', editLogId = '', returnToCalendar = false } = {}) {
+function openQuickLogModal(plantId, { initialTag = '', editLogId = '', returnToCalendar = false } = {}) {
   if (!canEditData()) return;
   const plant = appState.plants.find(p => p.id === plantId);
   if (!plant) return;
@@ -4604,7 +4607,7 @@ function openQuickLogModal(plantId, { initialTag = 'growth', editLogId = '', ret
   const submitBtn = document.getElementById('submitQuickLogBtn');
   const titleEl = document.getElementById('quickLogPlantName');
 
-  let targetTag = LOG_TAGS[initialTag] ? initialTag : 'growth';
+  let targetTag = initialTag && LOG_TAGS[initialTag] ? initialTag : '';
   if (editLogId && Array.isArray(plant.growthLogs)) {
     const log = plant.growthLogs.find(g => g.id === editLogId);
     if (!log) return;
@@ -4731,7 +4734,11 @@ async function submitQuickLog() {
     const plant = appState.plants.find(p => p.id === plantId);
     if (!plant) return;
 
-    const tagVal = document.getElementById('quickLogTagInput')?.value || 'growth';
+    const tagVal = document.getElementById('quickLogTagInput')?.value || '';
+    if (!tagVal || !LOG_TAGS[tagVal]) {
+      showToast('分類を選択してください');
+      return;
+    }
     const dateVal = document.getElementById('quickLogDateInput')?.value || getTodayStr();
     let noteVal = (document.getElementById('quickLogNoteInput')?.value || '').trim();
     const editLogId = document.getElementById('quickLogEditLogId')?.value || '';
@@ -5009,7 +5016,7 @@ function applyTemplateFieldsToForm(plant) {
   document.getElementById('formAirflow').value = plant.airflow || '';
   document.getElementById('formTemperature').value = plant.temperature || '';
   document.getElementById('formWaterInterval').value = plant.waterIntervalDays || '';
-  document.getElementById('formWaterMethod').value = plant.waterMethod || '通常水やり';
+  document.getElementById('formWaterMethod').value = plant.waterMethod || '';
   document.getElementById('formShop').value = plant.shop || '';
   document.getElementById('formNotes').value = plant.notes || '';
   document.getElementById('formStatus').value = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
@@ -5036,7 +5043,8 @@ function openPlantFormModal(editPlantId = null) {
   } else {
     setPlantFormTitle('sprout', '株を追加');
     document.getElementById('formPlantId').value = '';
-    appState.selectedFormSvgType = 'agave';
+    appState.selectedFormSvgType = '';
+    document.getElementById('formWaterMethod').value = '';
     document.getElementById('formPurchaseDate').value = getTodayStr();
     document.getElementById('formStatus').value = 'normal';
     document.getElementById('formMaterialAutoLogWrap')?.classList.add('hidden');
@@ -5177,6 +5185,11 @@ async function savePlantForm(event) {
     const id = document.getElementById('formPlantId').value;
     const name = document.getElementById('formName').value.trim();
     if (!name) return;
+    if (!appState.selectedFormSvgType || !Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, appState.selectedFormSvgType)) {
+      showToast('アイコンを選択してください');
+      document.getElementById('svgSelectorGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     const location = document.getElementById('formLocation').value.trim() || '未設定';
     const soil = document.getElementById('formSoil').value.trim();
@@ -6416,7 +6429,8 @@ function initializeUIEvents() {
     renderAiExportTab();
   });
   document.getElementById('aiImportTextarea')?.addEventListener('input', () => {
-    appState.aiImportPlan = null;
+    appState.aiExportSelectedFields.clear();
+  appState.aiImportPlan = null;
     renderAiImportPreview(null);
   });
   document.getElementById('aiImportOnlyEmpty')?.addEventListener('change', (e) => {

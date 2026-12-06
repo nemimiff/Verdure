@@ -1579,7 +1579,7 @@
           </div>
 
           <div>
-            <p class="ui-field-label mb-1.5">アイコン</p>
+            <p class="ui-field-label mb-1.5">アイコン <span class="text-terracotta">*</span></p>
             <div id="svgSelectorGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
           </div>
         </div>
@@ -1642,6 +1642,7 @@
               <label for="formWaterMethod" class="ui-field-label mb-1">水やり方法</label>
               <div class="ui-select-wrap ui-lg">
                 <select id="formWaterMethod" class="ui-field">
+                  <option value="">-- 未選択 --</option>
                   <option value="通常水やり">通常水やり</option>
                   <option value="底面給水(ドボン)">底面給水(ドボン)</option>
                   <option value="葉水＋辛め管理">葉水＋辛め管理</option>
@@ -1753,9 +1754,9 @@
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">分類</p>
+          <p class="ui-field-label mb-1.5">分類 <span class="text-terracotta">*</span></p>
           <div id="quickLogTagButtons" class="grid grid-cols-3 gap-1.5 sm:gap-2"></div>
-          <input type="hidden" id="quickLogTagInput" value="growth" />
+          <input type="hidden" id="quickLogTagInput" value="" />
           <input type="hidden" id="quickLogEditLogId" value="" />
         </div>
 
