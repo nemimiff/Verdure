@@ -3488,12 +3488,12 @@ function renderSummaryView() {
   container.appendChild(calSec);
 
   // 4. 種類別・置き場所別内訳
-  const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4');
+  const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-4');
 
   const typeCounts = getSvgTypeCounts();
-  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-3.5');
+  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
   typeBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '種類別の内訳'));
-  const typeList = createElement('div', 'space-y-3');
+  const typeList = createElement('div', 'space-y-4');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
   if (typeEntries.length === 0) {
     typeList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
@@ -3501,7 +3501,7 @@ function renderSummaryView() {
     typeEntries.forEach(([key, info]) => {
       const cnt = typeCounts.get(key) || 0;
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
-      const row = createElement('div', 'space-y-1.5');
+      const row = createElement('div', 'space-y-2');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
       const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
       const svgWrap = createElement('span', 'ui-illust');
@@ -3519,15 +3519,15 @@ function renderSummaryView() {
   typeBox.appendChild(typeList);
 
   const locCounts = Array.from(getLocationCounts().entries()).sort((a, b) => b[1] - a[1]);
-  const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-3.5');
+  const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
   locBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '置き場所別の内訳'));
-  const locList = createElement('div', 'space-y-3');
+  const locList = createElement('div', 'space-y-4');
   if (locCounts.length === 0) {
     locList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
   } else {
     locCounts.forEach(([loc, cnt]) => {
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
-      const row = createElement('div', 'space-y-1.5');
+      const row = createElement('div', 'space-y-2');
       const labelRow = createElement('div', 'flex items-center justify-between gap-2');
       const left = createElement('span', 'ui-icon-label ui-svg-md text-charcoal');
       left.append(
