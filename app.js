@@ -21,8 +21,14 @@ const SPEC_DEFINITIONS = [
   {
     key: 'lastFertilized',
     id: 'specLastFertilized',
-    label: '最終肥料・薬剤',
+    label: '最終肥料',
     formatValue: (plant) => formatCareDateWithDays(plant.lastFertilized)
+  },
+  {
+    key: 'lastChemical',
+    id: 'specLastChemical',
+    label: '最終薬剤',
+    formatValue: (plant) => formatCareDateWithDays(plant.lastChemical)
   },
   {
     key: 'lastRepotted',
@@ -128,7 +134,8 @@ const SORT_OPTIONS = [
   { value: 'water_priority', label: '水やりが必要な順（目安基準）' },
   { value: 'water_desc', label: '水やり経過が長い順' },
   { value: 'log_desc', label: '最新の育成ログ順' },
-  { value: 'fertilized_desc', label: '肥料・薬剤の経過が長い順' },
+  { value: 'fertilized_desc', label: '肥料の経過が長い順' },
+  { value: 'chemical_desc', label: '薬剤の経過が長い順' },
   { value: 'repotted_desc', label: '植替えの経過が長い順' },
   { value: 'log_count_desc', label: '育成ログが多い順' },
   { value: 'name_asc', label: '植物名順（A-Z）' },
@@ -750,6 +757,7 @@ function getInitialSamplePlants() {
       shop: 'Botanical Market',
       lastWatered: getDaysAgoStr(8),
       lastFertilized: getDaysAgoStr(15),
+      lastChemical: getDaysAgoStr(30),
       lastRepotted: getDaysAgoStr(60),
       notes: '鋸歯のうねりが強い選抜株。サーキュレーター24時間直風で締め作り中。',
       status: 'normal',
@@ -775,6 +783,7 @@ function getInitialSamplePlants() {
       shop: 'Green Interior Tokyo',
       lastWatered: getDaysAgoStr(2),
       lastFertilized: getDaysAgoStr(10),
+      lastChemical: null,
       lastRepotted: getDaysAgoStr(120),
       notes: 'ねこチップ＋透明スリット鉢で根の動きを観察中。新葉の切れ込みが増えてきた。',
       status: 'normal',
@@ -800,6 +809,7 @@ function getInitialSamplePlants() {
       shop: '塊根植物フェア',
       lastWatered: getDaysAgoStr(6),
       lastFertilized: getDaysAgoStr(20),
+      lastChemical: getDaysAgoStr(45),
       lastRepotted: getDaysAgoStr(180),
       notes: '塊根部の張り良好。水やり後はしっかり風を当てて2日で乾かすサイクル。',
       status: 'normal',
@@ -825,6 +835,7 @@ function getInitialSamplePlants() {
       shop: '地元の園芸店',
       lastWatered: getDaysAgoStr(4),
       lastFertilized: getDaysAgoStr(25),
+      lastChemical: null,
       lastRepotted: getDaysAgoStr(40),
       notes: 'ダクトレールからハンギング。エアコンの風が直接当たらない位置をキープ。',
       status: 'normal',
@@ -891,6 +902,12 @@ function initializeIconPlaceholders() {
     const iconStroke = element.dataset.iconStroke || '1.5';
     if (iconName && ICON_PATHS[iconName]) {
       element.replaceWith(createLucideIcon(iconName, iconClasses, iconStroke));
+    }
+  });
+  document.querySelectorAll('span[data-log-icon]').forEach(element => {
+    const tagKey = element.dataset.logIcon;
+    if (tagKey && typeof LOG_TAG_SVGS === 'object' && LOG_TAG_SVGS[tagKey]) {
+      appendBotanicalSvg(element, LOG_TAG_SVGS[tagKey]);
     }
   });
 }
@@ -1333,6 +1350,11 @@ function getFilteredAndSortedPlants() {
       const db = b.lastFertilized ? calcDaysBetween(b.lastFertilized) : 9999;
       return db - da;
     }
+    if (sortVal === 'chemical_desc') {
+      const da = a.lastChemical ? calcDaysBetween(a.lastChemical) : 9999;
+      const db = b.lastChemical ? calcDaysBetween(b.lastChemical) : 9999;
+      return db - da;
+    }
     if (sortVal === 'repotted_desc') {
       const da = a.lastRepotted ? calcDaysBetween(a.lastRepotted) : 9999;
       const db = b.lastRepotted ? calcDaysBetween(b.lastRepotted) : 9999;
@@ -1519,24 +1541,34 @@ function removeCareSource(plant, field, source, today) {
   return true;
 }
 
-function updateRepottedFromLog(plant, date) {
-  if (plant.lastRepotted && date < plant.lastRepotted) return;
-  const entry = plant.careUndo?.fields.lastRepotted;
+function getMaterialCareField(code) {
+  return MATERIAL_DEFS[code]?.logTag === 'chemical' ? 'lastChemical' : 'lastFertilized';
+}
+
+function updateCareFieldFromLog(plant, field, date) {
+  if (plant[field] && date < plant[field]) return;
+  const entry = plant.careUndo?.fields[field];
   if (entry) {
     if (date === plant.careUndo.date) entry.previous = date;
-    else delete plant.careUndo.fields.lastRepotted;
+    else delete plant.careUndo.fields[field];
   }
-  plant.lastRepotted = date;
+  plant[field] = date;
+}
+
+function updateRepottedFromLog(plant, date) {
+  updateCareFieldFromLog(plant, 'lastRepotted', date);
 }
 
 function updateWateredFromLog(plant, date) {
-  if (plant.lastWatered && date < plant.lastWatered) return;
-  const entry = plant.careUndo?.fields.lastWatered;
-  if (entry) {
-    if (date === plant.careUndo.date) entry.previous = date;
-    else delete plant.careUndo.fields.lastWatered;
-  }
-  plant.lastWatered = date;
+  updateCareFieldFromLog(plant, 'lastWatered', date);
+}
+
+function updateFertilizedFromLog(plant, date) {
+  updateCareFieldFromLog(plant, 'lastFertilized', date);
+}
+
+function updateChemicalFromLog(plant, date) {
+  updateCareFieldFromLog(plant, 'lastChemical', date);
 }
 
 function getLatestLogDateByTag(plant, tagKey) {
@@ -1675,10 +1707,17 @@ function undoTodayCalendarTask(plantId, taskKey) {
     } else if (taskKey === 'fertilizer') {
       if (plant.careUndo?.date === today && plant.careUndo.materials) {
         Object.entries(plant.careUndo.materials).forEach(([code, snap]) => {
-          if (removedLogIds.size === 0 || (snap?.logId && removedLogIds.has(snap.logId))) {
+          const isTarget = removedLogIds.size === 0
+            ? MATERIAL_DEFS[code]?.logTag !== 'chemical'
+            : Boolean(snap?.logId && removedLogIds.has(snap.logId));
+          if (isTarget) {
             if (snap.previous) plant.materialLogs[code] = snap.previous;
             else if (plant.materialLogs) delete plant.materialLogs[code];
-            removeCareSource(plant, 'lastFertilized', `material:${code}`, today);
+            const careField = getMaterialCareField(code);
+            const removed = removeCareSource(plant, careField, `material:${code}`, today);
+            if (!removed && careField === 'lastChemical') {
+              removeCareSource(plant, 'lastFertilized', `material:${code}`, today);
+            }
             if (MATERIAL_DEFS[code]?.updatesWatered) {
               removeCareSource(plant, 'lastWatered', `material:${code}`, today);
             }
@@ -1798,7 +1837,7 @@ function applyMaterialUsage(plant, code, today) {
   const undo = getTodayCareUndo(plant, today);
   const previous = plant.materialLogs[code] || '';
   plant.materialLogs[code] = today;
-  addCareSource(plant, 'lastFertilized', `material:${code}`, today);
+  addCareSource(plant, getMaterialCareField(code), `material:${code}`, today);
   if (def.updatesWatered) addCareSource(plant, 'lastWatered', `material:${code}`, today);
 
   let createdLogId = null;
@@ -1836,7 +1875,11 @@ async function recordMaterialUsage(plantId, code) {
     }
     if (snap.previous) plant.materialLogs[code] = snap.previous;
     else delete plant.materialLogs[code];
-    removeCareSource(plant, 'lastFertilized', `material:${code}`, today);
+    const careField = getMaterialCareField(code);
+    const removed = removeCareSource(plant, careField, `material:${code}`, today);
+    if (!removed && careField === 'lastChemical') {
+      removeCareSource(plant, 'lastFertilized', `material:${code}`, today);
+    }
     if (def.updatesWatered) removeCareSource(plant, 'lastWatered', `material:${code}`, today);
     if (snap.logId && Array.isArray(plant.growthLogs)) {
       plant.growthLogs = plant.growthLogs.filter(g => g.id !== snap.logId);
@@ -4832,20 +4875,21 @@ function applyMaterialDatesFromLog(plant, codes, dateVal, logId) {
   codes.forEach(code => {
     const def = MATERIAL_DEFS[code];
     if (!def) return;
+    const careField = getMaterialCareField(code);
     if (dateVal === today) {
       const undo = getTodayCareUndo(plant, today);
       if (!undo.materials[code]) {
         undo.materials[code] = { previous: plant.materialLogs[code] || '', logId: logId || '' };
       }
       plant.materialLogs[code] = today;
-      addCareSource(plant, 'lastFertilized', `material:${code}`, today);
+      addCareSource(plant, careField, `material:${code}`, today);
       if (def.updatesWatered) addCareSource(plant, 'lastWatered', `material:${code}`, today);
     } else {
       if (!plant.materialLogs[code] || dateVal > plant.materialLogs[code]) {
         plant.materialLogs[code] = dateVal;
       }
-      if (!plant.lastFertilized || dateVal > plant.lastFertilized) {
-        plant.lastFertilized = dateVal;
+      if (!plant[careField] || dateVal > plant[careField]) {
+        plant[careField] = dateVal;
       }
       if (def.updatesWatered && (!plant.lastWatered || dateVal > plant.lastWatered)) {
         plant.lastWatered = dateVal;
@@ -5068,11 +5112,6 @@ async function submitQuickLog() {
         photoDataUrl: '',
         note: noteVal
       };
-      if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
-      if (tagVal === 'water') updateWateredFromLog(plant, dateVal);
-      if (isMaterialTag && selectedMaterials.length > 0) {
-        applyMaterialDatesFromLog(plant, selectedMaterials, dateVal, editLogId);
-      }
       successMessage = '育成ログを更新しました';
     } else {
       targetLogId = createId('g');
@@ -5084,12 +5123,19 @@ async function submitQuickLog() {
         photoDataUrl: '',
         note: noteVal
       });
-      if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
-      if (tagVal === 'water') updateWateredFromLog(plant, dateVal);
-      if (isMaterialTag && selectedMaterials.length > 0) {
-        applyMaterialDatesFromLog(plant, selectedMaterials, dateVal, targetLogId);
-      }
       successMessage = `「${plant.name}」に記録を追加しました`;
+    }
+
+    if (tagVal === 'repot') updateRepottedFromLog(plant, dateVal);
+    if (tagVal === 'water') updateWateredFromLog(plant, dateVal);
+    if (isMaterialTag) {
+      if (selectedMaterials.length > 0) {
+        applyMaterialDatesFromLog(plant, selectedMaterials, dateVal, targetLogId);
+      } else if (tagVal === 'chemical') {
+        updateChemicalFromLog(plant, dateVal);
+      } else {
+        updateFertilizedFromLog(plant, dateVal);
+      }
     }
 
     try {
@@ -5558,6 +5604,7 @@ async function savePlantForm(event) {
         careCalendar,
         lastWatered: null,
         lastFertilized: null,
+        lastChemical: null,
         lastRepotted: purchaseDate || getTodayStr(),
         growthLogs: []
       };
@@ -5753,15 +5800,16 @@ function validatePlantRecords(records) {
     if (!date) invalid();
     const fields = {};
     for (const [field, entry] of Object.entries(value.fields)) {
-      if (!['lastWatered', 'lastFertilized', 'lastRepotted'].includes(field) ||
+      if (!['lastWatered', 'lastFertilized', 'lastChemical', 'lastRepotted'].includes(field) ||
           !isObject(entry) || !Array.isArray(entry.sources) || entry.sources.length === 0) invalid();
       const sources = entry.sources.map(source => {
-        if (source === 'direct' && field !== 'lastFertilized') return source;
+        if (source === 'direct' && field !== 'lastFertilized' && field !== 'lastChemical') return source;
         if (typeof source !== 'string' || !source.startsWith('material:')) invalid();
         const code = source.slice('material:'.length);
         if (!Object.prototype.hasOwnProperty.call(MATERIAL_DEFS, code) ||
             field === 'lastRepotted' ||
-            (field === 'lastWatered' && !MATERIAL_DEFS[code].updatesWatered)) invalid();
+            (field === 'lastWatered' && !MATERIAL_DEFS[code].updatesWatered) ||
+            (field === 'lastChemical' && MATERIAL_DEFS[code].logTag !== 'chemical')) invalid();
         return source;
       });
       if (new Set(sources).size !== sources.length) invalid();
@@ -5788,6 +5836,66 @@ function validatePlantRecords(records) {
     const logs = record.growthLogs == null ? [] : record.growthLogs;
     if (!Array.isArray(logs)) throw new Error(`${name}の育成ログが配列ではありません`);
 
+    const validatedMaterialLogs = (() => {
+      if (record.materialLogs == null) return {};
+      if (typeof record.materialLogs !== 'object' || Array.isArray(record.materialLogs)) {
+        throw new Error(`${name}の肥料・薬剤記録が不正です`);
+      }
+      const out = {};
+      Object.entries(record.materialLogs).forEach(([k, v]) => {
+        if (!Object.prototype.hasOwnProperty.call(MATERIAL_DEFS, k)) {
+          throw new Error(`${name}の肥料・薬剤コード(${k})が不正です`);
+        }
+        if (v !== null && v !== undefined && v !== '') {
+          out[k] = readDate(v, `${name}の肥料・薬剤(${k})使用日`);
+        }
+      });
+      return out;
+    })();
+
+    const validatedGrowthLogs = logs.map((entry, j) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new Error(`${name}の育成ログ${j + 1}件目が不正です`);
+      }
+      const rawPhotos = Array.isArray(entry.photos)
+        ? entry.photos
+        : (entry.photoDataUrl ? [entry.photoDataUrl] : []);
+      if (rawPhotos.length > MAX_PHOTOS_PER_LOG) {
+        throw new Error(`${name}の育成ログ${j + 1}件目の写真枚数が上限(${MAX_PHOTOS_PER_LOG}枚)を超えています`);
+      }
+      const photos = rawPhotos.map((src, k) => {
+        if (typeof src !== 'string' || !/^data:image\/(?:webp|jpeg|png);base64,/.test(src)) {
+          throw new Error(`${name}の育成ログ${j + 1}件目の写真${k + 1}枚目の形式が不正です`);
+        }
+        return src;
+      });
+      return {
+        id: typeof entry.id === 'string' && entry.id ? entry.id : createId(`g_${j}`),
+        tag: typeof entry.tag === 'string' && Object.prototype.hasOwnProperty.call(LOG_TAGS, entry.tag) ? entry.tag : 'growth',
+        date: readDate(entry.date, `${name}の育成ログ${j + 1}件目の日付`),
+        photos,
+        photoDataUrl: '',
+        note: readStr(entry.note, `${name}の育成ログ${j + 1}件目のメモ`, 1000)
+      };
+    });
+
+    const hasLastChemicalProp = Object.prototype.hasOwnProperty.call(record, 'lastChemical');
+    let lastChemical = '';
+    if (hasLastChemicalProp) {
+      lastChemical = readDate(record.lastChemical, `${name}の薬剤の日`);
+    } else {
+      Object.entries(validatedMaterialLogs).forEach(([k, dateStr]) => {
+        if (MATERIAL_DEFS[k]?.logTag === 'chemical' && dateStr && dateStr > lastChemical) {
+          lastChemical = dateStr;
+        }
+      });
+      validatedGrowthLogs.forEach(g => {
+        if (g.tag === 'chemical' && g.date && g.date > lastChemical) {
+          lastChemical = g.date;
+        }
+      });
+    }
+
     return {
       id: typeof record.id === 'string' && record.id ? record.id : createId(`p_${i}`),
       name,
@@ -5807,7 +5915,8 @@ function validatePlantRecords(records) {
       price: readNum(record.price, `${name}の価格`),
       shop: readStr(record.shop, `${name}の購入店`, 300),
       lastWatered: readDate(record.lastWatered, `${name}の水やり日`),
-      lastFertilized: readDate(record.lastFertilized, `${name}の肥料・薬剤の日`),
+      lastFertilized: readDate(record.lastFertilized, `${name}の肥料の日`),
+      lastChemical,
       lastRepotted: readDate(record.lastRepotted, `${name}の植替え日`),
       notes: readStr(record.notes, `${name}の育成メモ`, 5000),
       status: (() => {
@@ -5817,22 +5926,7 @@ function validatePlantRecords(records) {
         }
         return record.status;
       })(),
-      materialLogs: (() => {
-        if (record.materialLogs == null) return {};
-        if (typeof record.materialLogs !== 'object' || Array.isArray(record.materialLogs)) {
-          throw new Error(`${name}の肥料・薬剤記録が不正です`);
-        }
-        const out = {};
-        Object.entries(record.materialLogs).forEach(([k, v]) => {
-          if (!Object.prototype.hasOwnProperty.call(MATERIAL_DEFS, k)) {
-            throw new Error(`${name}の肥料・薬剤コード(${k})が不正です`);
-          }
-          if (v !== null && v !== undefined && v !== '') {
-            out[k] = readDate(v, `${name}の肥料・薬剤(${k})使用日`);
-          }
-        });
-        return out;
-      })(),
+      materialLogs: validatedMaterialLogs,
       materialAutoLog: (() => {
         if (record.materialAutoLog == null) return [];
         if (!Array.isArray(record.materialAutoLog)) {
@@ -5872,31 +5966,7 @@ function validatePlantRecords(records) {
         return out;
       })(),
       careUndo: readCareUndo(record.careUndo, name),
-      growthLogs: logs.map((entry, j) => {
-        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-          throw new Error(`${name}の育成ログ${j + 1}件目が不正です`);
-        }
-        const rawPhotos = Array.isArray(entry.photos)
-          ? entry.photos
-          : (entry.photoDataUrl ? [entry.photoDataUrl] : []);
-        if (rawPhotos.length > MAX_PHOTOS_PER_LOG) {
-          throw new Error(`${name}の育成ログ${j + 1}件目の写真枚数が上限(${MAX_PHOTOS_PER_LOG}枚)を超えています`);
-        }
-        const photos = rawPhotos.map((src, k) => {
-          if (typeof src !== 'string' || !/^data:image\/(?:webp|jpeg|png);base64,/.test(src)) {
-            throw new Error(`${name}の育成ログ${j + 1}件目の写真${k + 1}枚目の形式が不正です`);
-          }
-          return src;
-        });
-        return {
-          id: typeof entry.id === 'string' && entry.id ? entry.id : createId(`g_${j}`),
-          tag: typeof entry.tag === 'string' && Object.prototype.hasOwnProperty.call(LOG_TAGS, entry.tag) ? entry.tag : 'growth',
-          date: readDate(entry.date, `${name}の育成ログ${j + 1}件目の日付`),
-          photos,
-          photoDataUrl: '',
-          note: readStr(entry.note, `${name}の育成ログ${j + 1}件目のメモ`, 1000)
-        };
-      })
+      growthLogs: validatedGrowthLogs
     };
   });
 }

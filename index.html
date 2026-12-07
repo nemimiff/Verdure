@@ -304,6 +304,7 @@
     }
 
     .ui-spec-label {
+      --svg-illust: 14px;
       display: flex;
       align-items: center;
       gap: 0.25rem;
@@ -315,6 +316,7 @@
     }
     @media (min-width: 640px) {
       .ui-spec-label {
+        --svg-illust: 15px;
         font-size: 11px;
         line-height: 15px;
       }
@@ -1559,19 +1561,25 @@
               <span data-icon="sliders-horizontal"></span>
               <span>基本情報</span>
             </h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
+            <div class="grid grid-cols-2 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
-                <span class="ui-spec-label"><span data-icon="droplets"></span><span>最終水やり</span></span>
+                <span class="ui-spec-label"><span class="ui-illust" data-log-icon="water"></span><span>最終水やり</span></span>
                 <p id="specLastWatered" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-spec-label"><span data-icon="flask-conical"></span><span>最終肥料・薬剤</span></span>
+                <span class="ui-spec-label"><span class="ui-illust" data-log-icon="fertilizer"></span><span>最終肥料</span></span>
                 <p id="specLastFertilized" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
-                <span class="ui-spec-label"><span data-icon="shovel"></span><span>最終植替え</span></span>
+                <span class="ui-spec-label"><span class="ui-illust" data-log-icon="chemical"></span><span>最終薬剤</span></span>
+                <p id="specLastChemical" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-log-icon="repot"></span><span>最終植替え</span></span>
                 <p id="specLastRepotted" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-stoneborder/60 grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
                 <span class="ui-spec-label"><span data-icon="calendar"></span><span>お迎え日</span></span>
                 <p id="specPurchaseDate" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
