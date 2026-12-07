@@ -97,7 +97,8 @@
     .ui-btn.hidden { display: none; }
     .ui-btn:hover { background-color: var(--color-tint-hover); }
     .ui-btn:active { transform: scale(0.975); }
-    .ui-btn:disabled {
+    .ui-btn:disabled,
+    .ui-btn.is-disabled {
       opacity: 0.45;
       cursor: not-allowed;
       pointer-events: none;
@@ -537,6 +538,26 @@
     }
     .ui-subtext.is-body {
       color: rgba(47, 62, 70, 0.8);
+    }
+
+    .ui-photo-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .ui-photo-actions > .ui-btn {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+    .ui-btn.is-mobile-only {
+      display: none;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .ui-btn.is-mobile-only {
+        display: inline-flex;
+      }
+      .ui-btn.is-mobile-only.hidden {
+        display: none;
+      }
     }
 
     .ui-photo-thumb {
@@ -1717,29 +1738,32 @@
         </div>
 
         <div>
-          <p class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
-          <label id="formPhotoLabel" class="ui-btn ui-lg ui-dashed w-full">
-            <span data-icon="camera"></span>
-            <span id="formPhotoLabelText">写真を追加</span>
-            <input type="file" id="formPhotoInput" accept="image/*" class="hidden" />
-          </label>
+          <div class="flex items-center justify-between mb-1">
+            <p class="ui-field-label"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
+            <span class="ui-subtext is-muted tabular-nums">最大6枚</span>
+          </div>
+          <div class="ui-photo-actions">
+            <label id="formPhotoLabel" class="ui-btn ui-lg ui-dashed">
+              <span data-icon="images"></span>
+              <span id="formPhotoLabelText">写真を選ぶ</span>
+              <input type="file" id="formPhotoInput" accept="image/*" multiple class="hidden" />
+            </label>
+            <label id="formPhotoCameraLabel" class="ui-btn ui-lg ui-dashed is-mobile-only">
+              <span data-icon="camera"></span>
+              <span>カメラで撮影</span>
+              <input type="file" id="formPhotoCameraInput" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
           <div id="formPhotoDateHintWrap" class="hidden mt-1.5 flex flex-wrap items-center gap-2 text-sage-700">
             <span id="formPhotoDateHintText" class="ui-icon-label ui-svg-sm"></span>
             <button type="button" id="applyFormPhotoDateBtn" data-action="applyFormPhotoDate" class="hidden ui-btn ui-sm ui-soft">お迎え日に反映</button>
           </div>
           <div id="formPhotoPreviewWrap" class="hidden mt-2.5">
             <div class="flex items-center justify-between mb-2">
-              <span id="formPhotoSizeBadge" class="ui-subtext is-sage tabular-nums"></span>
+              <span id="formPhotoCount" class="ui-subtext is-sage tabular-nums"></span>
               <button type="button" data-action="clearFormPhoto" class="ui-clear-btn">クリア</button>
             </div>
-            <div class="flex flex-wrap gap-2 pt-1.5">
-              <div class="ui-photo-thumb">
-                <img id="formPhotoPreview" alt="選択した写真のプレビュー" />
-                <button type="button" data-action="clearFormPhoto" class="ui-photo-thumb-remove" title="この写真を外す" aria-label="この写真を外す">
-                  <span data-icon="x"></span>
-                </button>
-              </div>
-            </div>
+            <div id="formPhotoPreviewList" class="flex flex-wrap gap-2 pt-1.5"></div>
           </div>
         </div>
 
@@ -1909,12 +1933,22 @@
         <div id="quickLogTagDynamicBox" class="hidden bg-canvas rounded-2xl p-3 space-y-2"></div>
 
         <div>
-          <p class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
-          <label class="ui-btn ui-lg ui-dashed w-full">
-            <span data-icon="camera"></span>
-            <span id="quickLogPhotoLabel">写真を追加（最大6枚）</span>
-            <input type="file" id="quickLogPhotoInput" accept="image/*" multiple class="hidden" />
-          </label>
+          <div class="flex items-center justify-between mb-1">
+            <p class="ui-field-label"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
+            <span class="ui-subtext is-muted tabular-nums">最大6枚</span>
+          </div>
+          <div class="ui-photo-actions">
+            <label id="quickLogPhotoBtn" class="ui-btn ui-lg ui-dashed">
+              <span data-icon="images"></span>
+              <span id="quickLogPhotoLabel">写真を選ぶ</span>
+              <input type="file" id="quickLogPhotoInput" accept="image/*" multiple class="hidden" />
+            </label>
+            <label id="quickLogPhotoCameraBtn" class="ui-btn ui-lg ui-dashed is-mobile-only">
+              <span data-icon="camera"></span>
+              <span>カメラで撮影</span>
+              <input type="file" id="quickLogPhotoCameraInput" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
           <p id="quickLogDateHint" class="hidden mt-1.5 ui-icon-label ui-svg-sm text-sage-700"></p>
           <div id="quickLogPreviewWrap" class="hidden mt-2.5">
             <div class="flex items-center justify-between mb-2">
