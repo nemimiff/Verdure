@@ -145,10 +145,10 @@ const SORT_OPTIONS = [
 ];
 
 const PLANT_STATUSES = {
-  normal:  { label: '通常', badgeClass: 'is-sage', btnClass: 'ui-canvas' },
-  rooting: { label: '発根管理中', badgeClass: 'is-sage-soft', btnClass: 'ui-soft' },
-  curing:  { label: '養生中', badgeClass: 'is-alert', btnClass: 'ui-alert-soft' },
-  ended:   { label: '育成終了', badgeClass: 'is-neutral', btnClass: '' }
+  normal:  { label: '通常', btnClass: 'ui-canvas' },
+  rooting: { label: '発根管理中', btnClass: 'ui-soft' },
+  curing:  { label: '養生中', btnClass: 'ui-alert-soft' },
+  ended:   { label: '育成終了', btnClass: '' }
 };
 
 function isEndedPlant(plant) {
@@ -502,9 +502,9 @@ function renderSettingsBackupStatus() {
   );
   titleRow.appendChild(left);
   if (status.shouldRemind) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-ss is-alert shrink-0', 'エクスポート推奨'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-xs is-alert shrink-0', 'エクスポート推奨'));
   } else if (status.hasUnsavedChanges) {
-    titleRow.appendChild(createElement('span', 'ui-chip ui-ss is-medium is-alert-soft shrink-0', '未エクスポートの変更あり'));
+    titleRow.appendChild(createElement('span', 'ui-chip ui-xs is-medium is-alert-soft shrink-0', '未エクスポートの変更あり'));
   }
 
   const exportDateText = status.lastExportedAt
@@ -2726,7 +2726,7 @@ function populateDetailModal(plantId) {
   const stKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
   const stInfo = PLANT_STATUSES[stKey];
   if (statusEl) {
-    statusEl.className = `ui-btn ui-xs shrink-0${stInfo.btnClass ? ` ${stInfo.btnClass}` : ''}`;
+    statusEl.className = `ui-btn ui-sm shrink-0${stInfo.btnClass ? ` ${stInfo.btnClass}` : ''}`;
   }
   if (statusLabelEl) {
     statusLabelEl.textContent = stInfo.label;
@@ -3327,8 +3327,15 @@ function switchMainView(view) {
   }
   appState.activeView = nextView;
 
-  const subHeaderPlaceholder = document.getElementById('subHeaderPlaceholder');
-  if (subHeaderPlaceholder) subHeaderPlaceholder.classList.toggle('hidden', nextView !== 'plants');
+  const subHeaders = {
+    plants: 'subHeaderPlants',
+    calendar: 'subHeaderCalendar',
+    timeline: 'subHeaderTimeline',
+    summary: 'subHeaderSummary'
+  };
+  Object.entries(subHeaders).forEach(([key, id]) => {
+    document.getElementById(id)?.classList.toggle('hidden', key !== nextView);
+  });
 
   const views = {
     plants: 'viewPlants',
@@ -3356,7 +3363,6 @@ function switchMainView(view) {
 
   updateFloatingActionVisibility();
   window.scrollTo({ top: 0, behavior: 'auto' });
-  updatePinnedSubHeader();
 }
 
 function stepCalendarViewMonth(step) {
@@ -3446,7 +3452,7 @@ function renderCalendarView() {
     );
     headerRow.append(
       left,
-      createElement('span', 'ui-chip ui-ss is-surface tabular-nums shrink-0', `${matched.length}株`)
+      createElement('span', 'ui-chip ui-xs is-medium is-neutral tabular-nums shrink-0', `${matched.length}株`)
     );
     section.appendChild(headerRow);
 
@@ -3652,9 +3658,9 @@ function renderSummaryView() {
   );
   backupTitleRow.appendChild(backupTitle);
   if (backupStatus.shouldRemind) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss is-alert', 'エクスポート推奨'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-xs is-alert', 'エクスポート推奨'));
   } else if (backupStatus.hasUnsavedChanges) {
-    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-ss is-medium is-alert-soft', '未エクスポートの変更あり'));
+    backupTitleRow.appendChild(createElement('span', 'ui-chip ui-xs is-medium is-alert-soft', '未エクスポートの変更あり'));
   }
   const exportDateText = backupStatus.lastExportedAt
     ? `最終JSONエクスポート: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
@@ -3781,7 +3787,7 @@ function renderSummaryView() {
   );
   endedTitleRow.append(
     endedTitle,
-    createElement('span', 'ui-chip ui-ss is-neutral tabular-nums', `${endedPlants.length}株`)
+    createElement('span', 'ui-chip ui-xs is-medium is-neutral tabular-nums', `${endedPlants.length}株`)
   );
   const endedDesc = endedPlants.length > 0
     ? `育成ログ ${endedLogs}件・写真 ${endedPhotos}枚（一覧・定期作業・まとめ集計の対象外）`
@@ -4524,7 +4530,7 @@ function renderAiImportPreview(plan) {
       const titleRow = createElement('div', 'flex items-center justify-between gap-2');
       titleRow.append(
         createElement('p', 'text-xs font-bold text-charcoal truncate', upd.plantName),
-        createElement('span', 'ui-chip ui-ss is-sage shrink-0 tabular-nums', `${upd.changes.length}項目`)
+        createElement('span', 'ui-chip ui-xs is-medium is-sage shrink-0 tabular-nums', `${upd.changes.length}項目`)
       );
       card.appendChild(titleRow);
 
@@ -6605,21 +6611,6 @@ function showToast(message, persistent = false) {
   }, 2600);
 }
 
-let isSubHeaderPinned = false;
-
-function updatePinnedSubHeader() {
-  const subHeader = document.getElementById('subHeaderSection');
-  if (!subHeader) return;
-  const headerHeight = document.getElementById('mainHeader')?.offsetHeight || 48;
-  const shouldPin = appState.activeView === 'plants' && window.scrollY >= headerHeight;
-  if (shouldPin === isSubHeaderPinned) return;
-  isSubHeaderPinned = shouldPin;
-  subHeader.classList.toggle('fixed', shouldPin);
-  subHeader.classList.toggle('top-0', shouldPin);
-  subHeader.classList.toggle('inset-x-0', shouldPin);
-  subHeader.classList.toggle('z-30', shouldPin);
-}
-
 function updateScrollToTopButton() {
   const btn = document.getElementById('scrollToTopBtn');
   if (!btn) return;
@@ -6856,14 +6847,8 @@ function initializeUIEvents() {
 
   initializeImageViewerEvents();
   initializeIconPlaceholders();
-  const handleWindowScroll = () => {
-    updateScrollToTopButton();
-    updatePinnedSubHeader();
-  };
-  window.addEventListener('scroll', handleWindowScroll, { passive: true });
-  window.addEventListener('resize', updatePinnedSubHeader, { passive: true });
+  window.addEventListener('scroll', updateScrollToTopButton, { passive: true });
   updateScrollToTopButton();
-  updatePinnedSubHeader();
 }
 
 /********************************************************************

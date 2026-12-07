@@ -69,7 +69,7 @@
 
     .ui-ss { --ui-h: 16px; --ui-fs:  9px; --ui-lh: 10px; --ui-px:  5px; --ui-icon: 10px; --ui-illust: 12px; --ui-stroke: 1.75; --ui-gap: 0.25rem;  --ui-r: 0.375rem; }
     .ui-xs { --ui-h: 20px; --ui-fs: 11px; --ui-lh: 14px; --ui-px:  6px; --ui-icon: 12px; --ui-illust: 14px; --ui-stroke: 1.6;  --ui-gap: 0.25rem;  --ui-r: 0.375rem; }
-    .ui-sm { --ui-h: 28px; --ui-fs: 10px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-illust: 16px; --ui-stroke: 1.6;  --ui-gap: 0.25rem;  --ui-r: 0.5rem; }
+    .ui-sm { --ui-h: 28px; --ui-fs: 11px; --ui-lh: 14px; --ui-px: 10px; --ui-icon: 12px; --ui-illust: 16px; --ui-stroke: 1.6;  --ui-gap: 0.25rem;  --ui-r: 0.5rem; }
     .ui-md { --ui-h: 32px; --ui-fs: 12px; --ui-lh: 16px; --ui-px: 12px; --ui-icon: 14px; --ui-illust: 20px; --ui-stroke: 1.5;  --ui-gap: 0.25rem;  --ui-r: 0.625rem; }
     .ui-lg { --ui-h: 40px; --ui-fs: 13px; --ui-lh: 16px; --ui-px: 14px; --ui-icon: 16px; --ui-illust: 22px; --ui-stroke: 1.5;  --ui-gap: 0.375rem; --ui-r: 0.625rem; }
 
@@ -715,15 +715,25 @@
       display: flex;
       align-items: center;
       width: 100%;
+      min-width: 0;
     }
     .ui-select-wrap select.ui-field {
       appearance: none;
       -webkit-appearance: none;
-      padding-right: calc(var(--ui-px) + var(--ui-icon) + 6px);
+      padding-right: calc(var(--ui-px) + var(--ui-icon) + 8px);
+      line-height: var(--ui-lh);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ui-select-wrap select.ui-field::picker-icon {
+      display: none;
     }
     .ui-select-wrap .ui-select-chevron {
       position: absolute;
+      top: 50%;
       right: var(--ui-px);
+      transform: translateY(-50%);
       width: var(--ui-icon);
       height: var(--ui-icon);
       stroke-width: var(--ui-stroke);
@@ -1075,10 +1085,7 @@
       flex-shrink: 0;
     }
     .ui-chip.is-sage { background-color: var(--color-sage-100); color: var(--color-sage-800); }
-    .ui-chip.is-sage-soft { background-color: var(--color-sage-50); color: var(--color-sage-700); }
-    .ui-chip.is-canvas { background-color: var(--color-canvas); color: rgba(47, 62, 70, 0.75); }
     .ui-chip.is-tint { background-color: var(--color-tint); color: var(--color-charcoal); }
-    .ui-chip.is-surface { background-color: var(--color-surface); color: rgba(47, 62, 70, 0.7); }
     .ui-chip.is-surface-sage { background-color: var(--color-surface); color: var(--color-sage-700); }
     .ui-chip.is-alert { background-color: rgba(217, 119, 87, 0.15); color: var(--color-terracotta); }
     .ui-chip.is-alert-soft { background-color: rgba(217, 119, 87, 0.1); color: var(--color-terracotta); }
@@ -1291,51 +1298,89 @@
     </div>
   </header>
 
-  <!-- ================= SUB HEADER (FILTER & SEARCH) ================= -->
-  <div id="subHeaderPlaceholder" class="h-11">
-    <section id="subHeaderSection" class="w-full ui-topbar">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
-        <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+  <!-- ================= SUB HEADER (FIXED ACROSS VIEWS) ================= -->
+  <section id="subHeaderSection" class="sticky top-0 z-30 w-full ui-topbar">
+    <div id="subHeaderPlants" class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
+      <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
 
-        <div class="flex items-center gap-0 shrink-0">
-          <button
-            type="button"
-            id="openFilterModalBtn"
-            data-action="openFilterModal"
-            class="ui-btn ui-lg ui-ghost is-icon relative"
-            title="検索・絞り込み"
-            aria-label="検索・絞り込み"
-          >
-            <span data-icon="search" data-icon-class="ui-svg-xl"></span>
-            <span id="activeFilterDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+      <div class="flex items-center gap-0 shrink-0">
+        <button
+          type="button"
+          id="openFilterModalBtn"
+          data-action="openFilterModal"
+          class="ui-btn ui-lg ui-ghost-muted is-icon relative"
+          title="検索・絞り込み"
+          aria-label="検索・絞り込み"
+        >
+          <span data-icon="search"></span>
+          <span id="activeFilterDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+        </button>
+
+        <button
+          type="button"
+          id="openSortModalBtn"
+          data-action="openSortModal"
+          class="ui-btn ui-lg ui-ghost-muted is-icon relative"
+          title="並び替え"
+          aria-label="並び替え"
+        >
+          <span data-icon="arrow-up-down"></span>
+          <span id="activeSortDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
+        </button>
+
+        <button
+          type="button"
+          id="resortBtn"
+          data-action="resortGrid"
+          class="ui-btn ui-lg ui-ghost-muted is-icon"
+          title="現在の条件で並び順を更新"
+          aria-label="現在の条件で並び順を更新"
+        >
+          <span data-icon="refresh-cw"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="subHeaderCalendar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-2 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 min-h-7">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="ui-page-heading">
+            <span data-icon="calendar"></span>
+            <span id="calendarViewHeading" class="truncate">12月の定期作業</span>
+          </h2>
+          <span id="calendarViewCurrentBadge" class="ui-chip ui-xs is-sage shrink-0">今月</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
+            <span data-icon="chevron-left"></span>
           </button>
-
-          <button
-            type="button"
-            id="openSortModalBtn"
-            data-action="openSortModal"
-            class="ui-btn ui-lg ui-ghost is-icon relative"
-            title="並び替え"
-            aria-label="並び替え"
-          >
-            <span data-icon="arrow-up-down" data-icon-class="ui-svg-xl"></span>
-            <span id="activeSortDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
-          </button>
-
-          <button
-            type="button"
-            id="resortBtn"
-            data-action="resortGrid"
-            class="ui-btn ui-lg ui-ghost is-icon"
-            title="現在の条件で並び順を更新"
-            aria-label="現在の条件で並び順を更新"
-          >
-            <span data-icon="refresh-cw" data-icon-class="ui-svg-xl"></span>
+          <button type="button" id="calendarViewTodayBtn" data-action="resetCalendarViewMonth" class="ui-btn ui-sm">今月</button>
+          <button type="button" data-action="stepCalendarViewMonth" data-step="1" class="ui-btn ui-sm" title="次の月" aria-label="次の月">
+            <span data-icon="chevron-right"></span>
           </button>
         </div>
       </div>
-    </section>
-  </div>
+      <div id="calendarViewMonthChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+
+    <div id="subHeaderTimeline" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-2 space-y-2">
+      <div class="flex items-center justify-between gap-2 min-h-7">
+        <h2 class="ui-page-heading">
+          <span data-icon="clock"></span>
+          <span>育成ログ</span>
+          <span id="timelineTotalBadge" class="ui-heading-sub"></span>
+        </h2>
+      </div>
+      <div id="timelineFilterControls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+
+    <div id="subHeaderSummary" class="hidden max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
+      <h2 class="ui-page-heading">
+        <span data-icon="bar-chart-3"></span>
+        <span>まとめ</span>
+      </h2>
+    </div>
+  </section>
 
   <!-- ================= BATCH FLOATING BAR ================= -->
   <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-11 z-20">
@@ -1343,7 +1388,7 @@
       <!-- 上段: モード表示・選択数・全選択・全解除・閉じる(×) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span id="batchModeLabel" class="ui-chip ui-ss is-overlay shrink-0">一括ケア</span>
+          <span id="batchModeLabel" class="ui-chip ui-xs is-overlay shrink-0">一括ケア</span>
           <span class="ui-count bg-sage-600 text-white" id="batchSelectedCount">0</span>
           <span class="text-xs sm:text-sm font-medium whitespace-nowrap">株を選択中</span>
           <button type="button" data-action="selectAllVisibleInBatch" class="ui-btn ui-sm ui-dark ml-1">
@@ -1411,38 +1456,11 @@
 
     <!-- View 2: 定期作業 -->
     <div id="viewCalendar" class="hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 min-h-7">
-        <div class="flex items-center gap-2 min-w-0">
-          <h2 class="ui-page-heading">
-            <span data-icon="calendar"></span>
-            <span id="calendarViewHeading" class="truncate">12月の定期作業</span>
-          </h2>
-          <span id="calendarViewCurrentBadge" class="ui-chip ui-ss is-sage shrink-0">今月</span>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" data-action="stepCalendarViewMonth" data-step="-1" class="ui-btn ui-sm" title="前の月" aria-label="前の月">
-            <span data-icon="chevron-left"></span>
-          </button>
-          <button type="button" id="calendarViewTodayBtn" data-action="resetCalendarViewMonth" class="ui-btn ui-sm">今月</button>
-          <button type="button" data-action="stepCalendarViewMonth" data-step="1" class="ui-btn ui-sm" title="次の月" aria-label="次の月">
-            <span data-icon="chevron-right"></span>
-          </button>
-        </div>
-      </div>
-      <div id="calendarViewMonthChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       <div id="calendarViewContent" class="space-y-3"></div>
     </div>
 
     <!-- View 3: 育成ログ -->
     <div id="viewTimeline" class="hidden space-y-3">
-      <div class="flex items-center justify-between gap-2 min-h-7">
-        <h2 class="ui-page-heading">
-          <span data-icon="clock"></span>
-          <span>育成ログ</span>
-          <span id="timelineTotalBadge" class="ui-heading-sub"></span>
-        </h2>
-      </div>
-      <div id="timelineFilterControls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
       <div id="timelineList"></div>
       <div id="timelineLoadMoreWrap" class="hidden pt-2 text-center">
         <button type="button" id="timelineLoadMoreBtn" data-action="loadMoreTimeline" class="ui-btn ui-md"></button>
@@ -1451,12 +1469,6 @@
 
     <!-- View 4: まとめ -->
     <div id="viewSummary" class="hidden space-y-4">
-      <div class="flex items-center justify-between gap-2 min-h-7">
-        <h2 class="ui-page-heading">
-          <span data-icon="bar-chart-3"></span>
-          <span>まとめ</span>
-        </h2>
-      </div>
       <div id="summaryContent" class="space-y-4 text-xs"></div>
     </div>
   </main>
@@ -1479,11 +1491,11 @@
         </div>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <button type="button" id="detailLocationBtn" data-action="openQuickLocationModal" class="ui-btn ui-xs ui-canvas min-w-0 max-w-full" title="タップして置き場所を変更">
+            <button type="button" id="detailLocationBtn" data-action="openQuickLocationModal" class="ui-btn ui-sm ui-canvas min-w-0 max-w-full" title="タップして置き場所を変更">
               <span data-icon="map-pin"></span>
               <span id="detailLocationBadge" class="truncate"></span>
             </button>
-            <button type="button" id="detailStatusBadge" data-action="openQuickStatusModal" class="ui-btn ui-xs ui-canvas shrink-0" title="タップして育成ステータスを変更">
+            <button type="button" id="detailStatusBadge" data-action="openQuickStatusModal" class="ui-btn ui-sm ui-canvas shrink-0" title="タップして育成ステータスを変更">
               <span id="detailStatusLabel">通常</span>
             </button>
           </div>
@@ -1526,7 +1538,7 @@
                 <span data-icon="sparkles"></span>
                 <span>成長変化</span>
               </h3>
-              <span id="comparisonSpanBadge" class="ui-chip ui-ss is-medium is-surface-sage tabular-nums"></span>
+              <span id="comparisonSpanBadge" class="ui-chip ui-xs is-medium is-surface-sage tabular-nums"></span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="bg-surface p-2 rounded-xl">
@@ -1649,7 +1661,7 @@
                 <span data-icon="calendar"></span>
                 <span>定期作業</span>
               </h3>
-              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-ss is-sage tabular-nums"></span>
+              <span id="detailCalendarCurrentMonthBadge" class="ui-chip ui-xs is-sage tabular-nums"></span>
             </div>
             <div id="detailCalendarGrid" class="overflow-x-auto no-scrollbar"></div>
           </div>
