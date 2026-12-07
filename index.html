@@ -1377,9 +1377,10 @@
         <div class="ui-empty-icon is-lg mb-1">
           <span data-icon="leaf"></span>
         </div>
-        <h3 class="ui-empty-title">表示できる植物がありません</h3>
-        <p class="ui-empty-desc mb-2">条件を変更するか、右下の追加ボタンから株を追加してください。</p>
-        <div class="flex items-center justify-center gap-2">
+        <h3 id="emptyStateTitle" class="ui-empty-title">表示できる植物がありません</h3>
+        <p id="emptyStateDesc" class="ui-empty-desc mb-2">条件を変更するか、右下の追加ボタンから株を追加してください。</p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="emptyStateShowEndedBtn" data-action="showEndedPlants" class="hidden ui-btn ui-md ui-soft">育成終了の株を表示</button>
           <button type="button" data-action="resetFilters" class="ui-btn ui-md">絞り込みを解除</button>
           <button type="button" data-action="openPlantFormModal" class="ui-btn ui-md ui-primary">株を追加</button>
         </div>
@@ -1460,7 +1461,7 @@
               <span data-icon="map-pin" data-icon-class="text-charcoal/55"></span>
               <span id="detailLocationBadge" class="truncate"></span>
             </button>
-            <button type="button" id="detailStatusBadge" data-action="cycleActivePlantStatus" class="ui-btn ui-xs ui-canvas shrink-0" title="タップして状態を切り替え">
+            <button type="button" id="detailStatusBadge" data-action="openQuickStatusModal" class="ui-btn ui-xs ui-canvas shrink-0" title="タップして育成ステータスを変更">
               <span id="detailStatusLabel">通常</span>
             </button>
           </div>
@@ -1763,6 +1764,7 @@
                   <option value="normal">通常</option>
                   <option value="rooting">発根管理中</option>
                   <option value="curing">養生中</option>
+                  <option value="ended">育成終了</option>
                 </select>
                 <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
               </div>
@@ -1932,8 +1934,9 @@
           </button>
         </div>
 
-        <div>
-          <p class="ui-field-label mb-1.5">育成ステータス</p>
+        <div class="space-y-1.5">
+          <p class="ui-field-label">育成ステータス</p>
+          <p class="ui-subtext is-muted">既定では「育成終了」の株は一覧に表示されません。</p>
           <div id="statusFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
@@ -2178,6 +2181,22 @@
           </div>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 9: QUICK STATUS ================= -->
+  <dialog id="quickStatusModal" aria-labelledby="quickStatusModalTitle" class="ui-dialog max-w-sm">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="quickStatusModalTitle" class="ui-page-heading">
+          <span data-icon="sliders-horizontal"></span>
+          <span>育成ステータスを変更</span>
+        </h2>
+        <button type="button" data-action="closeQuickStatusModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="ui-svg-lg"></span>
+        </button>
+      </div>
+      <div id="quickStatusOptionsList" class="ui-modal-body space-y-1 text-xs"></div>
     </div>
   </dialog>
 

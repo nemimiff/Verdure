@@ -140,8 +140,31 @@ const SORT_OPTIONS = [
 const PLANT_STATUSES = {
   normal:  { label: '通常', badgeClass: 'is-sage', btnClass: 'ui-canvas' },
   rooting: { label: '発根管理中', badgeClass: 'is-sage-soft', btnClass: 'ui-soft' },
-  curing:  { label: '養生中', badgeClass: 'is-alert', btnClass: 'ui-alert-soft' }
+  curing:  { label: '養生中', badgeClass: 'is-alert', btnClass: 'ui-alert-soft' },
+  ended:   { label: '育成終了', badgeClass: 'is-neutral', btnClass: '' }
 };
+
+function isEndedPlant(plant) {
+  return plant?.status === 'ended';
+}
+
+function getActivePlants() {
+  return appState.plants.filter(p => !isEndedPlant(p));
+}
+
+function getEndedPlants() {
+  return appState.plants.filter(isEndedPlant);
+}
+
+function getFilterBasePlants() {
+  if (appState.batchMode || !appState.selectedStatuses.has('ended')) {
+    return getActivePlants();
+  }
+  if (appState.selectedStatuses.size === 1) {
+    return getEndedPlants();
+  }
+  return appState.plants;
+}
 
 const MATERIAL_DEFS = {
   menedel:     { label: 'メネデール', group: 'water', updatesWatered: true,  logTag: 'fertilizer' },
@@ -925,16 +948,16 @@ function renderApp() {
   updateFloatingActionVisibility();
 }
 
-function getSvgTypeCounts() {
+function getSvgTypeCounts(plants = getFilterBasePlants()) {
   const counts = new Map();
-  appState.plants.forEach(p => {
+  plants.forEach(p => {
     const key = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, p.svgType) ? p.svgType : 'agave';
     counts.set(key, (counts.get(key) || 0) + 1);
   });
   return counts;
 }
 
-function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, showCount = true) {
+function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, showCount = true, totalCount = getFilterBasePlants().length) {
   if (!container) return;
   container.replaceChildren();
 
@@ -950,7 +973,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
     createElement('span', '', 'すべて'),
-    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
+    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(totalCount))
   );
   container.appendChild(allBtn);
 
@@ -986,15 +1009,17 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
 }
 
 function renderSvgTypeFilters() {
-  const counts = getSvgTypeCounts();
+  const basePlants = getFilterBasePlants();
+  const counts = getSvgTypeCounts(basePlants);
   Array.from(appState.selectedSvgTypes).forEach(key => {
     if (!counts.has(key)) appState.selectedSvgTypes.delete(key);
   });
-  populateSvgTypeButtons(document.getElementById('quickSvgTypeBar'), counts, 'ui-sm', false, false);
-  populateSvgTypeButtons(document.getElementById('svgTypeFilterChips'), counts, 'ui-md', true, true);
+  populateSvgTypeButtons(document.getElementById('quickSvgTypeBar'), counts, 'ui-sm', false, false, basePlants.length);
+  populateSvgTypeButtons(document.getElementById('svgTypeFilterChips'), counts, 'ui-md', true, true, basePlants.length);
 }
 
 function getWaterMarginDays(plant) {
+  if (isEndedPlant(plant)) return null;
   if (!plant.waterIntervalDays) return null;
   if (!plant.lastWatered) return -9999;
   const elapsed = calcDaysBetween(plant.lastWatered);
@@ -1002,13 +1027,14 @@ function getWaterMarginDays(plant) {
 }
 
 function isPlantNeedingWater(plant) {
+  if (isEndedPlant(plant)) return false;
   if (plant.status && plant.status !== 'normal') return false;
   const margin = getWaterMarginDays(plant);
   return margin !== null && margin <= 0;
 }
 
 function updateHeaderBadges() {
-  const needsWaterCount = appState.plants.filter(isPlantNeedingWater).length;
+  const needsWaterCount = getActivePlants().filter(isPlantNeedingWater).length;
   const badge = document.getElementById('needsWaterCountBadge');
   const btn = document.getElementById('filterNeedsWaterBtn');
   if (badge && btn) {
@@ -1024,9 +1050,9 @@ function updateHeaderBadges() {
   }
 }
 
-function getLocationCounts() {
+function getLocationCounts(plants = getFilterBasePlants()) {
   const counts = new Map();
-  appState.plants.forEach(p => {
+  plants.forEach(p => {
     const loc = p.location || '未設定';
     counts.set(loc, (counts.get(loc) || 0) + 1);
   });
@@ -1036,7 +1062,7 @@ function getLocationCounts() {
 function getAllLocationOptions() {
   const seen = new Set();
   const list = [];
-  appState.plants.forEach(p => {
+  getActivePlants().forEach(p => {
     const loc = (p.location || '').trim();
     if (loc && loc !== '未設定' && !seen.has(loc)) {
       seen.add(loc);
@@ -1110,7 +1136,8 @@ function getAllTemperatureOptions() {
 function renderLocationTabs() {
   const container = document.getElementById('locationFilterChips');
   if (!container) return;
-  const counts = getLocationCounts();
+  const basePlants = getFilterBasePlants();
+  const counts = getLocationCounts(basePlants);
 
   // 存在しなくなった場所を選択状態から除外
   Array.from(appState.selectedLocations).forEach(loc => {
@@ -1131,7 +1158,7 @@ function renderLocationTabs() {
   allBtn.append(
     createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
     createElement('span', '', 'すべて'),
-    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(appState.plants.length))
+    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(basePlants.length))
   );
   container.appendChild(allBtn);
 
@@ -1174,11 +1201,20 @@ function renderStatusFilterChips() {
   });
   container.appendChild(allBtn);
 
+  const endedCount = getEndedPlants().length;
   Object.entries(PLANT_STATUSES).forEach(([key, info]) => {
     const active = appState.selectedStatuses.has(key);
-    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', info.label);
+    const btn = key === 'ended'
+      ? createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md')
+      : createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', info.label);
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
+    if (key === 'ended') {
+      btn.append(
+        createElement('span', '', info.label),
+        createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(endedCount))
+      );
+    }
     btn.addEventListener('click', () => {
       if (appState.selectedStatuses.has(key)) appState.selectedStatuses.delete(key);
       else appState.selectedStatuses.add(key);
@@ -1229,37 +1265,49 @@ function getLatestGrowthLogDate(plant) {
   return maxDate;
 }
 
+function matchesNonStatusFilters(p, q, currentMonth) {
+  if (appState.selectedSvgTypes.size > 0) {
+    const typeKey = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, p.svgType) ? p.svgType : 'agave';
+    if (!appState.selectedSvgTypes.has(typeKey)) return false;
+  }
+  if (appState.selectedLocations.size > 0) {
+    const loc = p.location || '未設定';
+    if (!appState.selectedLocations.has(loc)) return false;
+  }
+  if (appState.onlyNeedsWater && !isPlantNeedingWater(p)) return false;
+  if (appState.selectedCalendarTasks.size > 0) {
+    const matched = Array.from(appState.selectedCalendarTasks).some(taskKey => {
+      const months = p.careCalendar?.[taskKey];
+      return Array.isArray(months) && months.includes(currentMonth);
+    });
+    if (!matched) return false;
+  }
+  if (q) {
+    const typeLabel = BOTANICAL_SVGS[p.svgType]?.label || '';
+    const logNotes = Array.isArray(p.growthLogs) ? p.growthLogs.map(g => g.note || '').join(' ') : '';
+    const hay = `${p.name || ''} ${typeLabel} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.lightLevel || ''} ${p.growthType || ''} ${p.humidity || ''} ${p.airflow || ''} ${p.temperature || ''} ${p.waterMethod || ''} ${p.notes || ''} ${logNotes}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
 function getFilteredAndSortedPlants() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
   const currentMonth = new Date().getMonth() + 1;
   const list = appState.plants.filter(p => {
-    if (appState.selectedSvgTypes.size > 0) {
-      const typeKey = Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, p.svgType) ? p.svgType : 'agave';
-      if (!appState.selectedSvgTypes.has(typeKey)) return false;
-    }
-    if (appState.selectedLocations.size > 0) {
-      const loc = p.location || '未設定';
-      if (!appState.selectedLocations.has(loc)) return false;
-    }
-    if (appState.onlyNeedsWater && !isPlantNeedingWater(p)) return false;
     const plantStatus = p.status && PLANT_STATUSES[p.status] ? p.status : 'normal';
-    if (appState.selectedStatuses.size > 0 && !appState.selectedStatuses.has(plantStatus)) return false;
-    if (appState.selectedCalendarTasks.size > 0) {
-      const matched = Array.from(appState.selectedCalendarTasks).some(taskKey => {
-        const months = p.careCalendar?.[taskKey];
-        return Array.isArray(months) && months.includes(currentMonth);
-      });
-      if (!matched) return false;
+    if (appState.batchMode) {
+      if (plantStatus === 'ended') return false;
+      const activeSelected = Array.from(appState.selectedStatuses).filter(s => s !== 'ended');
+      if (activeSelected.length > 0 && !activeSelected.includes(plantStatus)) return false;
+    } else if (appState.selectedStatuses.size > 0) {
+      if (!appState.selectedStatuses.has(plantStatus)) return false;
+    } else if (plantStatus === 'ended') {
+      return false;
     }
-    if (q) {
-      const typeLabel = BOTANICAL_SVGS[p.svgType]?.label || '';
-      const logNotes = Array.isArray(p.growthLogs) ? p.growthLogs.map(g => g.note || '').join(' ') : '';
-      const hay = `${p.name || ''} ${typeLabel} ${p.soil || ''} ${p.shop || ''} ${p.location || ''} ${p.lightLevel || ''} ${p.growthType || ''} ${p.humidity || ''} ${p.airflow || ''} ${p.temperature || ''} ${p.waterMethod || ''} ${p.notes || ''} ${logNotes}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
+    return matchesNonStatusFilters(p, q, currentMonth);
   });
 
   const sortVal = appState.selectedSort || 'water_priority';
@@ -1310,6 +1358,7 @@ function createPlantCard(plant) {
   const latestPhotos = getLogPhotos(latestLog);
   const latestPhoto = latestPhotos[0] || null;
 
+  const ended = isEndedPlant(plant);
   const isBatchSelected = appState.batchSelectedIds.has(plant.id);
   const card = createElement('article', `group bg-canvas rounded-2xl transition-all duration-200 flex flex-col overflow-hidden ${
     isBatchSelected ? 'ring-2 ring-sage-600' : ''
@@ -1320,23 +1369,25 @@ function createPlantCard(plant) {
   // Thumbnail / SVG Visual Area（上半分は canvas 面、下半分は sage-50 面で分離）
   const visual = createElement('div', 'relative h-32 sm:h-44 bg-canvas flex items-center justify-center overflow-hidden cursor-pointer');
   if (latestPhoto) {
-    const image = createElement('img', 'w-full h-full object-cover group-hover:scale-105 transition duration-500');
+    const image = createElement('img', `w-full h-full object-cover group-hover:scale-105 transition duration-500${ended ? ' opacity-75' : ''}`);
     image.src = latestPhoto;
     image.alt = plant.name;
     image.loading = 'lazy';
     image.decoding = 'async';
     visual.appendChild(image);
   } else {
-    const svgWrap = createElement('div', 'w-16 h-16 sm:w-24 sm:h-24 p-1 sm:p-2 transition-transform duration-300 group-hover:scale-105 flex items-center justify-center');
+    const svgWrap = createElement('div', `w-16 h-16 sm:w-24 sm:h-24 p-1 sm:p-2 transition-transform duration-300 group-hover:scale-105 flex items-center justify-center${ended ? ' opacity-75' : ''}`);
     appendBotanicalSvg(svgWrap, svgInfo.svg);
     visual.appendChild(svgWrap);
   }
 
-  // 一括操作モード時のみ選択チェックを左上に表示
+  // 一括操作モード時のみ選択チェックを左上に表示、育成終了時はラベル表示
   if (appState.batchMode) {
     const checkWrap = createElement('div', `absolute top-2 left-2 w-6 h-6 rounded-lg ${isBatchSelected ? 'bg-sage-600 text-white' : 'bg-surface/90 backdrop-blur-sm text-charcoal/50'} flex items-center justify-center pointer-events-none`);
     checkWrap.appendChild(createLucideIcon('check', 'ui-svg-md'));
     visual.appendChild(checkWrap);
+  } else if (ended) {
+    visual.appendChild(createElement('span', 'ui-chip ui-ss is-dark absolute top-2 left-2', '育成終了'));
   }
 
   visual.addEventListener('click', event => {
@@ -1349,8 +1400,8 @@ function createPlantCard(plant) {
   });
   card.appendChild(visual);
 
-  // Card Body（下半分は sage-50 背景・植物名と操作ボタンの2行構成）
-  const body = createElement('div', 'bg-sage-50 px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5');
+  // Card Body（下半分は sage-50 背景・育成終了は控えめな canvas 面）
+  const body = createElement('div', `${ended ? 'bg-canvas border-t border-stoneborder' : 'bg-sage-50'} px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5 flex-1 flex flex-col justify-between gap-2.5`);
 
   // 1行目: [品種SVGアイコン] 植物名
   const titleRow = createElement('div', 'ui-plant-title');
@@ -1410,6 +1461,26 @@ function renderPlantGrid() {
 
   if (list.length === 0) {
     grid.replaceChildren();
+    const titleEl = document.getElementById('emptyStateTitle');
+    const descEl = document.getElementById('emptyStateDesc');
+    const showEndedBtn = document.getElementById('emptyStateShowEndedBtn');
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    const currentMonth = new Date().getMonth() + 1;
+    const endedHitCount = (!appState.batchMode && !appState.selectedStatuses.has('ended'))
+      ? getEndedPlants().filter(p => matchesNonStatusFilters(p, q, currentMonth)).length
+      : 0;
+    if (titleEl) titleEl.textContent = '表示できる植物がありません';
+    if (endedHitCount > 0 && (Boolean(q) || getActivePlants().length === 0)) {
+      if (descEl) {
+        descEl.textContent = q
+          ? `育成終了の株に ${endedHitCount}株 の一致があります。`
+          : `管理中の株はありません（育成終了の株が ${endedHitCount}株 あります）。`;
+      }
+      showEndedBtn?.classList.remove('hidden');
+    } else {
+      if (descEl) descEl.textContent = '条件を変更するか、右下の追加ボタンから株を追加してください。';
+      showEndedBtn?.classList.add('hidden');
+    }
     emptyState.classList.remove('hidden');
     return;
   }
@@ -1663,6 +1734,8 @@ function toggleBatchMode() {
 }
 
 function toggleSelectInBatch(plantId) {
+  const plant = appState.plants.find(p => p.id === plantId);
+  if (!plant || isEndedPlant(plant)) return;
   if (appState.batchSelectedIds.has(plantId)) {
     appState.batchSelectedIds.delete(plantId);
   } else {
@@ -1674,7 +1747,9 @@ function toggleSelectInBatch(plantId) {
 }
 
 function selectAllVisibleInBatch() {
-  getFilteredAndSortedPlants().forEach(p => appState.batchSelectedIds.add(p.id));
+  getFilteredAndSortedPlants().forEach(p => {
+    if (!isEndedPlant(p)) appState.batchSelectedIds.add(p.id);
+  });
   updateBatchCountUI();
   updateFloatingActionVisibility();
   renderApp();
@@ -1700,7 +1775,7 @@ async function executeBatchCare(careFields, toastMessage) {
   const today = getTodayStr();
   let count = 0;
   appState.plants.forEach(p => {
-    if (appState.batchSelectedIds.has(p.id)) {
+    if (appState.batchSelectedIds.has(p.id) && !isEndedPlant(p)) {
       careFields.forEach(field => addCareSource(p, field, 'direct', today));
       count++;
     }
@@ -1914,7 +1989,7 @@ async function executeBatchMaterial() {
     const today = getTodayStr();
     let count = 0;
     appState.plants.forEach(p => {
-      if (appState.batchSelectedIds.has(p.id)) {
+      if (appState.batchSelectedIds.has(p.id) && !isEndedPlant(p)) {
         codes.forEach(code => applyMaterialUsage(p, code, today));
         count++;
       }
@@ -2032,7 +2107,7 @@ function populateBatchEditLocationSelect() {
   placeholder.value = '';
   select.appendChild(placeholder);
 
-  const counts = getLocationCounts();
+  const counts = getLocationCounts(getActivePlants());
   const allLocations = getAllLocationOptions();
   allLocations.forEach(loc => {
     const cnt = counts.get(loc);
@@ -2067,7 +2142,7 @@ async function submitBatchLocation() {
     let count = 0;
 
     appState.plants.forEach(p => {
-      if (!appState.batchSelectedIds.has(p.id)) return;
+      if (!appState.batchSelectedIds.has(p.id) || isEndedPlant(p)) return;
       const prevLoc = p.location || '未設定';
       if (prevLoc !== newLoc) {
         p.location = newLoc;
@@ -2096,7 +2171,7 @@ function populateBatchCalendarCopySelect() {
   select.firstChild.value = '';
 
   let count = 0;
-  appState.plants.forEach(p => {
+  getActivePlants().forEach(p => {
     const cal = p.careCalendar || {};
     const hasAny = Object.keys(CALENDAR_TASK_DEFS).some(k => Array.isArray(cal[k]) && cal[k].length > 0);
     if (!hasAny) return;
@@ -2119,7 +2194,7 @@ async function applyBatchCalendar(calData) {
   await runWithButtonDisabled(submitBtn, async () => {
     let count = 0;
     appState.plants.forEach(p => {
-      if (!appState.batchSelectedIds.has(p.id)) return;
+      if (!appState.batchSelectedIds.has(p.id) || isEndedPlant(p)) return;
       p.careCalendar = {};
       Object.entries(calData).forEach(([k, months]) => {
         if (months.length > 0) p.careCalendar[k] = [...months];
@@ -2188,17 +2263,71 @@ function openDetailModal(plantId, initialTab = 'log') {
   openNativeDialog('detailModal');
 }
 
-async function cycleActivePlantStatus() {
+function renderQuickStatusOptions(plant) {
+  const list = document.getElementById('quickStatusOptionsList');
+  if (!list || !plant) return;
+  list.replaceChildren();
+
+  const currentKey = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
+  const createStatusOptionBtn = (key, subtext = '') => {
+    const info = PLANT_STATUSES[key];
+    const active = key === currentKey;
+    const btn = createElement('button', 'ui-option-item');
+    btn.type = 'button';
+    btn.setAttribute('aria-selected', String(active));
+    if (subtext) {
+      const labelWrap = createElement('span', 'min-w-0');
+      labelWrap.append(
+        createElement('span', 'block', info.label),
+        createElement('span', 'ui-subtext is-muted block', subtext)
+      );
+      btn.appendChild(labelWrap);
+    } else {
+      btn.appendChild(createElement('span', 'truncate', info.label));
+    }
+    if (active) {
+      btn.appendChild(createLucideIcon('check', 'ui-svg-lg text-sage-600'));
+    }
+    btn.addEventListener('click', () => applyQuickStatus(key));
+    return btn;
+  };
+
+  ['normal', 'rooting', 'curing'].forEach(key => {
+    list.appendChild(createStatusOptionBtn(key));
+  });
+
+  const endedWrap = createElement('div', 'border-t border-stoneborder mt-2 pt-2');
+  endedWrap.appendChild(createStatusOptionBtn('ended', '一覧・定期作業・まとめから除外'));
+  list.appendChild(endedWrap);
+}
+
+function openQuickStatusModal() {
   if (!canEditData()) return;
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant) return;
+
+  renderQuickStatusOptions(plant);
+  openNativeDialog('quickStatusModal');
+}
+
+function closeQuickStatusModal() {
+  closeNativeDialog('quickStatusModal');
+}
+
+async function applyQuickStatus(nextKey) {
+  if (!canEditData()) return;
+  if (!Object.prototype.hasOwnProperty.call(PLANT_STATUSES, nextKey)) return;
   const plantId = appState.activeDetailPlantId;
   const plant = appState.plants.find(p => p.id === plantId);
   if (!plant) return;
 
-  const order = ['normal', 'rooting', 'curing'];
   const currentKey = PLANT_STATUSES[plant.status] ? plant.status : 'normal';
-  const nextKey = order[(order.indexOf(currentKey) + 1) % order.length];
-  plant.status = nextKey;
+  if (nextKey === currentKey) {
+    closeQuickStatusModal();
+    return;
+  }
 
+  plant.status = nextKey;
   try {
     await saveToDB();
   } catch (err) {
@@ -2207,9 +2336,14 @@ async function cycleActivePlantStatus() {
     return;
   }
 
+  closeQuickStatusModal();
   populateDetailModal(plantId);
   renderApp();
-  showToast(`状態を「${PLANT_STATUSES[nextKey].label}」に変更しました`);
+  showToast(
+    nextKey === 'ended'
+      ? `「${plant.name}」を育成終了にしました`
+      : `育成ステータスを「${PLANT_STATUSES[nextKey].label}」に変更しました`
+  );
 }
 
 function renderQuickLocationOptions(plant) {
@@ -2525,7 +2659,7 @@ function populateDetailModal(plantId) {
   const stKey = plant.status && PLANT_STATUSES[plant.status] ? plant.status : 'normal';
   const stInfo = PLANT_STATUSES[stKey];
   if (statusEl) {
-    statusEl.className = `ui-btn ui-xs shrink-0 ${stInfo.btnClass}`;
+    statusEl.className = `ui-btn ui-xs shrink-0${stInfo.btnClass ? ` ${stInfo.btnClass}` : ''}`;
   }
   if (statusLabelEl) {
     statusLabelEl.textContent = stInfo.label;
@@ -2535,7 +2669,10 @@ function populateDetailModal(plantId) {
   const daysOwned = plant.purchaseDate ? calcDaysBetween(plant.purchaseDate) : null;
   const daysOwnedEl = document.getElementById('detailDaysOwnedBadge');
   if (daysOwnedEl) {
-    if (daysOwned !== null && daysOwned >= 0) {
+    if (isEndedPlant(plant)) {
+      daysOwnedEl.textContent = plant.purchaseDate ? `お迎え日: ${plant.purchaseDate}（育成終了）` : '育成終了';
+      daysOwnedEl.classList.remove('hidden');
+    } else if (daysOwned !== null && daysOwned >= 0) {
       daysOwnedEl.textContent = `お迎えから ${daysOwned}日目`;
       daysOwnedEl.classList.remove('hidden');
     } else {
@@ -2829,7 +2966,7 @@ function closeSortModal() {
  ********************************************************************/
 function getAllTimelineEntries() {
   const entries = [];
-  appState.plants.forEach(plant => {
+  getActivePlants().forEach(plant => {
     const logs = getSortedGrowthLogs(plant);
     let runningPhotoIdx = 0;
     logs.forEach((entry, orderInPlant) => {
@@ -3204,13 +3341,14 @@ function renderCalendarView() {
   if (!content) return;
   content.replaceChildren();
 
-  if (appState.plants.length === 0) {
+  const activePlants = getActivePlants();
+  if (activePlants.length === 0) {
     const emptyBox = createElement('div', 'ui-empty-state');
     const emptyIcon = createElement('div', 'ui-empty-icon');
     emptyIcon.appendChild(createLucideIcon('calendar'));
     emptyBox.append(
       emptyIcon,
-      createElement('p', 'ui-empty-title', 'まだ株が追加されていません'),
+      createElement('p', 'ui-empty-title', appState.plants.length === 0 ? 'まだ株が追加されていません' : '管理中の株がありません'),
       createElement('p', 'ui-empty-desc', '「植物」タブ右下の追加ボタンから株を追加し、定期作業を設定すると月ごとの予定が一覧できます。')
     );
     content.appendChild(emptyBox);
@@ -3218,7 +3356,7 @@ function renderCalendarView() {
   }
 
   let hasAnyCalendarSetting = false;
-  appState.plants.forEach(p => {
+  activePlants.forEach(p => {
     if (!isCareCalendarEmpty(p.careCalendar)) hasAnyCalendarSetting = true;
   });
 
@@ -3226,7 +3364,7 @@ function renderCalendarView() {
   const todayStr = getTodayStr();
 
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
-    const matched = appState.plants
+    const matched = activePlants
       .filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(month))
       .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja'));
 
@@ -3391,13 +3529,15 @@ function renderSummaryView() {
   if (!container) return;
   container.replaceChildren();
 
-  const totalPlants = appState.plants.length;
+  const activePlants = getActivePlants();
+  const endedPlants = getEndedPlants();
+  const totalPlants = activePlants.length;
   let totalLogs = 0;
   let totalPhotos = 0;
   let pricedCount = 0;
   let totalPrice = 0;
 
-  appState.plants.forEach(p => {
+  activePlants.forEach(p => {
     const logs = Array.isArray(p.growthLogs) ? p.growthLogs : [];
     totalLogs += logs.length;
     logs.forEach(g => { totalPhotos += getLogPhotos(g).length; });
@@ -3417,7 +3557,7 @@ function renderSummaryView() {
     { label: '管理中の株数', value: `${totalPlants}株`, sub: pricedCount > 0 ? `購入総額 ¥${totalPrice.toLocaleString()}（${pricedCount}株）` : '価格未設定' },
     { label: '写真総数', value: `${totalPhotos}枚`, sub: totalPlants > 0 ? `平均 ${(totalPhotos / totalPlants).toFixed(1)}枚/株` : '-' },
     { label: '育成ログ総数', value: `${totalLogs}件`, sub: totalPlants > 0 ? `平均 ${(totalLogs / totalPlants).toFixed(1)}件/株` : '-' },
-    { label: 'データ概算容量', value: formatByteSize(dataBytes), sub: 'IndexedDB保存中' }
+    { label: 'データ概算容量', value: formatByteSize(dataBytes), sub: endedPlants.length > 0 ? 'IndexedDB保存中（育成終了分を含む）' : 'IndexedDB保存中' }
   ];
   kpis.forEach(kpi => {
     const card = createElement('div', 'bg-canvas rounded-2xl p-3');
@@ -3473,7 +3613,7 @@ function renderSummaryView() {
   calSec.appendChild(createElement('h4', 'ui-section-heading is-strong', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
-    const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
+    const cnt = activePlants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
     const btn = createElement('button', 'ui-card-btn');
     btn.type = 'button';
     btn.addEventListener('click', () => {
@@ -3499,7 +3639,7 @@ function renderSummaryView() {
   // 4. 種類別・置き場所別内訳
   const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-4');
 
-  const typeCounts = getSvgTypeCounts();
+  const typeCounts = getSvgTypeCounts(activePlants);
   const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
   typeBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '種類別の内訳'));
   const typeList = createElement('div', 'space-y-4');
@@ -3527,7 +3667,7 @@ function renderSummaryView() {
   }
   typeBox.appendChild(typeList);
 
-  const locCounts = Array.from(getLocationCounts().entries()).sort((a, b) => b[1] - a[1]);
+  const locCounts = Array.from(getLocationCounts(activePlants).entries()).sort((a, b) => b[1] - a[1]);
   const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
   locBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '置き場所別の内訳'));
   const locList = createElement('div', 'space-y-4');
@@ -3556,6 +3696,46 @@ function renderSummaryView() {
 
   breakdownGrid.append(typeBox, locBox);
   container.appendChild(breakdownGrid);
+
+  // 5. 育成終了の株（別枠集計）
+  let endedLogs = 0;
+  let endedPhotos = 0;
+  endedPlants.forEach(p => {
+    const logs = Array.isArray(p.growthLogs) ? p.growthLogs : [];
+    endedLogs += logs.length;
+    logs.forEach(g => { endedPhotos += getLogPhotos(g).length; });
+  });
+  const endedBox = createElement('div', 'bg-canvas rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3');
+  const endedInfo = createElement('div', 'space-y-1 min-w-0');
+  const endedTitleRow = createElement('div', 'flex items-center flex-wrap gap-2');
+  const endedTitle = createElement('div', 'ui-section-heading is-strong');
+  endedTitle.append(
+    createLucideIcon('archive'),
+    createElement('span', '', '育成終了の株')
+  );
+  endedTitleRow.append(
+    endedTitle,
+    createElement('span', 'ui-chip ui-ss is-neutral tabular-nums', `${endedPlants.length}株`)
+  );
+  const endedDesc = endedPlants.length > 0
+    ? `育成ログ ${endedLogs}件・写真 ${endedPhotos}枚（一覧・定期作業・まとめ集計の対象外）`
+    : '育成終了の株はありません（一覧・定期作業・まとめ集計の対象外）';
+  endedInfo.append(
+    endedTitleRow,
+    createElement('p', 'ui-subtext', endedDesc)
+  );
+  endedBox.appendChild(endedInfo);
+  if (endedPlants.length > 0) {
+    const viewEndedBtn = createElement('button', 'ui-btn ui-md ui-surface shrink-0');
+    viewEndedBtn.type = 'button';
+    viewEndedBtn.append(
+      createLucideIcon('search'),
+      createElement('span', '', '一覧で見る')
+    );
+    viewEndedBtn.addEventListener('click', openEndedPlantsView);
+    endedBox.appendChild(viewEndedBtn);
+  }
+  container.appendChild(endedBox);
 }
 
 /********************************************************************
@@ -3647,16 +3827,17 @@ function getAiExportTargetPlants() {
     .filter(k => appState.aiExportSelectedFields.has(k));
   if (selectedKeys.length === 0) return [];
 
+  const activePlants = getActivePlants();
   if (appState.batchSelectedIds.size === 0 && appState.aiExportScope === 'selected') {
     appState.aiExportScope = 'missing';
   }
   if (appState.aiExportScope === 'selected') {
-    return appState.plants.filter(p => appState.batchSelectedIds.has(p.id));
+    return activePlants.filter(p => appState.batchSelectedIds.has(p.id));
   }
   if (appState.aiExportScope === 'missing') {
-    return appState.plants.filter(p => selectedKeys.some(k => AI_ASSIST_FIELD_MAP[k]?.isEmpty(p)));
+    return activePlants.filter(p => selectedKeys.some(k => AI_ASSIST_FIELD_MAP[k]?.isEmpty(p)));
   }
-  return [...appState.plants];
+  return [...activePlants];
 }
 
 function buildAiExportPayload(targets, selectedFieldKeys, scope) {
@@ -5159,6 +5340,9 @@ function openDuplicatePlantFormModal(sourcePlantId) {
   const nameInput = document.getElementById('formName');
   nameInput.value = `${src.name} (コピー)`;
   applyTemplateFieldsToForm(src);
+  if (isEndedPlant(src)) {
+    document.getElementById('formStatus').value = 'normal';
+  }
   document.getElementById('formPurchaseDate').value = getTodayStr();
   document.getElementById('formPrice').value = '';
 
@@ -6227,6 +6411,27 @@ function clearSearch() {
   renderApp();
 }
 
+function showEndedPlants() {
+  appState.selectedStatuses.clear();
+  appState.selectedStatuses.add('ended');
+  saveUIPrefs();
+  renderApp();
+}
+
+function openEndedPlantsView() {
+  appState.selectedSvgTypes.clear();
+  appState.selectedLocations.clear();
+  appState.selectedCalendarTasks.clear();
+  appState.onlyNeedsWater = false;
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.value = '';
+  appState.selectedStatuses.clear();
+  appState.selectedStatuses.add('ended');
+  saveUIPrefs();
+  switchMainView('plants');
+  renderApp();
+}
+
 function resetFilters() {
   appState.selectedSvgTypes.clear();
   appState.selectedLocations.clear();
@@ -6404,7 +6609,9 @@ function initializeUIEvents() {
     closeFilterModal,
     openSortModal,
     closeSortModal,
-    cycleActivePlantStatus,
+    openQuickStatusModal,
+    closeQuickStatusModal,
+    showEndedPlants,
     openQuickLocationModal,
     closeQuickLocationModal,
     submitCustomQuickLocation,
@@ -6501,6 +6708,7 @@ function initializeUIEvents() {
   document.getElementById('filterModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('sortModal', closeSortModal);
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
+  bindDialogBackdropClose('quickStatusModal', closeQuickStatusModal);
   bindDialogBackdropClose('quickLocationModal', closeQuickLocationModal);
   document.getElementById('quickLocationCustomInput')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
