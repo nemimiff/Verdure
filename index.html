@@ -379,6 +379,21 @@
       }
     }
 
+    .ui-item-title {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 700;
+      color: var(--color-charcoal);
+      transition: color 0.15s ease;
+    }
+    .group:hover .ui-item-title:not(.is-done) {
+      color: var(--color-sage-700);
+    }
+    .ui-item-title.is-done {
+      text-decoration: line-through;
+      color: rgba(47, 62, 70, 0.45);
+    }
+
     .ui-plant-avatar {
       width: 40px;
       height: 40px;
@@ -520,13 +535,8 @@
     .ui-subtext.is-indent {
       padding-left: 1.25rem;
     }
-    .ui-subtext.is-responsive {
-      color: rgba(47, 62, 70, 0.85);
-    }
-    @media (min-width: 640px) {
-      .ui-subtext.is-responsive {
-        font-size: 12px;
-      }
+    .ui-subtext.is-body {
+      color: rgba(47, 62, 70, 0.8);
     }
 
     .ui-photo-thumb {
@@ -1299,7 +1309,8 @@
   </header>
 
   <!-- ================= SUB HEADER (FIXED ACROSS VIEWS) ================= -->
-  <section id="subHeaderSection" class="sticky top-0 z-30 w-full ui-topbar">
+  <div id="subHeaderPlaceholder">
+    <section id="subHeaderSection" class="w-full ui-topbar">
     <div id="subHeaderPlants" class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
       <div id="quickSvgTypeBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
 
@@ -1380,7 +1391,8 @@
         <span>まとめ</span>
       </h2>
     </div>
-  </section>
+    </section>
+  </div>
 
   <!-- ================= BATCH FLOATING BAR ================= -->
   <div id="batchActionBar" class="hidden bg-sage-800 text-white border-b border-sage-700 sticky top-11 z-20">
@@ -1650,7 +1662,7 @@
             </div>
             <div id="specNotesBox" class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-stoneborder text-xs text-charcoal/85 hidden">
               <span class="ui-spec-label mb-0.5"><span class="ui-illust" data-spec-icon="notes"></span><span>育成メモ</span></span>
-              <p id="specNotes" class="ui-subtext is-responsive whitespace-pre-line"></p>
+              <p id="specNotes" class="ui-subtext is-body whitespace-pre-line"></p>
             </div>
           </div>
 

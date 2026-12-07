@@ -2914,7 +2914,7 @@ function populateDetailModal(plantId) {
     contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      contentCol.appendChild(createElement('p', 'text-xs text-charcoal mt-1 whitespace-pre-line leading-relaxed', entry.note));
+      contentCol.appendChild(createElement('p', 'ui-subtext is-body mt-1 whitespace-pre-line', entry.note));
     }
 
     const photos = getLogPhotos(entry);
@@ -3272,7 +3272,7 @@ function renderTimelineView() {
     contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      contentCol.appendChild(createElement('p', 'text-xs text-charcoal/80 mt-1 whitespace-pre-line leading-relaxed', entry.note));
+      contentCol.appendChild(createElement('p', 'ui-subtext is-body mt-1 whitespace-pre-line', entry.note));
     }
 
     if (photos.length > 0) {
@@ -3363,6 +3363,7 @@ function switchMainView(view) {
 
   updateFloatingActionVisibility();
   window.scrollTo({ top: 0, behavior: 'auto' });
+  updatePinnedSubHeader();
 }
 
 function stepCalendarViewMonth(step) {
@@ -3492,7 +3493,7 @@ function renderCalendarView() {
         const meta = createElement('div', 'min-w-0 flex-1 space-y-0.5');
         meta.appendChild(createElement(
           'p',
-          `text-xs font-bold truncate transition ${isDone ? 'line-through text-charcoal/45' : 'text-charcoal group-hover:text-sage-700'}`,
+          `ui-item-title truncate${isDone ? ' is-done' : ''}`,
           plant.name
         ));
 
@@ -4529,7 +4530,7 @@ function renderAiImportPreview(plan) {
       const card = createElement('div', 'bg-canvas rounded-2xl p-3 space-y-2');
       const titleRow = createElement('div', 'flex items-center justify-between gap-2');
       titleRow.append(
-        createElement('p', 'text-xs font-bold text-charcoal truncate', upd.plantName),
+        createElement('p', 'ui-item-title truncate', upd.plantName),
         createElement('span', 'ui-chip ui-xs is-medium is-sage shrink-0 tabular-nums', `${upd.changes.length}項目`)
       );
       card.appendChild(titleRow);
@@ -6611,6 +6612,44 @@ function showToast(message, persistent = false) {
   }, 2600);
 }
 
+let isSubHeaderPinned = false;
+
+function syncSubHeaderPlaceholderHeight() {
+  const placeholder = document.getElementById('subHeaderPlaceholder');
+  const subHeader = document.getElementById('subHeaderSection');
+  if (!placeholder || !subHeader) return;
+  if (isSubHeaderPinned) {
+    const h = subHeader.offsetHeight;
+    if (h > 0) placeholder.style.height = `${h}px`;
+  } else {
+    placeholder.style.height = '';
+  }
+}
+
+function updatePinnedSubHeader() {
+  const placeholder = document.getElementById('subHeaderPlaceholder');
+  const subHeader = document.getElementById('subHeaderSection');
+  if (!subHeader) return;
+  const headerHeight = document.getElementById('mainHeader')?.offsetHeight || 48;
+  const shouldPin = window.scrollY >= headerHeight;
+  if (shouldPin !== isSubHeaderPinned) {
+    if (shouldPin && placeholder) {
+      const h = subHeader.offsetHeight;
+      if (h > 0) placeholder.style.height = `${h}px`;
+    }
+    isSubHeaderPinned = shouldPin;
+    subHeader.classList.toggle('fixed', shouldPin);
+    subHeader.classList.toggle('top-0', shouldPin);
+    subHeader.classList.toggle('inset-x-0', shouldPin);
+    subHeader.classList.toggle('z-30', shouldPin);
+    if (!shouldPin && placeholder) {
+      placeholder.style.height = '';
+    }
+  } else if (shouldPin) {
+    syncSubHeaderPlaceholderHeight();
+  }
+}
+
 function updateScrollToTopButton() {
   const btn = document.getElementById('scrollToTopBtn');
   if (!btn) return;
@@ -6847,8 +6886,14 @@ function initializeUIEvents() {
 
   initializeImageViewerEvents();
   initializeIconPlaceholders();
-  window.addEventListener('scroll', updateScrollToTopButton, { passive: true });
+  const handleWindowScroll = () => {
+    updateScrollToTopButton();
+    updatePinnedSubHeader();
+  };
+  window.addEventListener('scroll', handleWindowScroll, { passive: true });
+  window.addEventListener('resize', updatePinnedSubHeader, { passive: true });
   updateScrollToTopButton();
+  updatePinnedSubHeader();
 }
 
 /********************************************************************
