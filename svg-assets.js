@@ -242,10 +242,10 @@ const LOG_TAG_SVGS = {
     <path d="M27.6 13.3L17.7 21.1M27.6 23.3L17.7 15.5" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
   </svg>`,
   water: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.5 17.5v-3.8a4.5 4.5 0 0 1 9-1c2.8 0 5 2.2 5 5.1 0 2.7-1.6 4.7-3.4 5.5" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M15 17.5h11.5a2.5 2.5 0 0 1 2.4 3.2l-1.9 8.8A2.5 2.5 0 0 1 24.6 31.5H15a2.5 2.5 0 0 1-2.5-2.5V20a2.5 2.5 0 0 1 2.5-2.5Z" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M13.2 24h14.4l-1.2 5.4a1.4 1.4 0 0 1-1.4 1.1h-9.8a1.4 1.4 0 0 1-1.4-1.1L13.2 24Z" fill="#BAE6FD" fill-opacity="0.8"/>
-    <path d="M17.5 17.5v-3.8a4.5 4.5 0 0 1 9-1c2.8 0 5 2.2 5 5.1 0 2.7-1.8 4.8-4.1 5.3" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M12.5 25.5L7.4 15.4l2.5-1.3 2.9 6.4" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M12.5 25.5L7.4 15.4l2.5-1.3L12.5 20.5" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
     <path d="M6.1 15.2l4.4-2.6" stroke="#3A5A40" stroke-width="2" stroke-linecap="round"/>
     <circle cx="6.2" cy="20.4" r="1.25" fill="#BAE6FD" stroke="#2F3E46" stroke-width="1"/>
     <circle cx="9.1" cy="22.8" r="1.2" fill="#BAE6FD" stroke="#2F3E46" stroke-width="1"/>
@@ -307,5 +307,71 @@ const LOG_TAG_SVGS = {
   dormant: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M26.5 24.5A10.5 10.5 0 0 1 15.5 10a10.5 10.5 0 1 0 14.5 14.5 10.4 10.4 0 0 1-3.5 0Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M25 11.5h5l-4.5 5h4.5" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`
+};
+
+const SPEC_ICON_SVGS = {
+  purchaseDate: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <rect x="7" y="9" width="26" height="24" rx="3.5" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4"/>
+    <path d="M7 12.5A3.5 3.5 0 0 1 10.5 9h19A3.5 3.5 0 0 1 33 12.5V16H7v-3.5Z" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.4"/>
+    <path d="M14 6.5v4.5M26 6.5v4.5" stroke="#2F3E46" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="14" cy="21" r="1.4" fill="#2F3E46" fill-opacity="0.45"/>
+    <circle cx="20" cy="21" r="1.4" fill="#2F3E46" fill-opacity="0.45"/>
+    <circle cx="26" cy="21" r="1.4" fill="#2F3E46" fill-opacity="0.45"/>
+    <circle cx="14" cy="27" r="1.4" fill="#2F3E46" fill-opacity="0.45"/>
+    <circle cx="20" cy="27" r="2.6" fill="#588157" fill-opacity="0.3" stroke="#3A5A40" stroke-width="1.2"/>
+  </svg>`,
+  shop: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8.5 16.5h23V31a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2V16.5Z" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M16.5 33v-8.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5V33" fill="#E3EAE5" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M6.5 15.5l2.6-7A2 2 0 0 1 11 7h18a2 2 0 0 1 1.9 1.5l2.6 7a3 3 0 0 1-5.6 1.2 3 3 0 0 1-5.2 0 3 3 0 0 1-5.4 0 3 3 0 0 1-5.2 0 3 3 0 0 1-5.6-1.2Z" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>`,
+  price: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="12.5" fill="#FEF3C7" stroke="#2F3E46" stroke-width="1.45"/>
+    <circle cx="20" cy="20" r="9.8" stroke="#D97757" stroke-opacity="0.35" stroke-width="1"/>
+    <path d="M15.2 13.2L20 19.2l4.8-6M20 19.2v8.3M15.8 21.2h8.4M15.8 24.4h8.4" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  growthType: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.5 29C7.8 24.3 9.4 13.8 20.5 9.8c4.2-1.5 8.5-1.8 10.7-1.6.2 2.2-.1 6.5-1.6 10.7C25.6 30 15.8 31.8 12.5 29Z" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.45" stroke-linejoin="round"/>
+    <path d="M8.5 31.5c4.5-4.5 11.2-11.2 17.5-17.5M16 24h5.5M19.5 20.5V15" stroke="#3A5A40" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  lightLevel: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="6" fill="#FEF3C7" stroke="#D97757" stroke-width="1.45"/>
+    <path d="M20 7.5v3M20 29.5v3M7.5 20h3M29.5 20h3M11.2 11.2l2.1 2.1M26.7 26.7l2.1 2.1M28.8 11.2l-2.1 2.1M13.3 26.7l-2.1 2.1" stroke="#D97757" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>`,
+  waterGuide: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17 6.5h6M20 6.5v3M27.8 12.2l2.2-2.2" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="20" cy="21" r="10.5" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.45"/>
+    <path d="M20 21v-5.5M20 21l3.8 2.4" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20" cy="21" r="1.2" fill="#3A5A40"/>
+  </svg>`,
+  humidity: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.5 23.5h15.5a4.5 4.5 0 0 0 1-8.9A6.5 6.5 0 0 0 16.5 13a5.2 5.2 0 0 0-4 10.5Z" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM20 28.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM26.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4Z" fill="#BAE6FD" stroke="#2F3E46" stroke-width="1.15" stroke-linejoin="round"/>
+  </svg>`,
+  airflow: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="25.5" cy="14" r="5" fill="#E0F2FE" fill-opacity="0.85"/>
+    <circle cx="13.5" cy="25" r="4" fill="#E0F2FE" fill-opacity="0.7"/>
+    <path d="M7.5 16h16.2a3.3 3.3 0 1 0-3.3-3.3M7.5 20.5h21a3.2 3.2 0 1 1-3.2 3.2M7.5 25h12.5a2.8 2.8 0 1 1-2.8 2.8" stroke="#2F3E46" stroke-width="1.45" stroke-linecap="round"/>
+  </svg>`,
+  temperature: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.5 8.5a2.5 2.5 0 0 1 5 0v13.6a5.5 5.5 0 1 1-5 0V8.5Z" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="20" cy="26.5" r="2.8" fill="#D97757"/>
+    <path d="M20 26.5V14.5" stroke="#D97757" stroke-width="2" stroke-linecap="round"/>
+    <path d="M25.5 12h3M25.5 16h2.2M25.5 20h3" stroke="#2F3E46" stroke-width="1.3" stroke-linecap="round"/>
+  </svg>`,
+  soil: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 21v-7.5" stroke="#3A5A40" stroke-width="1.45" stroke-linecap="round"/>
+    <path d="M20 15.8c-4 .2-6.5-1.8-6.6-5.2 3.6-.5 5.2 1.8 6.6 5.2Z" fill="#588157" fill-opacity="0.32" stroke="#3A5A40" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M20 13.8c3.8.2 6.2-1.6 6.4-4.8-3.4-.5-5 1.6-6.4 4.8Z" fill="#588157" fill-opacity="0.2" stroke="#3A5A40" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M13 22.5c1.5-2.6 4-3.8 7-3.8s5.5 1.2 7 3.8" fill="#D97757" fill-opacity="0.3" stroke="#2F3E46" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M11.5 22.5h17l-2 9.2a1.6 1.6 0 0 1-1.55 1.3h-9.9a1.6 1.6 0 0 1-1.55-1.3l-2-9.2Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="10" y="21.2" width="20" height="2.6" rx="1" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.35"/>
+  </svg>`,
+  notes: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8.5" y="7.5" width="19" height="24.5" rx="2.5" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M12.5 13.5h8.5M12.5 18.5h6.5M12.5 23.5h8" stroke="#3A5A40" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M20.2 28.5l8.8-8.8a1.8 1.8 0 0 1 2.5 2.5l-8.8 8.8-3.6 1.1 1.1-3.6Z" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M27.3 21.4l2.5 2.5" stroke="#2F3E46" stroke-width="1.3"/>
   </svg>`
 };

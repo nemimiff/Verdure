@@ -904,11 +904,15 @@ function initializeIconPlaceholders() {
       element.replaceWith(createLucideIcon(iconName, iconClasses, iconStroke));
     }
   });
-  document.querySelectorAll('span[data-log-icon]').forEach(element => {
-    const tagKey = element.dataset.logIcon;
-    if (tagKey && typeof LOG_TAG_SVGS === 'object' && LOG_TAG_SVGS[tagKey]) {
-      appendBotanicalSvg(element, LOG_TAG_SVGS[tagKey]);
-    }
+  [
+    ['span[data-log-icon]', 'logIcon', typeof LOG_TAG_SVGS === 'object' ? LOG_TAG_SVGS : null],
+    ['span[data-spec-icon]', 'specIcon', typeof SPEC_ICON_SVGS === 'object' ? SPEC_ICON_SVGS : null]
+  ].forEach(([selector, datasetKey, svgMap]) => {
+    if (!svgMap) return;
+    document.querySelectorAll(selector).forEach(element => {
+      const key = element.dataset[datasetKey];
+      if (key && svgMap[key]) appendBotanicalSvg(element, svgMap[key]);
+    });
   });
 }
 
