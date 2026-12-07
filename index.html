@@ -168,6 +168,31 @@
       flex-shrink: 0;
     }
 
+    /* 単色デュオトーンアイコン塗り共通（currentColor追従・状態連動） */
+    svg .ui-icon-fill {
+      fill: currentColor;
+      fill-opacity: var(--icon-fill-opacity, 0.16);
+      transition: fill-opacity 0.15s ease;
+    }
+    .ui-nav-item,
+    .ui-tab-btn {
+      --icon-fill-opacity: 0.10;
+    }
+    .ui-nav-item[aria-current="page"],
+    .ui-tab-btn[aria-selected="true"] {
+      --icon-fill-opacity: 0.22;
+    }
+    .ui-primary,
+    .ui-amber,
+    .ui-danger-solid,
+    .ui-dark,
+    .ui-batch-mat,
+    .ui-float-btn.is-primary,
+    .ui-chip.is-solid-sage,
+    .ui-chip.is-dark {
+      --icon-fill-opacity: 0.24;
+    }
+
     /* イラスト枠共通クラス（ボタン・チップ・ラベル・単独兼用） */
     .ui-illust {
       width: var(--svg-illust, var(--ui-illust));
