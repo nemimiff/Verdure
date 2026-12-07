@@ -5454,7 +5454,7 @@ async function savePlantForm(event) {
     const name = document.getElementById('formName').value.trim();
     if (!name) return;
     if (!appState.selectedFormSvgType || !Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, appState.selectedFormSvgType)) {
-      showToast('アイコンを選択してください');
+      showToast('種類を選択してください');
       document.getElementById('svgSelectorGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
