@@ -995,7 +995,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
   container.replaceChildren();
 
   const isAll = appState.selectedSvgTypes.size === 0;
-  const allBtn = createElement('button', isAll ? `ui-btn ${sizeClass} ui-primary` : `ui-btn ${sizeClass}`);
+  const allBtn = createElement('button', isAll ? `ui-btn ${sizeClass} ui-selected` : `ui-btn ${sizeClass}`);
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1006,7 +1006,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
   allBtn.append(
     createLucideIcon('layout-grid'),
     createElement('span', '', 'すべて'),
-    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(totalCount))
+    createElement('span', `ui-count ${isAll ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(totalCount))
   );
   container.appendChild(allBtn);
 
@@ -1015,7 +1015,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
     const count = counts.get(key) || 0;
     if (count === 0) return;
     const active = appState.selectedSvgTypes.has(key);
-    const btn = createElement('button', `${active ? `ui-btn ${sizeClass} ui-primary` : `ui-btn ${sizeClass}`}${iconOnlyClass}`);
+    const btn = createElement('button', `${active ? `ui-btn ${sizeClass} ui-selected` : `ui-btn ${sizeClass}`}${iconOnlyClass}`);
     btn.type = 'button';
     btn.title = info.label;
     btn.setAttribute('aria-label', `${info.label} (${count})`);
@@ -1034,7 +1034,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
     }
     if (showCount) {
       btn.appendChild(
-        createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+        createElement('span', `ui-count ${active ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(count))
       );
     }
     container.appendChild(btn);
@@ -1180,7 +1180,7 @@ function renderLocationTabs() {
   container.replaceChildren();
 
   const isAll = appState.selectedLocations.size === 0;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1191,13 +1191,13 @@ function renderLocationTabs() {
   allBtn.append(
     createLucideIcon('layout-grid'),
     createElement('span', '', 'すべて'),
-    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(basePlants.length))
+    createElement('span', `ui-count ${isAll ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(basePlants.length))
   );
   container.appendChild(allBtn);
 
   counts.forEach((count, loc) => {
     const active = appState.selectedLocations.has(loc);
-    const button = createElement('button', active ? 'ui-btn ui-md ui-primary max-w-full min-w-0' : 'ui-btn ui-md max-w-full min-w-0');
+    const button = createElement('button', active ? 'ui-btn ui-md ui-selected max-w-full min-w-0' : 'ui-btn ui-md max-w-full min-w-0');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(active));
     button.addEventListener('click', () => {
@@ -1212,7 +1212,7 @@ function renderLocationTabs() {
     button.append(
       createLucideIcon('map-pin'),
       createElement('span', 'truncate', loc),
-      createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      createElement('span', `ui-count ${active ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(count))
     );
     container.appendChild(button);
   });
@@ -1224,7 +1224,7 @@ function renderStatusFilterChips() {
   container.replaceChildren();
 
   const isAll = appState.selectedStatuses.size === 0;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', 'すべて');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md', 'すべて');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1238,14 +1238,14 @@ function renderStatusFilterChips() {
   Object.entries(PLANT_STATUSES).forEach(([key, info]) => {
     const active = appState.selectedStatuses.has(key);
     const btn = key === 'ended'
-      ? createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md')
-      : createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', info.label);
+      ? createElement('button', active ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md')
+      : createElement('button', active ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md', info.label);
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     if (key === 'ended') {
       btn.append(
         createElement('span', '', info.label),
-        createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(endedCount))
+        createElement('span', `ui-count ${active ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(endedCount))
       );
     }
     btn.addEventListener('click', () => {
@@ -1264,7 +1264,7 @@ function renderCalendarFilterChips() {
   container.replaceChildren();
 
   const isAll = appState.selectedCalendarTasks.size === 0;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1280,7 +1280,7 @@ function renderCalendarFilterChips() {
 
   Object.entries(CALENDAR_TASK_DEFS).forEach(([key, def]) => {
     const active = appState.selectedCalendarTasks.has(key);
-    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
+    const btn = createElement('button', active ? 'ui-btn ui-md ui-selected' : 'ui-btn ui-md');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     btn.addEventListener('click', () => {
@@ -2662,12 +2662,12 @@ function renderDetailLogFilterBar(plant, logs) {
   bar.classList.remove('hidden');
 
   const isAll = !appState.detailLogOnlyPhotos && !appState.detailLogFilterTag;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.append(
     createElement('span', '', 'すべて'),
-    createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(logs.length))
+    createElement('span', `ui-count ${isAll ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(logs.length))
   );
   allBtn.addEventListener('click', () => {
     appState.detailLogOnlyPhotos = false;
@@ -2677,13 +2677,13 @@ function renderDetailLogFilterBar(plant, logs) {
   bar.appendChild(allBtn);
 
   if (photoCount > 0) {
-    const photoBtn = createElement('button', appState.detailLogOnlyPhotos ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
+    const photoBtn = createElement('button', appState.detailLogOnlyPhotos ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm');
     photoBtn.type = 'button';
     photoBtn.setAttribute('aria-pressed', String(appState.detailLogOnlyPhotos));
     photoBtn.append(
       createLucideIcon('images'),
       createElement('span', '', '写真あり'),
-      createElement('span', `ui-count ${appState.detailLogOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
+      createElement('span', `ui-count ${appState.detailLogOnlyPhotos ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(photoCount))
     );
     photoBtn.addEventListener('click', () => {
       appState.detailLogOnlyPhotos = !appState.detailLogOnlyPhotos;
@@ -2696,7 +2696,7 @@ function renderDetailLogFilterBar(plant, logs) {
     const count = tagCounts.get(tagKey) || 0;
     if (count === 0) return;
     const active = appState.detailLogFilterTag === tagKey;
-    const btn = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
+    const btn = createElement('button', active ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     const tagIconWrap = createElement('span', 'ui-illust');
@@ -2704,7 +2704,7 @@ function renderDetailLogFilterBar(plant, logs) {
     btn.append(
       tagIconWrap,
       createElement('span', '', info.label),
-      createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      createElement('span', `ui-count ${active ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(count))
     );
     btn.addEventListener('click', () => {
       appState.detailLogFilterTag = active ? '' : tagKey;
@@ -3060,7 +3060,7 @@ function renderTimelineFilterControls(allEntries) {
   const photoCount = allEntries.filter(item => item.photos.length > 0).length;
   const photoBtn = createElement(
     'button',
-    appState.timelineOnlyPhotos ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm'
+    appState.timelineOnlyPhotos ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm'
   );
   photoBtn.type = 'button';
   photoBtn.setAttribute('aria-pressed', String(appState.timelineOnlyPhotos));
@@ -3073,7 +3073,7 @@ function renderTimelineFilterControls(allEntries) {
   photoBtn.append(
     createLucideIcon('images'),
     createElement('span', '', '写真ありのみ'),
-    createElement('span', `ui-count ${appState.timelineOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
+    createElement('span', `ui-count ${appState.timelineOnlyPhotos ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(photoCount))
   );
   container.appendChild(photoBtn);
 
@@ -3088,7 +3088,7 @@ function renderTimelineFilterControls(allEntries) {
   }
 
   const allTagActive = !appState.timelineSelectedTag;
-  const allBtn = createElement('button', allTagActive ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm', 'すべて');
+  const allBtn = createElement('button', allTagActive ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm', 'すべて');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(allTagActive));
   allBtn.addEventListener('click', () => {
@@ -3103,7 +3103,7 @@ function renderTimelineFilterControls(allEntries) {
     const count = tagCounts.get(tagKey) || 0;
     if (count === 0) return;
     const active = appState.timelineSelectedTag === tagKey;
-    const btn = createElement('button', active ? 'ui-btn ui-sm ui-primary' : 'ui-btn ui-sm');
+    const btn = createElement('button', active ? 'ui-btn ui-sm ui-selected' : 'ui-btn ui-sm');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     btn.addEventListener('click', () => {
@@ -3117,7 +3117,7 @@ function renderTimelineFilterControls(allEntries) {
     btn.append(
       tagIconWrap,
       createElement('span', '', info.label),
-      createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
+      createElement('span', `ui-count ${active ? 'bg-surface text-sage-800' : 'bg-surface text-charcoal/65'}`, String(count))
     );
     container.appendChild(btn);
   });
@@ -6099,13 +6099,7 @@ function updateViewerChrome(idx, force = false) {
         metaRow.appendChild(createElement('span', 'tabular-nums', `(${item.photoIdx + 1}/${item.photoCount})`));
       }
       if (item.tagKey && LOG_TAGS[item.tagKey]) {
-        const iconChip = createElement('span', 'ui-viewer-caption-icon');
-        iconChip.title = LOG_TAGS[item.tagKey].label;
-        iconChip.setAttribute('aria-label', LOG_TAGS[item.tagKey].label);
-        const illust = createElement('span', 'ui-illust');
-        appendBotanicalSvg(illust, LOG_TAG_SVGS[item.tagKey] || LOG_TAG_SVGS.growth);
-        iconChip.appendChild(illust);
-        metaRow.appendChild(iconChip);
+        metaRow.appendChild(createElement('span', 'ui-chip ui-ss is-overlay', LOG_TAGS[item.tagKey].label));
       }
       if (metaRow.childNodes.length > 0) {
         captionEl.appendChild(metaRow);

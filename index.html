@@ -658,14 +658,9 @@
 
     .ui-primary { background-color: var(--color-sage-600); color: var(--color-surface); }
     .ui-primary:hover { background-color: var(--color-sage-700); }
-    .ui-btn.ui-primary .ui-illust {
-      background-color: rgba(255, 255, 255, 0.92);
-      border-radius: 9999px;
-      padding: 2px;
-      box-sizing: border-box;
-      width: calc(var(--svg-illust, var(--ui-illust)) + 4px);
-      height: calc(var(--svg-illust, var(--ui-illust)) + 4px);
-    }
+
+    .ui-selected { background-color: var(--color-sage-100); color: var(--color-sage-800); border-color: var(--color-sage-600); font-weight: 700; --icon-fill-opacity: 0.22; }
+    .ui-selected:hover { background-color: var(--color-sage-200); }
 
     .ui-soft { background-color: var(--color-sage-100); color: var(--color-sage-800); }
     .ui-soft:hover { background-color: var(--color-sage-200); }
@@ -1122,17 +1117,6 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 0.375rem;
-    }
-    .ui-viewer-caption-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.92);
-      flex-shrink: 0;
-      --ui-illust: 14px;
     }
     .ui-viewer-caption-note {
       white-space: pre-wrap;
