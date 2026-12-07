@@ -2302,7 +2302,7 @@ function createTimelineDivider(label, isFirst) {
   const divider = createElement('div', `flex items-center gap-2.5 ${isFirst ? 'mb-3' : 'mt-2 mb-3'}`);
   divider.append(
     createElement('span', 'h-px flex-1 bg-stoneborder/80'),
-    createElement('span', 'px-2.5 py-0.5 rounded-full bg-canvas text-[11px] font-bold text-sage-700 tabular-nums', label),
+    createElement('span', 'ui-chip ui-xs is-canvas-sage is-pill tabular-nums', label),
     createElement('span', 'h-px flex-1 bg-stoneborder/80')
   );
   return divider;
@@ -2329,7 +2329,7 @@ function renderDetailCalendar(plant) {
   if (badge) badge.textContent = `今月: ${currentMonth}月`;
   sec.classList.remove('hidden');
 
-  const table = createElement('table', 'w-full table-fixed border-collapse text-[10px] sm:text-[11px] min-w-[320px]');
+  const table = createElement('table', 'ui-cal-table');
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
   headRow.appendChild(createElement('th', 'text-left font-medium text-charcoal/55 pb-1.5 pr-2 w-10 sm:w-24', '作業'));
@@ -2671,7 +2671,7 @@ function populateDetailModal(plantId) {
     // Left: Date (M/D)
     const dateCol = createElement(
       'div',
-      'w-10 sm:w-11 shrink-0 text-[11px] font-medium text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
+      'ui-timeline-date',
       shortDate
     );
 
@@ -3023,7 +3023,7 @@ function renderTimelineView() {
     // Left: Date (M/D — 同日2件目以降は省略)
     const dateCol = createElement(
       'div',
-      'w-10 sm:w-11 shrink-0 text-[11px] font-medium text-charcoal/60 pt-0.5 pr-2 text-right tabular-nums',
+      'ui-timeline-date',
       isSameDate ? '' : shortDate
     );
 
@@ -3043,7 +3043,7 @@ function renderTimelineView() {
     const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
-    const plantBtn = createElement('button', 'ui-section-heading is-strong text-left group cursor-pointer');
+    const plantBtn = createElement('button', 'ui-link-btn ui-section-heading is-strong group');
     plantBtn.type = 'button';
     plantBtn.title = `「${plant.name}」の詳細を開く`;
     plantBtn.addEventListener('click', () => {
@@ -3260,7 +3260,7 @@ function renderCalendarView() {
         const isDone = isDoneInMonth || isDoneToday;
 
         const card = createElement('div', 'bg-surface rounded-xl p-2.5 flex items-center gap-2.5 min-w-0');
-        const infoBtn = createElement('button', 'flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer group');
+        const infoBtn = createElement('button', 'ui-link-btn flex items-center gap-2.5 flex-1 min-w-0 group');
         infoBtn.type = 'button';
         infoBtn.title = `「${plant.name}」の詳細を開く`;
         infoBtn.addEventListener('click', () => openDetailModal(plant.id, 'log'));
@@ -3422,9 +3422,9 @@ function renderSummaryView() {
   kpis.forEach(kpi => {
     const card = createElement('div', 'bg-canvas rounded-2xl p-3');
     card.append(
-      createElement('p', 'text-[11px] text-charcoal/65', kpi.label),
+      createElement('p', 'ui-subtext', kpi.label),
       createElement('p', 'text-base sm:text-lg font-bold text-charcoal mt-0.5 tabular-nums', kpi.value),
-      createElement('p', 'text-[10px] text-charcoal/55 mt-0.5 truncate tabular-nums', kpi.sub)
+      createElement('p', 'ui-subtext is-xs is-muted mt-0.5 truncate tabular-nums', kpi.sub)
     );
     kpiGrid.appendChild(card);
   });
@@ -3474,7 +3474,7 @@ function renderSummaryView() {
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const cnt = appState.plants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
-    const btn = createElement('button', 'bg-surface hover:bg-sage-50 rounded-xl p-2.5 text-left transition cursor-pointer flex items-center justify-between gap-2');
+    const btn = createElement('button', 'ui-card-btn');
     btn.type = 'button';
     btn.addEventListener('click', () => {
       appState.calendarViewMonth = currentMonth;
@@ -3505,7 +3505,7 @@ function renderSummaryView() {
   const typeList = createElement('div', 'space-y-4');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
   if (typeEntries.length === 0) {
-    typeList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
+    typeList.appendChild(createElement('p', 'ui-subtext is-muted', 'データがありません'));
   } else {
     typeEntries.forEach(([key, info]) => {
       const cnt = typeCounts.get(key) || 0;
@@ -3516,7 +3516,7 @@ function renderSummaryView() {
       const svgWrap = createElement('span', 'ui-illust');
       appendBotanicalSvg(svgWrap, info.svg);
       left.append(svgWrap, createElement('span', 'truncate', info.label));
-      labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
+      labelRow.append(left, createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
       const barBg = createElement('div', 'h-1.5 rounded-full bg-surface overflow-hidden');
       const barFill = createElement('div', 'h-full bg-sage-500 rounded-full');
       barFill.style.width = `${pct}%`;
@@ -3532,7 +3532,7 @@ function renderSummaryView() {
   locBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '置き場所別の内訳'));
   const locList = createElement('div', 'space-y-4');
   if (locCounts.length === 0) {
-    locList.appendChild(createElement('p', 'text-[11px] text-charcoal/55', 'データがありません'));
+    locList.appendChild(createElement('p', 'ui-subtext is-muted', 'データがありません'));
   } else {
     locCounts.forEach(([loc, cnt]) => {
       const pct = totalPlants > 0 ? Math.round((cnt / totalPlants) * 100) : 0;
@@ -3543,7 +3543,7 @@ function renderSummaryView() {
         createLucideIcon('map-pin', 'text-sage-600'),
         createElement('span', 'truncate', loc)
       );
-      labelRow.append(left, createElement('span', 'text-[11px] font-bold text-charcoal tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
+      labelRow.append(left, createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', `${cnt}株 (${pct}%)`));
       const barBg = createElement('div', 'h-1.5 rounded-full bg-surface overflow-hidden');
       const barFill = createElement('div', 'h-full bg-sage-500 rounded-full');
       barFill.style.width = `${pct}%`;
@@ -4283,9 +4283,9 @@ function renderAiImportPreview(plan) {
 
       const list = createElement('div', 'space-y-1.5');
       upd.changes.forEach(ch => {
-        const item = createElement('div', 'bg-surface rounded-xl px-2.5 py-2 space-y-0.5 text-[11px]');
-        item.appendChild(createElement('p', 'font-medium text-charcoal', ch.label));
-        const diffLine = createElement('p', 'text-charcoal/80 break-words leading-relaxed');
+        const item = createElement('div', 'bg-surface rounded-xl px-2.5 py-2 space-y-0.5');
+        item.appendChild(createElement('p', 'ui-subtext is-medium', ch.label));
+        const diffLine = createElement('p', 'ui-subtext break-words');
         diffLine.append(
           createElement('span', 'text-charcoal/50', truncatePreviewText(ch.beforeText)),
           createElement('span', 'mx-1.5 text-sage-600 font-bold', '→'),
@@ -4297,7 +4297,7 @@ function renderAiImportPreview(plan) {
       card.appendChild(list);
 
       if (upd.preservedFields.length > 0) {
-        card.appendChild(createElement('p', 'text-[10px] text-charcoal/55', `既存値を維持: ${upd.preservedFields.join('・')}`));
+        card.appendChild(createElement('p', 'ui-subtext is-xs is-muted', `既存値を維持: ${upd.preservedFields.join('・')}`));
       }
       area.appendChild(card);
     });

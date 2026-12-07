@@ -117,6 +117,13 @@
       min-width: 0;
       flex-shrink: 1;
     }
+    .ui-btn.is-pill {
+      border-radius: 9999px;
+    }
+    .ui-btn.is-compact-label {
+      font-size: 11px;
+      padding: 0 0.375rem;
+    }
 
     /* モーダル共通閉じるボタン（枠線なし・トーナル面統一） */
     .ui-modal-close {
@@ -467,6 +474,21 @@
     .ui-subtext.is-sage-strong {
       color: var(--color-sage-700);
       font-weight: 700;
+    }
+    .ui-subtext.is-xs {
+      font-size: 10px;
+      line-height: 1.4;
+    }
+    .ui-subtext.is-indent {
+      padding-left: 1.25rem;
+    }
+    .ui-subtext.is-responsive {
+      color: rgba(47, 62, 70, 0.85);
+    }
+    @media (min-width: 640px) {
+      .ui-subtext.is-responsive {
+        font-size: 12px;
+      }
     }
 
     .ui-photo-thumb {
@@ -1031,6 +1053,8 @@
     .ui-chip.is-dark { background-color: rgba(47, 62, 70, 0.7); color: var(--color-surface); }
     .ui-chip.is-solid-sage { background-color: var(--color-sage-600); color: var(--color-surface); }
     .ui-chip.is-overlay { background-color: rgba(255, 255, 255, 0.15); color: var(--color-surface); }
+    .ui-chip.is-canvas-sage { background-color: var(--color-canvas); color: var(--color-sage-700); }
+    .ui-chip.is-pill { border-radius: 9999px; padding: 0 0.625rem; }
     .ui-viewer-caption {
       padding: 0.375rem 0.75rem;
       border-radius: 0.5rem;
@@ -1146,6 +1170,60 @@
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
+    .ui-timeline-date {
+      width: 2.5rem;
+      flex-shrink: 0;
+      font-size: 11px;
+      line-height: 1.5;
+      font-weight: 500;
+      color: rgba(47, 62, 70, 0.6);
+      padding-top: 0.125rem;
+      padding-right: 0.5rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (min-width: 640px) {
+      .ui-timeline-date {
+        width: 2.75rem;
+      }
+    }
+    .ui-cal-table {
+      width: 100%;
+      min-width: 320px;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+    @media (min-width: 640px) {
+      .ui-cal-table {
+        font-size: 11px;
+      }
+    }
+    .ui-link-btn {
+      text-align: left;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .ui-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.625rem;
+      border-radius: 0.75rem;
+      background-color: var(--color-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ui-card-btn:hover {
+      background-color: var(--color-sage-50);
+    }
+    .ui-card-btn:active {
+      transform: scale(0.985);
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1159,7 +1237,8 @@
       dialog.ui-dialog-fullscreen::backdrop,
       .ui-btn,
       .ui-modal-close,
-      .ui-float-btn {
+      .ui-float-btn,
+      .ui-card-btn {
         transition: none;
         transform: none;
       }
@@ -1530,7 +1609,7 @@
             </div>
             <div id="specNotesBox" class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-stoneborder text-xs text-charcoal/85 hidden">
               <span class="ui-spec-label mb-0.5">育成メモ</span>
-              <p id="specNotes" class="whitespace-pre-line leading-relaxed text-[11px] sm:text-xs"></p>
+              <p id="specNotes" class="ui-subtext is-responsive whitespace-pre-line"></p>
             </div>
           </div>
 
@@ -1957,7 +2036,7 @@
                 <input type="checkbox" id="aiExportIncludePrompt" checked class="accent-sage-600 cursor-pointer" />
                 <span>AIへの指示文（プロンプト）を含める</span>
               </label>
-              <p class="ui-subtext pl-5">
+              <p class="ui-subtext is-indent">
                 ONにすると、Gemini等にそのまま貼り付けてVERDURE形式で返してもらうための指示文とJSON形式ルールを先頭に付けます。
               </p>
             </div>
@@ -1998,7 +2077,7 @@
                 <input type="checkbox" id="aiImportOnlyEmpty" checked class="accent-sage-600 cursor-pointer" />
                 <span>すでに値がある項目は上書きしない（未設定の項目のみ反映）</span>
               </label>
-              <p class="ui-subtext pl-5">
+              <p class="ui-subtext is-indent">
                 OFFにすると、JSONに含まれる基礎情報項目で既存の入力値を上書きします。
               </p>
             </div>
@@ -2155,9 +2234,9 @@
     <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-6 flex flex-col items-center gap-2.5 z-20 pointer-events-none">
       <div id="imageViewerCaption" tabindex="0" class="hidden ui-viewer-caption pointer-events-auto"></div>
       <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill pointer-events-auto whitespace-nowrap">
-        <button type="button" data-action="zoomOutImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="縮小" aria-label="縮小">−</button>
-        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="min-w-12 h-8 px-1.5 rounded-full hover:bg-sage-50 hover:text-sage-700 text-center font-medium text-[11px] tabular-nums whitespace-nowrap transition cursor-pointer" title="100%にリセット">100%</button>
-        <button type="button" data-action="zoomInImage" class="w-8 h-8 rounded-full hover:bg-sage-50 hover:text-sage-700 flex items-center justify-center font-medium transition cursor-pointer" title="拡大" aria-label="拡大">＋</button>
+        <button type="button" data-action="zoomOutImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="縮小" aria-label="縮小">−</button>
+        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="ui-btn ui-md ui-ghost is-pill is-compact-label tabular-nums min-w-12" title="100%にリセット">100%</button>
+        <button type="button" data-action="zoomInImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="拡大" aria-label="拡大">＋</button>
       </div>
     </div>
   </dialog>
