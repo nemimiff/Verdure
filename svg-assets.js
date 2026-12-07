@@ -53,7 +53,8 @@ const ICON_PATHS = {
   'bar-chart-3': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><rect class="ui-icon-fill" x="6.5" y="13" width="3" height="5" rx="0.8"/><rect class="ui-icon-fill" x="11.5" y="6" width="3" height="12" rx="0.8"/><rect class="ui-icon-fill" x="16.5" y="10" width="3" height="8" rx="0.8"/>',
   'clock': '<circle class="ui-icon-fill" cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   'archive': '<rect class="ui-icon-fill" width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
-  'shopping-bag': '<path class="ui-icon-fill" stroke="none" d="M3 6h18v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'
+  'shopping-bag': '<path class="ui-icon-fill" stroke="none" d="M3 6h18v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  'heart-pulse': '<path class="ui-icon-fill" d="M12 20.6S2.5 14.5 2.5 8.35a5 5 0 0 1 9.5-2.15 5 5 0 0 1 9.5 2.15C21.5 14.5 12 20.6 12 20.6Z"/><path d="M6.2 11.8h2.6l1.5-3 2.4 5.6 1.5-2.6h3.6"/>'
 };
 
 const BOTANICAL_SVGS = {
