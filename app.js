@@ -171,6 +171,15 @@ const AI_EXPORT_SCOPES = [
   { key: 'missing', label: '未設定がある株' },
   { key: 'all', label: 'すべての株' }
 ];
+const AI_UNIFY_FIELD_PRESETS = {
+  growthType: GROWTH_TYPE_PRESETS,
+  lightLevel: [],
+  humidity: HUMIDITY_PRESETS,
+  airflow: AIRFLOW_PRESETS,
+  temperature: TEMPERATURE_PRESETS,
+  soil: []
+};
+const MAX_AI_EXISTING_VALUES_PER_FIELD = 30;
 const AI_ASSIST_FIELDS = [
   {
     key: 'careCalendar',
@@ -190,7 +199,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.growthType || '').trim() || null,
-    promptSpec: `生育型を簡潔に（20文字程度まで）。基本は ${GROWTH_TYPE_PRESETS.map(v => `"${v}"`).join(' / ')} のいずれか（必要なら補足可）`
+    promptSpec: '生育型を簡潔に（20文字程度まで）。原則として下の【既存・基準の表記一覧】から選択'
   },
   {
     key: 'lightLevel',
@@ -200,7 +209,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.lightLevel || '').trim() || null,
-    promptSpec: '光量の目安を1行で簡潔に（60文字程度まで）。照度と日当たりの強さ、必要なら夏の遮光率だけを書く（例: "20,000 lx (強光・夏は30%遮光)" や "4,000 lx (明るい半日陰)"）'
+    promptSpec: '光量の目安を1行で簡潔に（60文字程度まで）。照度と日当たりの強さ、必要なら夏の遮光率だけを書く（例: "20,000 lx (強光・夏は30%遮光)", "4,000 lx (明るい半日陰)"）'
   },
   {
     key: 'humidity',
@@ -210,7 +219,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.humidity || '').trim() || null,
-    promptSpec: '空中湿度の目安と葉水の必要性・頻度を1行で簡潔に（60文字程度まで。例: "高湿度(60%〜)・毎日葉水" / "通常湿度・週2〜3回葉水" / "乾燥好み・葉水不要" / "葉水NG(蒸れ注意)"）'
+    promptSpec: '空中湿度の目安と葉水の必要性・頻度を1行で簡潔に（60文字程度まで）。原則として下の【既存・基準の表記一覧】から選択し、白粉・産毛・蒸れやすい品種は葉水NG・葉水不要を優先'
   },
   {
     key: 'airflow',
@@ -220,7 +229,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.airflow || '').trim() || null,
-    promptSpec: '風通し・サーキュレーター送風の目安を1行で簡潔に（60文字程度まで。例: "強めの送風必須(葉を動かす)" / "サーキュレーター循環" / "緩やかな風(直風NG)"）'
+    promptSpec: '風通し・サーキュレーター送風の目安を1行で簡潔に（60文字程度まで）。原則として下の【既存・基準の表記一覧】から選択'
   },
   {
     key: 'temperature',
@@ -230,7 +239,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.temperature || '').trim() || null,
-    promptSpec: '冬越しの最低温度と生育適温を1行で簡潔に（60文字程度まで。例: "最低10℃(適温20〜28℃)" / "最低5℃・霜NG(適温15〜28℃)"）'
+    promptSpec: '冬越しの最低温度と生育適温を1行で簡潔に（60文字程度まで）。原則として下の【既存・基準の表記一覧】から選択'
   },
   {
     key: 'waterIntervalDays',
@@ -250,7 +259,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.waterMethod || '').trim() || null,
-    promptSpec: `水やり方法。次の4つから完全一致で1つ選択: ${WATER_METHOD_OPTIONS.map(v => `"${v}"`).join(' / ')}`
+    promptSpec: `水やり方法。次の4つから完全一致で1つ選択: ${WATER_METHOD_OPTIONS.map(v => JSON.stringify(v)).join(', ')}`
   },
   {
     key: 'soil',
@@ -270,7 +279,7 @@ const AI_ASSIST_FIELDS = [
     formatRawValue: (val) => val || '未設定',
     emptyExportValue: () => null,
     currentExportValue: (plant) => (plant.notes || '').trim() || null,
-    promptSpec: '育成メモ（400文字程度まで、「・」始まりの短い箇条書き）。株の特徴、季節ごとの管理のコツ、病害虫、増やし方など、他の専用欄では表せない情報だけを書く'
+    promptSpec: '育成メモ（400文字程度まで、「・」始まりの短い箇条書き）。品種固有の性質・弱点、季節変化時の注意点、病害虫、増やし方など、他の専用欄では表せない情報だけを書く'
   }
 ];
 const AI_ASSIST_FIELD_MAP = Object.fromEntries(AI_ASSIST_FIELDS.map(field => [field.key, field]));
@@ -3677,6 +3686,24 @@ function buildAiExportPayload(targets, selectedFieldKeys, scope) {
   };
 }
 
+function getAiExistingValueCandidates(fieldKey) {
+  if (!Object.prototype.hasOwnProperty.call(AI_UNIFY_FIELD_PRESETS, fieldKey)) {
+    return [];
+  }
+  const presets = Array.from(new Set(AI_UNIFY_FIELD_PRESETS[fieldKey]));
+  const presetSet = new Set(presets);
+  const extraCounts = new Map();
+  appState.plants.forEach(plant => {
+    const val = typeof plant?.[fieldKey] === 'string' ? plant[fieldKey].trim() : '';
+    if (!val || presetSet.has(val)) return;
+    extraCounts.set(val, (extraCounts.get(val) || 0) + 1);
+  });
+  const extraValues = Array.from(extraCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([val]) => val);
+  return [...presets, ...extraValues].slice(0, MAX_AI_EXISTING_VALUES_PER_FIELD);
+}
+
 function buildAiPromptText(payload, selectedFieldKeys) {
   const fieldSpecs = selectedFieldKeys
     .map(key => {
@@ -3686,26 +3713,83 @@ function buildAiPromptText(payload, selectedFieldKeys) {
     .filter(Boolean)
     .join('\n');
 
+  const hasUnifiableField = selectedFieldKeys.some(key =>
+    Object.prototype.hasOwnProperty.call(AI_UNIFY_FIELD_PRESETS, key)
+  );
+  const existingValueLines = selectedFieldKeys
+    .map(key => {
+      const def = AI_ASSIST_FIELD_MAP[key];
+      if (!def) return '';
+      const candidates = getAiExistingValueCandidates(key);
+      if (candidates.length === 0) return '';
+      return `- ${def.key}（${def.label}）: ${candidates.map(v => JSON.stringify(v)).join(', ')}`;
+    })
+    .filter(Boolean);
+  const hasExistingValueList = existingValueLines.length > 0;
+
+  const rules = [
+    '- format と各株の id は絶対に変更・削除しないでください。',
+    '- 以下の対象項目以外のキー（置き場所・価格・水やり実績など）を追加しないでください。',
+    '- すでに値が入っている項目はそのまま維持するか、明らかな不足・誤りがある場合のみ補完・修正してください。',
+    '- 不明または該当しない項目は null（careCalendar の該当なし作業は []）にしてください。',
+    '- 各項目にはその項目の内容だけを書き、見出し（【】など）や前置きは付けないでください。',
+    '- 教科書的な一般論ではなく、蒸れ・根腐れ・葉焼け・水垢・白粉剥げなどの失敗リスクを回避する安全側の管理基準を優先してください。',
+    '- カテゴリ単位で一律の値を入れず、品種名から「白粉（ブルーム）の有無（葉水NG）」「太い主根・塊根の有無（秋植替えNGなど）」「斑入りによる耐性低下（葉焼け・耐寒性低下など）」といった品種固有の弱点を個別に判定して反映してください。',
+    '- VERDUREには「生育型」「光量目安」「湿度・葉水」「風通し・送風」「耐寒・適温」「水やり目安」「水やり方法」「用土・鉢」「定期作業（植替え・肥料・剪定・休眠の時期）」の専用欄があります。今回の対象項目に含まれていなくても、これらの内容（日照・湿度・葉水・風通し・温度・水やり頻度や方法・用土や鉢・作業時期）を notes（育成メモ）や他の項目に重複して書かないでください。',
+    '- notes（育成メモ）に他欄と関連する要素を書く場合は、管理方法や資材の指定ではなく植物側の性質として表現してください（例：「深鉢が適する」は soil と重複するためNG、「太い直根が長く伸びる性質」はOK）。'
+  ];
+
+  if (hasExistingValueList) {
+    rules.push(
+      '- 下記の【既存・基準の表記一覧】に意味や管理水準が近い項目がある場合は、新しい表現を作らず一言一句そのまま完全一致で再利用してください。一覧にない表現を新しく作る場合も、既存の表記形式（区切り文字・単位・括弧など）に合わせ、今回の複数株の間で同じ水準のものは同一の表記に統一し、似ていて微妙に異なる表現は作らないでください。'
+    );
+  } else if (hasUnifiableField) {
+    rules.push(
+      '- 今回出力する複数株の間で意味や管理水準が近い項目は、表記形式を揃えて同一の表現に統一し、似ていて微妙に異なる表現は作らないでください。'
+    );
+  }
+
+  const selfReviewChecks = [
+    '①蒸れ・根腐れ・水垢・白粉剥げなどの栽培リスクがないか',
+    '②他欄との内容重複がないか'
+  ];
+  if (hasExistingValueList) {
+    selfReviewChecks.push('③既存表記や他株と意味が近いのに微妙に異なる表記を作っていないか');
+  } else if (hasUnifiableField) {
+    selfReviewChecks.push('③他株と意味が近いのに微妙に異なる表記を作っていないか');
+  }
+  rules.push(
+    `- 回答を出力する直前に、全株について「${selfReviewChecks.join('」「')}」を厳密に自己検証し、修正を完了させた最終JSONのみを出力してください（検証過程や説明文は出力しないこと）。`
+  );
+
   const jsonStr = JSON.stringify(payload, null, 2);
-  return [
-    '以下のJSONに含まれる植物リストについて、各株の name（植物名）と category（分類目安）を参考に、日本の一般的な室内・ベランダ園芸環境を想定して対象項目の値を調査・補完してください。',
+  const lines = [
+    '以下のJSONに含まれる植物リストについて、各株の name（植物名）と category（分類目安）を参考に、日本の室内・ベランダ園芸環境を想定して対象項目の値を調査・補完してください。',
     '回答はVERDUREへそのままインポートできるよう、有効なJSONのみを1つのコードブロック（```json ... ```）で出力してください。',
     '',
     '【ルール】',
-    '- format と各株の id は絶対に変更・削除しないでください。',
-    '- 以下の対象項目以外のキー（置き場所・価格・水やり実績など）を追加しないでください。',
-    '- すでに値が入っている項目はそのまま維持するか、明らかな不足がある場合のみ補完してください。',
-    '- 不明または該当しない項目は null（careCalendar の該当なし作業は []）にしてください。',
-    '- 各項目にはその項目の内容だけを書き、見出し（【】など）や前置きは付けないでください。',
-    '- VERDUREには「光量目安」「水やり目安」「水やり方法」「用土・鉢」「定期作業（植替え・肥料・剪定・休眠の時期）」の専用欄があります。今回の対象項目に含まれていなくても、これらの内容（日照・置き場所、水やりの頻度・方法、用土、作業時期）を notes（育成メモ）や他の項目に重複して書かないでください。',
+    ...rules,
     '',
     '【対象項目の形式】',
-    fieldSpecs,
+    fieldSpecs
+  ];
+
+  if (hasExistingValueList) {
+    lines.push(
+      '',
+      '【既存・基準の表記一覧（近い内容は完全一致で再利用）】',
+      ...existingValueLines
+    );
+  }
+
+  lines.push(
     '',
     '```json',
     jsonStr,
     '```'
-  ].join('\n');
+  );
+
+  return lines.join('\n');
 }
 
 function renderAiExportFieldChips() {
