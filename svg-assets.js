@@ -34,12 +34,7 @@ const ICON_PATHS = {
   'leaf': '<path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/>',
   'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-  'shovel': '<path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z"/><path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z"/><path d="m9 15 7.879-7.878"/>',
   'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
-  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-  'timer': '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
-  'store': '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
-  'japanese-yen': '<path d="M12 9.5V21"/><path d="m6 3 6 6.5L18 3"/><path d="M6 15h12"/><path d="M6 11h12"/>',
   'calendar': '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
   'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
   'ai-sparkle': '<path d="M9.6 3.65a.85.85 0 0 1 1.6 0l.85 4a2 2 0 0 0 1.55 1.55l4 .85a.85.85 0 0 1 0 1.6l-4 .85a2 2 0 0 0-1.55 1.55l-.85 4a.85.85 0 0 1-1.6 0l-.85-4a2 2 0 0 0-1.55-1.55l-4-.85a.85.85 0 0 1 0-1.6l4-.85a2 2 0 0 0 1.55-1.55Z"/><path d="M18.9 15.95v5"/><path d="M16.4 18.45h5"/>',
@@ -57,12 +52,7 @@ const ICON_PATHS = {
   'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   'bar-chart-3': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-  'cloud-drizzle': '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v1"/><path d="M8 14v1"/><path d="M16 19v1"/><path d="M16 14v1"/><path d="M12 21v1"/><path d="M12 16v1"/>',
-  'wind': '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
-  'thermometer': '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
-  'scissors': '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
   'archive': '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
-  'tag': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
   'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'
 };
 
@@ -373,5 +363,30 @@ const SPEC_ICON_SVGS = {
     <path d="M12.5 13.5h8.5M12.5 18.5h6.5M12.5 23.5h8" stroke="#3A5A40" stroke-width="1.35" stroke-linecap="round"/>
     <path d="M20.2 28.5l8.8-8.8a1.8 1.8 0 0 1 2.5 2.5l-8.8 8.8-3.6 1.1 1.1-3.6Z" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
     <path d="M27.3 21.4l2.5 2.5" stroke="#2F3E46" stroke-width="1.3"/>
+  </svg>`,
+  plantName: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18.8 7.5H10a2.5 2.5 0 0 0-2.5 2.5v8.8a2.5 2.5 0 0 0 .73 1.77l11.2 11.2a2.5 2.5 0 0 0 3.54 0l8.8-8.8a2.5 2.5 0 0 0 0-3.54l-11.2-11.2a2.5 2.5 0 0 0-1.77-.73Z" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="13" cy="13" r="1.8" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.2"/>
+    <path d="M18 22.5c0-3.2 2.4-5.4 5.8-5.6.2 3.4-2 5.8-5.8 5.6Z" fill="#588157" fill-opacity="0.32" stroke="#3A5A40" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M16.8 23.7l4.2-4.2" stroke="#3A5A40" stroke-width="1.25" stroke-linecap="round"/>
+  </svg>`,
+  plantType: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <rect x="7.5" y="7.5" width="10.5" height="10.5" rx="2.5" fill="#E3EAE5" stroke="#3A5A40" stroke-width="1.4"/>
+    <rect x="22" y="7.5" width="10.5" height="10.5" rx="2.5" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.4"/>
+    <rect x="7.5" y="22" width="10.5" height="10.5" rx="2.5" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4"/>
+    <rect x="22" y="22" width="10.5" height="10.5" rx="2.5" fill="#588157" fill-opacity="0.32" stroke="#3A5A40" stroke-width="1.4"/>
+  </svg>`,
+  photo: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <rect x="7.5" y="8.5" width="25" height="23" rx="3" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="14" cy="15" r="2.6" fill="#FEF3C7" stroke="#D97757" stroke-width="1.25"/>
+    <path d="M8.5 29.5l7.2-8.2a1.5 1.5 0 0 1 2.2-.1l3.6 3.5 3.4-4.2a1.5 1.5 0 0 1 2.4.1l4.2 8.9H8.5Z" fill="#588157" fill-opacity="0.34" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+  </svg>`,
+  location: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 33.5s-10-8.8-10-16.5a10 10 0 1 1 20 0c0 7.7-10 16.5-10 16.5Z" fill="#E3EAE5" stroke="#3A5A40" stroke-width="1.45" stroke-linejoin="round"/>
+    <circle cx="20" cy="17" r="4" fill="#FFFFFF" stroke="#3A5A40" stroke-width="1.4"/>
+  </svg>`,
+  status: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 32.4S7.5 24.3 7.5 14.7a7 7 0 0 1 12.5-4.3A7 7 0 0 1 32.5 14.7C32.5 24.3 20 32.4 20 32.4Z" fill="#D97757" fill-opacity="0.22" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M12.5 18.4h3.5l2-4.5 3.2 8 2-3.5h4.3" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`
 };

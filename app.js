@@ -954,6 +954,18 @@ function appendBotanicalSvg(container, svgMarkup) {
   container.replaceChildren(svgEl);
 }
 
+function createIllustSpan(svgMarkup) {
+  const wrap = createElement('span', 'ui-illust');
+  if (svgMarkup) appendBotanicalSvg(wrap, svgMarkup);
+  return wrap;
+}
+
+function createIconHeading(tagName, className, iconName, text) {
+  const heading = createElement(tagName, className);
+  heading.append(createLucideIcon(iconName), createElement('span', '', text));
+  return heading;
+}
+
 function renderApp() {
   renderSvgTypeFilters();
   renderStatusFilterChips();
@@ -1252,7 +1264,7 @@ function renderCalendarFilterChips() {
   container.replaceChildren();
 
   const isAll = appState.selectedCalendarTasks.size === 0;
-  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', 'すべて');
+  const allBtn = createElement('button', isAll ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
   allBtn.type = 'button';
   allBtn.setAttribute('aria-pressed', String(isAll));
   allBtn.addEventListener('click', () => {
@@ -1260,11 +1272,15 @@ function renderCalendarFilterChips() {
     saveUIPrefs();
     renderApp();
   });
+  allBtn.append(
+    createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
+    createElement('span', '', 'すべて')
+  );
   container.appendChild(allBtn);
 
   Object.entries(CALENDAR_TASK_DEFS).forEach(([key, def]) => {
     const active = appState.selectedCalendarTasks.has(key);
-    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md', def.label);
+    const btn = createElement('button', active ? 'ui-btn ui-md ui-primary' : 'ui-btn ui-md');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', String(active));
     btn.addEventListener('click', () => {
@@ -1273,6 +1289,10 @@ function renderCalendarFilterChips() {
       saveUIPrefs();
       renderApp();
     });
+    btn.append(
+      createIllustSpan(LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth),
+      createElement('span', '', def.label)
+    );
     container.appendChild(btn);
   });
 }
@@ -1972,7 +1992,7 @@ function renderBatchMaterialChips() {
     const entries = Object.entries(MATERIAL_DEFS).filter(([, def]) => def.group === grp.key);
     if (!entries.length) return;
     const section = createElement('div', 'space-y-1.5');
-    section.appendChild(createElement('p', 'ui-section-heading is-strong', grp.title));
+    section.appendChild(createIconHeading('p', 'ui-section-heading is-strong', grp.key === 'water' ? 'droplets' : 'flask-conical', grp.title));
     const row = createElement('div', 'flex flex-wrap gap-1.5');
 
     entries.forEach(([code, def]) => {
@@ -3475,7 +3495,7 @@ function renderCalendarView() {
           const tempText = (plant.temperature || '').trim();
           if (tempText) {
             subRow.append(
-              createLucideIcon('thermometer', 'text-charcoal/50'),
+              createIllustSpan(SPEC_ICON_SVGS.temperature),
               createElement('span', 'truncate tabular-nums', tempText)
             );
           } else {
@@ -3483,16 +3503,15 @@ function renderCalendarView() {
             const subParts = [plant.location || '未設定'];
             if (statusKey !== 'normal') subParts.push(PLANT_STATUSES[statusKey].label);
             subRow.append(
-              createLucideIcon('map-pin', 'text-charcoal/50'),
+              createIllustSpan(SPEC_ICON_SVGS.location),
               createElement('span', 'truncate', subParts.join(' ・ '))
             );
           }
         } else {
           const lastDate = getCalendarTaskLastDate(plant, taskKey);
-          const subIcon = taskKey === 'repot' ? 'shovel' : (taskKey === 'fertilizer' ? 'flask-conical' : 'scissors');
           const dateText = lastDate ? `前回: ${formatCareDateWithDays(lastDate)}` : '前回: 未記録';
           subRow.append(
-            createLucideIcon(subIcon, 'text-charcoal/50'),
+            createIllustSpan(LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth),
             createElement('span', 'truncate tabular-nums', dateText)
           );
         }
@@ -3520,7 +3539,7 @@ function renderCalendarView() {
             const actBtn = createElement('button', 'ui-btn ui-sm ui-canvas shrink-0');
             actBtn.type = 'button';
             actBtn.title = taskKey === 'fertilizer'
-              ? `「${plant.name}」の肥料・薬剤を記録`
+              ? `「${plant.name}」の肥料を記録`
               : `「${plant.name}」の${def.label}を今日実施として記録`;
             actBtn.addEventListener('click', () => quickRecordCalendarTask(plant.id, taskKey, actBtn));
             actBtn.append(
@@ -3598,7 +3617,7 @@ function renderSummaryView() {
 
   // 1. 概要カード
   const overviewSec = createElement('div', 'space-y-2');
-  overviewSec.appendChild(createElement('h4', 'ui-section-heading', 'コレクション概要'));
+  overviewSec.appendChild(createIconHeading('h4', 'ui-section-heading', 'bar-chart-3', 'コレクション概要'));
   const kpiGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   const kpis = [
     { label: '管理中の株数', value: `${totalPlants}株`, sub: pricedCount > 0 ? `購入総額 ¥${totalPrice.toLocaleString()}（${pricedCount}株）` : '価格未設定' },
@@ -3657,7 +3676,7 @@ function renderSummaryView() {
   // 3. 今月の定期作業予定（タップで定期作業画面を表示）
   const currentMonth = new Date().getMonth() + 1;
   const calSec = createElement('div', 'bg-canvas rounded-2xl p-3.5 space-y-2.5');
-  calSec.appendChild(createElement('h4', 'ui-section-heading is-strong', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
+  calSec.appendChild(createIconHeading('h4', 'ui-section-heading is-strong', 'calendar', `${currentMonth}月の定期作業予定（タップで定期作業を表示）`));
   const calGrid = createElement('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const cnt = activePlants.filter(p => Array.isArray(p.careCalendar?.[taskKey]) && p.careCalendar[taskKey].includes(currentMonth)).length;
@@ -3688,7 +3707,7 @@ function renderSummaryView() {
 
   const typeCounts = getSvgTypeCounts(activePlants);
   const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
-  typeBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '種類別の内訳'));
+  typeBox.appendChild(createIconHeading('h4', 'ui-section-heading is-strong', 'layout-grid', '種類別の内訳'));
   const typeList = createElement('div', 'space-y-4');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
   if (typeEntries.length === 0) {
@@ -3716,7 +3735,7 @@ function renderSummaryView() {
 
   const locCounts = Array.from(getLocationCounts(activePlants).entries()).sort((a, b) => b[1] - a[1]);
   const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 space-y-4');
-  locBox.appendChild(createElement('h4', 'ui-section-heading is-strong', '置き場所別の内訳'));
+  locBox.appendChild(createIconHeading('h4', 'ui-section-heading is-strong', 'map-pin', '置き場所別の内訳'));
   const locList = createElement('div', 'space-y-4');
   if (locCounts.length === 0) {
     locList.appendChild(createElement('p', 'ui-subtext is-muted', 'データがありません'));
@@ -4818,7 +4837,11 @@ function updateQuickLogTagFormUI() {
   if (tagKey === 'repot') {
     const currentSoil = plant.soil || '';
     dynamicBox.classList.remove('hidden');
-    const soilLabel = createElement('label', 'ui-field-label', '新しい用土・鉢（変更すると基本情報にも反映）');
+    const soilLabel = createElement('label', 'ui-field-label');
+    soilLabel.append(
+      createIllustSpan(SPEC_ICON_SVGS.soil),
+      createElement('span', '', '新しい用土・鉢（変更すると基本情報にも反映）')
+    );
     soilLabel.htmlFor = 'quickLogRepotSoilSelect';
     dynamicBox.appendChild(soilLabel);
 
@@ -5237,7 +5260,12 @@ function renderCalendarEditorGrid(containerId, careCalendar = {}) {
   Object.entries(CALENDAR_TASK_DEFS).forEach(([taskKey, def]) => {
     const selectedMonths = new Set(Array.isArray(careCalendar?.[taskKey]) ? careCalendar[taskKey] : []);
     const row = createElement('div', 'space-y-1');
-    row.appendChild(createElement('p', 'ui-field-label', def.label));
+    const taskLabel = createElement('p', 'ui-field-label');
+    taskLabel.append(
+      createIllustSpan(LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth),
+      createElement('span', '', def.label)
+    );
+    row.appendChild(taskLabel);
 
     const btnGrid = createElement('div', 'grid grid-cols-6 sm:grid-cols-12 gap-1');
     for (let m = 1; m <= 12; m++) {

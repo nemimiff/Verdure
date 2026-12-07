@@ -447,6 +447,7 @@
 
     /* フォーム項目ラベル・補足テキスト共通 */
     .ui-field-label {
+      --svg-illust: 16px;
       display: flex;
       align-items: center;
       gap: 0.25rem;
@@ -1594,7 +1595,7 @@
               </div>
             </div>
             <div class="mt-3 pt-3 border-t border-stoneborder">
-              <p class="ui-section-heading mb-2.5">育成ガイド（環境・管理目安）</p>
+              <p class="ui-section-heading mb-2.5"><span data-icon="leaf"></span><span>育成ガイド（環境・管理目安）</span></p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
                 <div class="min-w-0">
                   <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></span>
@@ -1672,18 +1673,18 @@
         <div class="ui-modal-body space-y-5 text-xs sm:text-sm">
         <div class="space-y-3">
           <div>
-            <label for="formName" class="ui-field-label mb-1"><span data-icon="tag"></span><span>植物名</span><span class="text-terracotta">*</span></label>
+            <label for="formName" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="plantName"></span><span>植物名</span><span class="text-terracotta">*</span></label>
             <input type="text" id="formName" required maxlength="200" placeholder="例: アガベ チタノタ 白鯨" class="ui-field ui-lg" />
           </div>
 
           <div>
-            <p class="ui-field-label mb-1.5"><span data-icon="layout-grid"></span><span>種類</span><span class="text-terracotta">*</span></p>
+            <p class="ui-field-label mb-1.5"><span class="ui-illust" data-spec-icon="plantType"></span><span>種類</span><span class="text-terracotta">*</span></p>
             <div id="svgSelectorGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
           </div>
         </div>
 
         <div>
-          <p class="ui-field-label mb-1"><span data-icon="images"></span><span>写真</span></p>
+          <p class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
           <label id="formPhotoLabel" class="ui-btn ui-lg ui-dashed w-full">
             <span data-icon="camera"></span>
             <span id="formPhotoLabelText">写真を追加</span>
@@ -1711,33 +1712,33 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
           <div>
-            <label for="formLocation" class="ui-field-label mb-1"><span data-icon="map-pin"></span><span>置き場所</span></label>
+            <label for="formLocation" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="location"></span><span>置き場所</span></label>
             <input type="text" id="formLocation" maxlength="200" placeholder="例: 窓際・室内" class="ui-field ui-lg" />
             <div id="formLocationSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div>
-            <label for="formSoil" class="ui-field-label mb-1"><span data-icon="sprout"></span><span>用土・鉢</span></label>
+            <label for="formSoil" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></label>
             <input type="text" id="formSoil" maxlength="300" placeholder="例: 無機質土・スリット鉢" class="ui-field ui-lg" />
             <div id="formSoilSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div>
-            <label for="formLight" class="ui-field-label mb-1"><span data-icon="sun"></span><span>光量目安</span></label>
+            <label for="formLight" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></label>
             <input type="text" id="formLight" maxlength="300" placeholder="例: 20,000 lx (強光)" class="ui-field ui-lg" />
             <div id="formLightSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="formWaterInterval" class="ui-field-label mb-1"><span data-icon="timer"></span><span>水やり目安</span></label>
+              <label for="formWaterInterval" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安</span></label>
               <div class="ui-field ui-lg">
                 <input type="number" id="formWaterInterval" min="1" max="90" placeholder="例: 7" />
                 <span class="text-xs text-charcoal/55 shrink-0">日ごと</span>
               </div>
             </div>
             <div>
-              <label for="formWaterMethod" class="ui-field-label mb-1"><span data-icon="droplets"></span><span>水やり方法</span></label>
+              <label for="formWaterMethod" class="ui-field-label mb-1"><span class="ui-illust" data-log-icon="water"></span><span>水やり方法</span></label>
               <div class="ui-select-wrap ui-lg">
                 <select id="formWaterMethod" class="ui-field">
                   <option value="">-- 未選択 --</option>
@@ -1752,31 +1753,31 @@
           </div>
 
           <div>
-            <label for="formGrowthType" class="ui-field-label mb-1"><span data-icon="leaf"></span><span>生育型</span></label>
+            <label for="formGrowthType" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></label>
             <input type="text" id="formGrowthType" maxlength="100" placeholder="例: 春秋型 / 夏型 / 冬型" class="ui-field ui-lg" />
             <div id="formGrowthTypeSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div>
-            <label for="formHumidity" class="ui-field-label mb-1"><span data-icon="cloud-drizzle"></span><span>湿度・葉水</span></label>
+            <label for="formHumidity" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></label>
             <input type="text" id="formHumidity" maxlength="300" placeholder="例: 高湿度(60%〜)・毎日葉水" class="ui-field ui-lg" />
             <div id="formHumiditySuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div>
-            <label for="formAirflow" class="ui-field-label mb-1"><span data-icon="wind"></span><span>風通し・送風</span></label>
+            <label for="formAirflow" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></label>
             <input type="text" id="formAirflow" maxlength="300" placeholder="例: 強めの送風必須(葉を動かす)" class="ui-field ui-lg" />
             <div id="formAirflowSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div>
-            <label for="formTemperature" class="ui-field-label mb-1"><span data-icon="thermometer"></span><span>耐寒・適温</span></label>
+            <label for="formTemperature" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></label>
             <input type="text" id="formTemperature" maxlength="300" placeholder="例: 最低10℃(適温20〜28℃)" class="ui-field ui-lg" />
             <div id="formTemperatureSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
           </div>
           <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4 border-t border-stoneborder">
             <div>
-              <label for="formStatus" class="ui-field-label mb-1"><span data-icon="sliders-horizontal"></span><span>育成ステータス</span></label>
+              <label for="formStatus" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="status"></span><span>育成ステータス</span></label>
               <div class="ui-select-wrap ui-lg">
                 <select id="formStatus" class="ui-field">
                   <option value="normal">通常</option>
@@ -1788,7 +1789,7 @@
               </div>
             </div>
             <div id="formMaterialAutoLogWrap">
-              <p class="ui-field-label mb-1"><span data-icon="flask-conical"></span><span>肥料・薬剤の自動ログ記録</span></p>
+              <p class="ui-field-label mb-1"><span class="ui-illust" data-log-icon="material"></span><span>肥料・薬剤の自動ログ記録</span></p>
               <div id="formMaterialAutoLogGrid" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
@@ -1806,20 +1807,20 @@
           <h3 class="ui-section-heading mb-3"><span data-icon="shopping-bag"></span><span>購入情報</span></h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label for="formPurchaseDate" class="ui-field-label mb-1"><span data-icon="calendar"></span><span>お迎え日</span></label>
+              <label for="formPurchaseDate" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>お迎え日</span></label>
               <input type="date" id="formPurchaseDate" class="ui-field ui-lg" />
             </div>
             <div>
-              <label for="formPrice" class="ui-field-label mb-1"><span data-icon="japanese-yen"></span><span>購入価格</span></label>
+              <label for="formPrice" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="price"></span><span>購入価格</span></label>
               <input type="number" id="formPrice" min="0" max="1000000000" step="1" placeholder="例: 4800" class="ui-field ui-lg" />
             </div>
             <div>
-              <label for="formShop" class="ui-field-label mb-1"><span data-icon="store"></span><span>購入店</span></label>
+              <label for="formShop" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="shop"></span><span>購入店</span></label>
               <input type="text" id="formShop" maxlength="300" placeholder="例: ○○園芸 / メルカリ" class="ui-field ui-lg" />
             </div>
           </div>
           <div class="mt-3">
-            <label for="formNotes" class="ui-field-label mb-1"><span data-icon="square-pen"></span><span>育成メモ</span></label>
+            <label for="formNotes" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="notes"></span><span>育成メモ</span></label>
             <textarea id="formNotes" rows="2" maxlength="5000" placeholder="根張り状況、肥料の相性、冬越しの注意点など" class="ui-field ui-lg"></textarea>
           </div>
         </div>
@@ -1848,12 +1849,12 @@
       </div>
       <div class="ui-modal-body space-y-3.5 text-xs">
         <div>
-          <label for="quickLogDateInput" class="ui-field-label mb-1">日付</label>
+          <label for="quickLogDateInput" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>日付</span></label>
           <input type="date" id="quickLogDateInput" class="ui-field ui-lg" />
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">分類 <span class="text-terracotta">*</span></p>
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-spec-icon="plantType"></span><span>分類</span><span class="text-terracotta">*</span></p>
           <div id="quickLogTagButtons" class="grid grid-cols-3 gap-1.5 sm:gap-2"></div>
           <input type="hidden" id="quickLogTagInput" value="" />
           <input type="hidden" id="quickLogEditLogId" value="" />
@@ -1875,7 +1876,7 @@
         <div id="quickLogTagDynamicBox" class="hidden bg-canvas rounded-2xl p-3 space-y-2"></div>
 
         <div>
-          <p class="ui-field-label mb-1">写真</p>
+          <p class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
           <label class="ui-btn ui-lg ui-dashed w-full">
             <span data-icon="camera"></span>
             <span id="quickLogPhotoLabel">写真を追加（最大6枚）</span>
@@ -1891,7 +1892,7 @@
           </div>
         </div>
         <div>
-          <label for="quickLogNoteInput" class="ui-field-label mb-1">メモ</label>
+          <label for="quickLogNoteInput" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="notes"></span><span>メモ</span></label>
           <textarea id="quickLogNoteInput" rows="2" maxlength="1000" placeholder="例: 新葉展開、根張り良好など" class="ui-field ui-lg"></textarea>
         </div>
       </div>
@@ -1918,7 +1919,7 @@
 
       <div class="ui-modal-body space-y-4 text-xs">
         <div>
-          <label for="searchInput" class="ui-field-label mb-1.5">キーワード検索</label>
+          <label for="searchInput" class="ui-field-label mb-1.5"><span data-icon="search"></span><span>キーワード検索</span></label>
           <div class="ui-field ui-lg">
             <span data-icon="search" data-icon-class="text-charcoal/50"></span>
             <input
@@ -1933,12 +1934,12 @@
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">種類</p>
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-spec-icon="plantType"></span><span>種類</span></p>
           <div id="svgTypeFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">水やり状態</p>
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-log-icon="water"></span><span>水やり状態</span></p>
           <button
             type="button"
             id="filterNeedsWaterBtn"
@@ -1953,18 +1954,18 @@
         </div>
 
         <div class="space-y-1.5">
-          <p class="ui-field-label">育成ステータス</p>
+          <p class="ui-field-label"><span class="ui-illust" data-spec-icon="status"></span><span>育成ステータス</span></p>
           <p class="ui-subtext is-muted">既定では「育成終了」の株は一覧に表示されません。</p>
           <div id="statusFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">置き場所</p>
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-spec-icon="location"></span><span>置き場所</span></p>
           <div id="locationFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
-          <p class="ui-field-label mb-1.5">今月の作業適期</p>
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>今月の作業適期</span></p>
           <div id="calendarFilterChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
@@ -1993,7 +1994,7 @@
         <!-- Section 1: Location -->
         <div id="batchEditTabLocation" class="space-y-3.5">
           <div class="space-y-2">
-            <label for="batchEditLocationSelect" class="ui-field-label">置き場所</label>
+            <label for="batchEditLocationSelect" class="ui-field-label"><span class="ui-illust" data-spec-icon="location"></span><span>置き場所</span></label>
             <div class="ui-select-wrap ui-lg">
               <select id="batchEditLocationSelect" class="ui-field"></select>
               <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
@@ -2005,7 +2006,7 @@
         <!-- Section 2: Calendar -->
         <div id="batchEditTabCalendar" class="hidden space-y-3.5">
           <div id="batchEditCalendarCopyWrap">
-            <label for="batchEditCalendarCopySelect" class="ui-field-label mb-1">他の株からコピー</label>
+            <label for="batchEditCalendarCopySelect" class="ui-field-label mb-1"><span data-icon="copy"></span><span>他の株からコピー</span></label>
             <div class="ui-select-wrap ui-lg">
               <select id="batchEditCalendarCopySelect" class="ui-field">
                 <option value="">-- 株を選択 --</option>
@@ -2015,7 +2016,7 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <p class="ui-field-label">定期作業</p>
+              <p class="ui-field-label"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>定期作業</span></p>
               <button type="button" data-action="clearBatchCalendarGrid" class="ui-clear-btn">クリア</button>
             </div>
             <div id="batchEditCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
@@ -2040,13 +2041,13 @@
             </p>
 
             <div class="space-y-1.5">
-              <p class="ui-field-label">AIに埋めさせたい項目（複数選択）</p>
+              <p class="ui-field-label"><span data-icon="ai-sparkle"></span><span>AIに埋めさせたい項目（複数選択）</span></p>
               <div id="aiExportFieldChips" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
             </div>
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <p class="ui-field-label">対象株</p>
+                <p class="ui-field-label"><span data-icon="list-checks"></span><span>対象株</span></p>
                 <span id="aiExportMatchCount" class="ui-subtext is-sage-strong tabular-nums"></span>
               </div>
               <div id="aiExportScopeChips" class="flex flex-wrap gap-1.5"></div>
@@ -2068,7 +2069,7 @@
 
             <div id="aiExportPreviewWrap" class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label for="aiExportTextarea" class="ui-field-label">コピーされるテキスト</label>
+                <label for="aiExportTextarea" class="ui-field-label"><span data-icon="copy"></span><span>コピーされるテキスト</span></label>
                 <span id="aiExportCharCount" class="ui-subtext is-muted tabular-nums"></span>
               </div>
               <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md is-mono"></textarea>
@@ -2087,7 +2088,7 @@
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label for="aiImportTextarea" class="ui-field-label">AIが作成したJSON</label>
+                <label for="aiImportTextarea" class="ui-field-label"><span data-icon="upload"></span><span>AIが作成したJSON</span></label>
                 <button type="button" data-action="clearAiImportInput" class="ui-clear-btn">クリア</button>
               </div>
               <textarea id="aiImportTextarea" rows="7" placeholder="AIの回答をそのまま貼り付けてください（```json ... ``` 付きでもインポートできます）" class="ui-field ui-md is-mono"></textarea>
@@ -2190,7 +2191,7 @@
       <div class="ui-modal-body space-y-3 text-xs">
         <div id="quickLocationOptionsList" class="space-y-1"></div>
         <div class="border-t border-stoneborder pt-3 space-y-1.5">
-          <label for="quickLocationCustomInput" class="ui-field-label">新しい置き場所を入力</label>
+          <label for="quickLocationCustomInput" class="ui-field-label"><span class="ui-illust" data-spec-icon="location"></span><span>新しい置き場所を入力</span></label>
           <div class="flex items-center gap-1.5">
             <div class="min-w-0 flex-1">
               <input type="text" id="quickLocationCustomInput" maxlength="200" placeholder="例: 南側ベランダ" class="ui-field ui-md" />
@@ -2293,7 +2294,7 @@
 
       <div class="ui-modal-body space-y-5 text-xs">
         <div class="space-y-2">
-          <h3 class="ui-section-heading">まとめて操作</h3>
+          <h3 class="ui-section-heading"><span data-icon="list-checks"></span><span>まとめて操作</span></h3>
           <div class="space-y-2">
             <button type="button" data-action="startBatchCare" class="ui-btn ui-lg w-full justify-start">
               <span data-icon="droplet-check" data-icon-class="text-sage-600"></span>
@@ -2311,7 +2312,7 @@
         </div>
 
         <div class="border-t border-stoneborder pt-4 space-y-2.5">
-          <h3 class="ui-section-heading">データ管理</h3>
+          <h3 class="ui-section-heading"><span data-icon="file-check"></span><span>データ管理</span></h3>
           <div id="settingsBackupStatusBox"></div>
           <div id="settingsProtectionNotice" class="hidden ui-notice is-alert">
             保存データを読み込めなかったため、既存データの保護モードで表示しています。「インポート」からバックアップJSONを読み込むと復旧できます。
