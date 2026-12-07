@@ -209,19 +209,20 @@ const BOTANICAL_SVGS = {
 
 const LOG_TAG_SVGS = {
   growth: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M20 24.5V16" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M20 18.6c-4.4.2-7.2-2-7.4-5.8 4-.6 5.8 2 7.4 5.8Z" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M20 16c4.2.2 6.8-2 7-5.6-3.8-.5-5.5 1.9-7 5.6Z" fill="#588157" fill-opacity="0.18" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M12.5 24.5h15l-2 9a1.5 1.5 0 0 1-1.46 1.2h-8.08A1.5 1.5 0 0 1 14.5 33.5l-2-9Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M8.6 6.7l.75 1.75 1.75.75-1.75.75-.75 1.75-.75-1.75-1.75-.75 1.75-.75.75-1.75Z" fill="#D97757"/>
-    <path d="M31.6 4.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" fill="#D97757"/>
+    <path d="M20 22.5V14" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M20 16.6c-4.4.2-7.2-2-7.4-5.8 4-.6 5.8 2 7.4 5.8Z" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M20 14c4.2.2 6.8-2 7-5.6-3.8-.5-5.5 1.9-7 5.6Z" fill="#588157" fill-opacity="0.18" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M12.5 22.5h15l-2 9a1.5 1.5 0 0 1-1.46 1.2h-8.08A1.5 1.5 0 0 1 14.5 31.5l-2-9Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M9 7.7l.75 1.75 1.75.75-1.75.75-.75 1.75-.75-1.75-1.75-.75 1.75-.75.75-1.75Z" fill="#D97757"/>
+    <path d="M31 6.3l.75 1.75 1.75.75-1.75.75-.75 1.75-.75-1.75-1.75-.75 1.75-.75.75-1.75Z" fill="#D97757"/>
   </svg>`,
   repot: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M7.9 23.4h13.8l-1.7 10a1.4 1.4 0 0 1-1.38 1.2h-7.64a1.4 1.4 0 0 1-1.38-1.2l-1.7-10Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <rect x="6.6" y="20.6" width="16.4" height="2.8" rx="1.1" fill="#D97757" fill-opacity="0.2" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M10.2 20.6c1-2.6 2.6-4 4.6-4s3.6 1.4 4.6 4" fill="#D97757" fill-opacity="0.28" stroke="#2F3E46" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M28.3 12.5l4.4-4.4a1.56 1.56 0 0 0-2.2-2.2l-4.4 4.4" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M25.3 9.5l3.8 3.8-3 3a2.7 2.7 0 0 1-3.8-3.8l3-3Z" fill="#588157" fill-opacity="0.24" stroke="#3A5A40" stroke-width="1.35" stroke-linejoin="round"/>
+    <g transform="rotate(-45 20 20)">
+      <path d="M20 15.6Q20 14.6 18.6 14.6H13.4C9.2 14.6 5.6 17.2 3.4 20C5.6 22.8 9.2 25.4 13.4 25.4H18.6Q20 25.4 20 24.4Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M10.2 20H18" stroke="#2F3E46" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M20 20H24.6" stroke="#2F3E46" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="24.6" y="17.6" width="11" height="4.8" rx="2.4" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.4"/>
+    </g>
   </svg>`,
   cut: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M12.7 32.2V8.8" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round"/>
@@ -239,23 +240,23 @@ const LOG_TAG_SVGS = {
     <path d="M7.1 15.2l4.4-2.6" stroke="#3A5A40" stroke-width="2" stroke-linecap="round"/>
   </svg>`,
   fertilizer: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M12.5 10.5V8.2A1.2 1.2 0 0 1 13.7 7h12.6a1.2 1.2 0 0 1 1.2 1.2v2.3" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
-    <rect x="9.8" y="10.5" width="20.4" height="23" rx="3" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M9.8 14.8h20.4" stroke="#2F3E46" stroke-width="1.3"/>
-    <circle cx="20" cy="24.2" r="5.8" fill="#FFFFFF" stroke="#3A5A40" stroke-width="1.25"/>
-    <path d="M20 27.4v-4.2" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M20 25c-2.5 0-3.7-1.4-3.7-3.4 2.1 0 3.7 1.2 3.7 3.4Z" fill="#588157" fill-opacity="0.35" stroke="#3A5A40" stroke-width="1.15" stroke-linejoin="round"/>
-    <path d="M20 24.4c2.4 0 3.5-1.3 3.5-3.1-2 0-3.5 1.1-3.5 3.1Z" fill="#588157" fill-opacity="0.24" stroke="#3A5A40" stroke-width="1.15" stroke-linejoin="round"/>
+    <path d="M12.5 10V7.7A1.2 1.2 0 0 1 13.7 6.5h12.6a1.2 1.2 0 0 1 1.2 1.2V10" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <rect x="9.8" y="10" width="20.4" height="23" rx="3" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M9.8 14.3h20.4" stroke="#2F3E46" stroke-width="1.3"/>
+    <circle cx="20" cy="23.7" r="5.8" fill="#FFFFFF" stroke="#3A5A40" stroke-width="1.25"/>
+    <path d="M20 26.9v-4.2" stroke="#3A5A40" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M20 24.5c-2.5 0-3.7-1.4-3.7-3.4 2.1 0 3.7 1.2 3.7 3.4Z" fill="#588157" fill-opacity="0.35" stroke="#3A5A40" stroke-width="1.15" stroke-linejoin="round"/>
+    <path d="M20 23.9c2.4 0 3.5-1.3 3.5-3.1-2 0-3.5 1.1-3.5 3.1Z" fill="#588157" fill-opacity="0.24" stroke="#3A5A40" stroke-width="1.15" stroke-linejoin="round"/>
   </svg>`,
   chemical: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M13 17.5h10.5l2.4 5.2v9.1a2.4 2.4 0 0 1-2.4 2.4H13a2.4 2.4 0 0 1-2.4-2.4v-9.1l2.4-5.2Z" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M11.8 25.5h12.9v6.1a1.4 1.4 0 0 1-1.4 1.4H13.2a1.4 1.4 0 0 1-1.4-1.4v-6.1Z" fill="#D97757" fill-opacity="0.24"/>
-    <path d="M15 17.5v-3.6h6.5v3.6" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M14 9.5h10l2.4 4.2H14V9.5Z" fill="#D97757" fill-opacity="0.24" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
-    <path d="M14 13.7l-2.6 2.8" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
-    <circle cx="29.4" cy="9.6" r="1.2" fill="#D97757"/>
-    <circle cx="31.2" cy="12" r="1.2" fill="#D97757"/>
-    <circle cx="29.4" cy="14.4" r="1.2" fill="#D97757"/>
+    <path d="M11.5 15.7H22l2.4 5.2V30a2.4 2.4 0 0 1-2.4 2.4H11.5a2.4 2.4 0 0 1-2.4-2.4v-9.1l2.4-5.2Z" fill="#FFFFFF" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M10.3 23.7h12.9v6.1a1.4 1.4 0 0 1-1.4 1.4H11.7a1.4 1.4 0 0 1-1.4-1.4v-6.1Z" fill="#D97757" fill-opacity="0.24"/>
+    <path d="M13.5 15.7v-3.6H20v3.6" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M12.5 7.7h10l2.4 4.2H12.5V7.7Z" fill="#D97757" fill-opacity="0.24" stroke="#2F3E46" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M12.5 11.9l-2.6 2.8" stroke="#2F3E46" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="27.9" cy="7.8" r="1.2" fill="#D97757"/>
+    <circle cx="29.7" cy="10.2" r="1.2" fill="#D97757"/>
+    <circle cx="27.9" cy="12.6" r="1.2" fill="#D97757"/>
   </svg>`,
   rooting: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M14.5 14.2h11l1.8 4.8V32.2a2.5 2.5 0 0 1-2.5 2.5h-9.6a2.5 2.5 0 0 1-2.5-2.5V19l1.8-4.8Z" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
@@ -328,13 +329,13 @@ const SPEC_ICON_SVGS = {
   </svg>`,
   waterGuide: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M17 6.5h6M20 6.5v3M27.8 12.2l2.2-2.2" stroke="#2F3E46" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="20" cy="21" r="10.5" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.45"/>
+    <circle cx="20" cy="21" r="10.5" fill="#E0F2FE" fill-opacity="0.45" stroke="#2F3E46" stroke-width="1.45"/>
     <path d="M20 21v-5.5M20 21l3.8 2.4" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="20" cy="21" r="1.2" fill="#3A5A40"/>
   </svg>`,
   humidity: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-    <path d="M12.5 23.5h15.5a4.5 4.5 0 0 0 1-8.9A6.5 6.5 0 0 0 16.5 13a5.2 5.2 0 0 0-4 10.5Z" fill="#E0F2FE" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M13.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM20 28.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM26.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4Z" fill="#BAE6FD" stroke="#2F3E46" stroke-width="1.15" stroke-linejoin="round"/>
+    <path d="M12.5 23.5h15.5a4.5 4.5 0 0 0 1-8.9A6.5 6.5 0 0 0 16.5 13a5.2 5.2 0 0 0-4 10.5Z" fill="#E0F2FE" fill-opacity="0.45" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM20 28.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4ZM26.5 27.2c-.8 1.2-1.2 2-1.2 2.7a1.5 1.5 0 0 0 3 0c0-.7-.4-1.5-1.2-2.7l-.3-.4-.3.4Z" fill="#BAE6FD" fill-opacity="0.5" stroke="#2F3E46" stroke-width="1.15" stroke-linejoin="round"/>
   </svg>`,
   airflow: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <circle cx="25.5" cy="14" r="5" fill="#E0F2FE" fill-opacity="0.85"/>
