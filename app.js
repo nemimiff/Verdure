@@ -1004,7 +1004,7 @@ function populateSvgTypeButtons(container, counts, sizeClass, showLabel = true, 
     renderApp();
   });
   allBtn.append(
-    createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
+    createLucideIcon('layout-grid'),
     createElement('span', '', 'すべて'),
     createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(totalCount))
   );
@@ -1189,7 +1189,7 @@ function renderLocationTabs() {
     renderApp();
   });
   allBtn.append(
-    createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
+    createLucideIcon('layout-grid'),
     createElement('span', '', 'すべて'),
     createElement('span', `ui-count ${isAll ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(basePlants.length))
   );
@@ -1210,7 +1210,7 @@ function renderLocationTabs() {
       renderApp();
     });
     button.append(
-      createLucideIcon('map-pin', active ? 'text-white/85' : 'text-charcoal/55'),
+      createLucideIcon('map-pin'),
       createElement('span', 'truncate', loc),
       createElement('span', `ui-count ${active ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(count))
     );
@@ -1273,7 +1273,7 @@ function renderCalendarFilterChips() {
     renderApp();
   });
   allBtn.append(
-    createLucideIcon('layout-grid', isAll ? 'text-white/85' : 'text-charcoal/55'),
+    createLucideIcon('layout-grid'),
     createElement('span', '', 'すべて')
   );
   container.appendChild(allBtn);
@@ -1473,7 +1473,7 @@ function createPlantCard(plant) {
   detailInfoBtn.type = 'button';
   detailInfoBtn.title = '基本情報・育成ガイドを見る';
   detailInfoBtn.append(
-    createLucideIcon('sliders-horizontal', 'text-charcoal/65'),
+    createLucideIcon('sliders-horizontal'),
     createElement('span', '', '詳細')
   );
   detailInfoBtn.addEventListener('click', event => {
@@ -1485,7 +1485,7 @@ function createPlantCard(plant) {
   quickLogBtn.type = 'button';
   quickLogBtn.title = '育成ログを追加';
   quickLogBtn.append(
-    createLucideIcon('square-pen', 'text-charcoal/65'),
+    createLucideIcon('square-pen'),
     createElement('span', '', '記録')
   );
   quickLogBtn.addEventListener('click', event => {
@@ -2681,7 +2681,7 @@ function renderDetailLogFilterBar(plant, logs) {
     photoBtn.type = 'button';
     photoBtn.setAttribute('aria-pressed', String(appState.detailLogOnlyPhotos));
     photoBtn.append(
-      createLucideIcon('images', appState.detailLogOnlyPhotos ? 'text-white' : 'text-charcoal/55'),
+      createLucideIcon('images'),
       createElement('span', '', '写真あり'),
       createElement('span', `ui-count ${appState.detailLogOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
     );
@@ -2894,8 +2894,8 @@ function populateDetailModal(plantId) {
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
-    const controlsWrap = createElement('div', 'flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0');
-    const editButton = createElement('button', 'ui-btn ui-sm ui-ghost-muted is-icon');
+    const controlsWrap = createElement('div', 'flex items-center gap-1 shrink-0');
+    const editButton = createElement('button', 'ui-btn ui-sm ui-ghost is-icon');
     editButton.type = 'button';
     editButton.title = 'この記録を編集';
     editButton.setAttribute('aria-label', 'この記録を編集');
@@ -3071,7 +3071,7 @@ function renderTimelineFilterControls(allEntries) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   photoBtn.append(
-    createLucideIcon('images', appState.timelineOnlyPhotos ? 'text-white' : 'text-charcoal/55'),
+    createLucideIcon('images'),
     createElement('span', '', '写真ありのみ'),
     createElement('span', `ui-count ${appState.timelineOnlyPhotos ? 'bg-white/20 text-white' : 'bg-surface text-charcoal/65'}`, String(photoCount))
   );
@@ -3531,7 +3531,7 @@ function renderCalendarView() {
               doneBtn.title = `${month}月に実施済みです`;
             }
             doneBtn.append(
-              createLucideIcon('check', isDoneToday ? 'text-sage-700' : 'text-charcoal/55'),
+              createLucideIcon('check', isDoneToday ? 'text-sage-700' : ''),
               createElement('span', '', '済')
             );
             card.appendChild(doneBtn);

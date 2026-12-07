@@ -306,7 +306,7 @@
       line-height: 16px;
       font-weight: 500;
       border-bottom: 2px solid transparent;
-      color: rgba(47, 62, 70, 0.55);
+      color: rgba(47, 62, 70, 0.65);
       cursor: pointer;
       transition: color 0.15s ease, border-color 0.15s ease;
     }
@@ -647,10 +647,10 @@
     .ui-ghost { background-color: transparent; color: var(--color-charcoal); padding: 0 calc(var(--ui-px) - 5px); }
     .ui-ghost:hover { background-color: var(--color-tint); }
 
-    .ui-ghost-muted { background-color: transparent; color: rgba(47, 62, 70, 0.55); }
+    .ui-ghost-muted { background-color: transparent; color: rgba(47, 62, 70, 0.65); }
     .ui-ghost-muted:hover { background-color: var(--color-tint); color: var(--color-charcoal); }
 
-    .ui-ghost-danger { background-color: transparent; color: rgba(47, 62, 70, 0.55); }
+    .ui-ghost-danger { background-color: transparent; color: var(--color-danger); }
     .ui-ghost-danger:hover { background-color: rgba(185, 28, 28, 0.08); color: var(--color-danger); }
 
     .ui-surface { background-color: var(--color-surface); color: var(--color-charcoal); }
@@ -1300,7 +1300,7 @@
       <!-- Right Action Buttons -->
       <div class="flex items-center gap-1 shrink-0">
         <button type="button" id="openSettingsModalBtn" data-action="openSettingsModal" class="ui-btn ui-lg ui-ghost is-icon relative" title="設定・データ管理" aria-label="設定">
-          <span data-icon="settings" data-icon-class="ui-svg-xl text-charcoal/75"></span>
+          <span data-icon="settings" data-icon-class="ui-svg-xl"></span>
           <span id="exportReminderDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-terracotta ring-2 ring-surface"></span>
         </button>
       </div>
@@ -1322,7 +1322,7 @@
             title="検索・絞り込み"
             aria-label="検索・絞り込み"
           >
-            <span data-icon="search" data-icon-class="ui-svg-xl text-charcoal/75"></span>
+            <span data-icon="search" data-icon-class="ui-svg-xl"></span>
             <span id="activeFilterDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
           </button>
 
@@ -1334,7 +1334,7 @@
             title="並び替え"
             aria-label="並び替え"
           >
-            <span data-icon="arrow-up-down" data-icon-class="ui-svg-xl text-charcoal/75"></span>
+            <span data-icon="arrow-up-down" data-icon-class="ui-svg-xl"></span>
             <span id="activeSortDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-600 ring-2 ring-surface"></span>
           </button>
 
@@ -1346,7 +1346,7 @@
             title="現在の条件で並び順を更新"
             aria-label="現在の条件で並び順を更新"
           >
-            <span data-icon="refresh-cw" data-icon-class="ui-svg-xl text-charcoal/75"></span>
+            <span data-icon="refresh-cw" data-icon-class="ui-svg-xl"></span>
           </button>
         </div>
       </div>
@@ -1496,7 +1496,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
             <button type="button" id="detailLocationBtn" data-action="openQuickLocationModal" class="ui-btn ui-xs ui-canvas min-w-0 max-w-full" title="タップして置き場所を変更">
-              <span data-icon="map-pin" data-icon-class="text-charcoal/55"></span>
+              <span data-icon="map-pin"></span>
               <span id="detailLocationBadge" class="truncate"></span>
             </button>
             <button type="button" id="detailStatusBadge" data-action="openQuickStatusModal" class="ui-btn ui-xs ui-canvas shrink-0" title="タップして育成ステータスを変更">
@@ -1946,7 +1946,7 @@
         <div>
           <label for="searchInput" class="ui-field-label mb-1.5"><span data-icon="search"></span><span>キーワード検索</span></label>
           <div class="ui-field ui-lg">
-            <span data-icon="search" data-icon-class="text-charcoal/50"></span>
+            <span data-icon="search" data-icon-class="text-charcoal/65"></span>
             <input
               type="text"
               id="searchInput"
