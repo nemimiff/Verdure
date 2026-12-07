@@ -103,9 +103,10 @@ const appState = {
   activeBatchEditTab: 'location',
   returnToDetailPlantId: null,
   selectedFormSvgType: '',
-  tempFormPhotoDataUrl: null,
+  tempFormPhotos: [],
   tempFormPhotoDate: null,
   formPhotoSelectionId: 0,
+  formPhotoAutoDetectedDate: null,
   activeQuickLogPlantId: null,
   tempQuickLogPhotos: [],
   quickLogPhotoSelectionId: 0,
@@ -2962,26 +2963,95 @@ function renderPhotoPreviewList(listEl, photos, onRemove) {
   });
 }
 
+function syncPhotoPickerControls({ count, pickerLabelEl, pickerTextEl, pickerInputEl, cameraLabelEl, cameraInputEl }) {
+  const isMax = count >= MAX_PHOTOS_PER_LOG;
+  if (pickerTextEl) {
+    pickerTextEl.textContent = count === 0 ? '写真を選ぶ' : (isMax ? `上限（${MAX_PHOTOS_PER_LOG}枚）` : 'さらに追加');
+  }
+  if (pickerInputEl) pickerInputEl.disabled = isMax;
+  if (cameraInputEl) cameraInputEl.disabled = isMax;
+  if (pickerLabelEl) {
+    pickerLabelEl.classList.toggle('is-disabled', isMax);
+    pickerLabelEl.setAttribute('aria-disabled', String(isMax));
+  }
+  if (cameraLabelEl) {
+    cameraLabelEl.classList.toggle('is-disabled', isMax);
+    cameraLabelEl.setAttribute('aria-disabled', String(isMax));
+  }
+}
+
+async function appendCompressedPhotos(files, targetPhotos, { getSelectionId, needDate }) {
+  const remain = MAX_PHOTOS_PER_LOG - targetPhotos.length;
+  if (remain <= 0) {
+    showToast(`写真は1投稿あたり最大${MAX_PHOTOS_PER_LOG}枚までです`);
+    return { cancelled: false, detectedDateInfo: null, addedCount: 0 };
+  }
+  const selectionId = getSelectionId();
+  const targets = files.slice(0, remain);
+  if (files.length > remain) {
+    showToast(`最大${MAX_PHOTOS_PER_LOG}枚までのため、先頭${remain}枚を読み込みます`);
+  }
+
+  let detectedDateInfo = null;
+  let addedCount = 0;
+
+  for (const file of targets) {
+    try {
+      const candDateInfo = needDate && !detectedDateInfo ? await extractPhotoDate(file) : null;
+      const { dataUrl } = await compressImageFile(file);
+      if (selectionId !== getSelectionId()) {
+        return { cancelled: true, detectedDateInfo: null, addedCount };
+      }
+      if (targetPhotos.length >= MAX_PHOTOS_PER_LOG) {
+        showToast(`写真は1投稿あたり最大${MAX_PHOTOS_PER_LOG}枚までです`);
+        break;
+      }
+      targetPhotos.push(dataUrl);
+      addedCount++;
+      if (!detectedDateInfo && candDateInfo) {
+        detectedDateInfo = candDateInfo;
+      }
+    } catch (e) {
+      if (selectionId !== getSelectionId()) {
+        return { cancelled: true, detectedDateInfo: null, addedCount };
+      }
+      showToast(targets.length === 1 ? '画像の読み込みに失敗しました' : '一部の画像の読み込みに失敗しました');
+    }
+  }
+
+  return { cancelled: false, detectedDateInfo, addedCount };
+}
+
 function updateQuickLogPhotoPreviewUI() {
   const photos = appState.tempQuickLogPhotos;
   const wrap = document.getElementById('quickLogPreviewWrap');
   const list = document.getElementById('quickLogPreviewList');
   const count = document.getElementById('quickLogPhotoCount');
-  const label = document.getElementById('quickLogPhotoLabel');
+
+  syncPhotoPickerControls({
+    count: photos.length,
+    pickerLabelEl: document.getElementById('quickLogPhotoBtn'),
+    pickerTextEl: document.getElementById('quickLogPhotoLabel'),
+    pickerInputEl: document.getElementById('quickLogPhotoInput'),
+    cameraLabelEl: document.getElementById('quickLogPhotoCameraBtn'),
+    cameraInputEl: document.getElementById('quickLogPhotoCameraInput')
+  });
 
   if (photos.length === 0) {
     wrap.classList.add('hidden');
     list.replaceChildren();
-    label.textContent = `写真を追加（最大${MAX_PHOTOS_PER_LOG}枚）`;
     return;
   }
 
   wrap.classList.remove('hidden');
   count.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中（軽量化済）`;
-  label.textContent = photos.length >= MAX_PHOTOS_PER_LOG ? `上限（${MAX_PHOTOS_PER_LOG}枚）` : `さらに追加（${photos.length}/${MAX_PHOTOS_PER_LOG}）`;
   renderPhotoPreviewList(list, photos, idx => {
     appState.tempQuickLogPhotos.splice(idx, 1);
-    updateQuickLogPhotoPreviewUI();
+    if (appState.tempQuickLogPhotos.length === 0) {
+      clearQuickLogPhoto();
+    } else {
+      updateQuickLogPhotoPreviewUI();
+    }
   });
 }
 
@@ -5004,49 +5074,25 @@ async function previewQuickLogPhoto(event) {
   event.target.value = '';
   if (!files.length) return;
 
-  const remain = MAX_PHOTOS_PER_LOG - appState.tempQuickLogPhotos.length;
-  if (remain <= 0) {
-    showToast(`写真は1投稿あたり最大${MAX_PHOTOS_PER_LOG}枚までです`);
-    return;
-  }
-  const selectionId = appState.quickLogPhotoSelectionId;
-  const targets = files.slice(0, remain);
-  if (files.length > remain) {
-    showToast(`最大${MAX_PHOTOS_PER_LOG}枚までのため、先頭${remain}枚を読み込みます`);
-  }
-
   const wasEmpty = appState.tempQuickLogPhotos.length === 0;
-  let detectedDateInfo = null;
+  const result = await appendCompressedPhotos(files, appState.tempQuickLogPhotos, {
+    getSelectionId: () => appState.quickLogPhotoSelectionId,
+    needDate: wasEmpty
+  });
+  if (result.cancelled) return;
 
-  for (const file of targets) {
-    try {
-      if (wasEmpty && !detectedDateInfo) {
-        detectedDateInfo = await extractPhotoDate(file);
-      }
-      const { dataUrl } = await compressImageFile(file);
-      if (selectionId !== appState.quickLogPhotoSelectionId) return;
-      if (appState.tempQuickLogPhotos.length >= MAX_PHOTOS_PER_LOG) {
-        showToast(`写真は1投稿あたり最大${MAX_PHOTOS_PER_LOG}枚までです`);
-        break;
-      }
-      appState.tempQuickLogPhotos.push(dataUrl);
-    } catch (e) {
-      if (selectionId !== appState.quickLogPhotoSelectionId) return;
-      showToast('一部の画像の読み込みに失敗しました');
-    }
-  }
   const isEditing = Boolean(document.getElementById('quickLogEditLogId')?.value);
-  if (wasEmpty && detectedDateInfo && !isEditing) {
+  if (wasEmpty && result.detectedDateInfo && !isEditing) {
     const dateInput = document.getElementById('quickLogDateInput');
     const hintEl = document.getElementById('quickLogDateHint');
     if (dateInput && (!dateInput.value || dateInput.value === getTodayStr() || dateInput.value === appState.quickLogAutoDetectedDate)) {
-      dateInput.value = detectedDateInfo.date;
-      appState.quickLogAutoDetectedDate = detectedDateInfo.date;
+      dateInput.value = result.detectedDateInfo.date;
+      appState.quickLogAutoDetectedDate = result.detectedDateInfo.date;
       if (hintEl) {
-        const srcLabel = detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
+        const srcLabel = result.detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
         hintEl.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}（${detectedDateInfo.date}）を日付に自動反映しました`)
+          createElement('span', '', `写真の${srcLabel}（${result.detectedDateInfo.date}）を日付に自動反映しました`)
         );
         hintEl.classList.remove('hidden');
       }
@@ -5060,6 +5106,8 @@ function clearQuickLogPhoto() {
   appState.tempQuickLogPhotos = [];
   const input = document.getElementById('quickLogPhotoInput');
   if (input) input.value = '';
+  const cameraInput = document.getElementById('quickLogPhotoCameraInput');
+  if (cameraInput) cameraInput.value = '';
   const dateInput = document.getElementById('quickLogDateInput');
   if (dateInput && appState.quickLogAutoDetectedDate && dateInput.value === appState.quickLogAutoDetectedDate) {
     dateInput.value = getTodayStr();
@@ -5462,51 +5510,81 @@ function closePlantFormModal() {
   }
 }
 
-async function handleFormPhotoSelect(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const selectionId = ++appState.formPhotoSelectionId;
-  try {
-    const dateInfo = await extractPhotoDate(file);
-    const { dataUrl, approxKB } = await compressImageFile(file);
-    if (selectionId !== appState.formPhotoSelectionId) return;
-    appState.tempFormPhotoDataUrl = dataUrl;
-    appState.tempFormPhotoDate = dateInfo?.date || null;
-    document.getElementById('formPhotoPreview').src = dataUrl;
-    document.getElementById('formPhotoSizeBadge').textContent = `1枚 選択中（約${approxKB}KB・軽量化済）`;
-    const formPhotoLabelText = document.getElementById('formPhotoLabelText');
-    if (formPhotoLabelText) formPhotoLabelText.textContent = '写真を変更';
-    document.getElementById('formPhotoPreviewWrap').classList.remove('hidden');
+function updateFormPhotoPreviewUI() {
+  const photos = appState.tempFormPhotos;
+  const wrap = document.getElementById('formPhotoPreviewWrap');
+  const list = document.getElementById('formPhotoPreviewList');
+  const count = document.getElementById('formPhotoCount');
 
+  syncPhotoPickerControls({
+    count: photos.length,
+    pickerLabelEl: document.getElementById('formPhotoLabel'),
+    pickerTextEl: document.getElementById('formPhotoLabelText'),
+    pickerInputEl: document.getElementById('formPhotoInput'),
+    cameraLabelEl: document.getElementById('formPhotoCameraLabel'),
+    cameraInputEl: document.getElementById('formPhotoCameraInput')
+  });
+
+  if (photos.length === 0) {
+    wrap?.classList.add('hidden');
+    list?.replaceChildren();
+    return;
+  }
+
+  wrap?.classList.remove('hidden');
+  if (count) count.textContent = `${photos.length} / ${MAX_PHOTOS_PER_LOG}枚 選択中（軽量化済）`;
+  if (list) {
+    renderPhotoPreviewList(list, photos, idx => {
+      appState.tempFormPhotos.splice(idx, 1);
+      if (appState.tempFormPhotos.length === 0) {
+        clearFormPhoto();
+      } else {
+        updateFormPhotoPreviewUI();
+      }
+    });
+  }
+}
+
+async function handleFormPhotoSelect(event) {
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+  if (!files.length) return;
+
+  const wasEmpty = appState.tempFormPhotos.length === 0;
+  const result = await appendCompressedPhotos(files, appState.tempFormPhotos, {
+    getSelectionId: () => appState.formPhotoSelectionId,
+    needDate: wasEmpty && !appState.tempFormPhotoDate
+  });
+  if (result.cancelled) return;
+
+  if (result.detectedDateInfo && !appState.tempFormPhotoDate) {
+    appState.tempFormPhotoDate = result.detectedDateInfo.date;
     const hintWrap = document.getElementById('formPhotoDateHintWrap');
     const hintText = document.getElementById('formPhotoDateHintText');
     const applyBtn = document.getElementById('applyFormPhotoDateBtn');
-    if (dateInfo && hintWrap && hintText) {
-      const srcLabel = dateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
+    if (hintWrap && hintText) {
+      const srcLabel = result.detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
       const isNew = !document.getElementById('formPlantId').value;
       const purchaseInput = document.getElementById('formPurchaseDate');
-      if (isNew && purchaseInput && (!purchaseInput.value || purchaseInput.value === getTodayStr())) {
-        purchaseInput.value = dateInfo.date;
+      if (isNew && purchaseInput && (!purchaseInput.value || purchaseInput.value === getTodayStr() || purchaseInput.value === appState.formPhotoAutoDetectedDate)) {
+        purchaseInput.value = result.detectedDateInfo.date;
+        appState.formPhotoAutoDetectedDate = result.detectedDateInfo.date;
         hintText.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}（${dateInfo.date}）をお迎え日に自動反映しました`)
+          createElement('span', '', `写真の${srcLabel}（${result.detectedDateInfo.date}）をお迎え日に自動反映しました`)
         );
         applyBtn?.classList.add('hidden');
       } else {
         hintText.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}: ${dateInfo.date}`)
+          createElement('span', '', `写真の${srcLabel}: ${result.detectedDateInfo.date}`)
         );
         applyBtn?.classList.remove('hidden');
       }
       hintWrap.classList.remove('hidden');
-    } else {
-      hintWrap?.classList.add('hidden');
     }
-  } catch (e) {
-    if (selectionId !== appState.formPhotoSelectionId) return;
-    showToast('画像の圧縮に失敗しました');
   }
+  updateFormPhotoPreviewUI();
 }
 
 function applyFormPhotoDate() {
@@ -5520,13 +5598,20 @@ function applyFormPhotoDate() {
 
 function clearFormPhoto() {
   appState.formPhotoSelectionId++;
-  appState.tempFormPhotoDataUrl = null;
+  appState.tempFormPhotos = [];
   appState.tempFormPhotoDate = null;
-  document.getElementById('formPhotoInput').value = '';
-  const formPhotoLabelText = document.getElementById('formPhotoLabelText');
-  if (formPhotoLabelText) formPhotoLabelText.textContent = '写真を追加';
-  document.getElementById('formPhotoPreviewWrap').classList.add('hidden');
+  const input = document.getElementById('formPhotoInput');
+  if (input) input.value = '';
+  const cameraInput = document.getElementById('formPhotoCameraInput');
+  if (cameraInput) cameraInput.value = '';
+  const isNew = !document.getElementById('formPlantId')?.value;
+  const purchaseInput = document.getElementById('formPurchaseDate');
+  if (isNew && purchaseInput && appState.formPhotoAutoDetectedDate && purchaseInput.value === appState.formPhotoAutoDetectedDate) {
+    purchaseInput.value = getTodayStr();
+  }
+  appState.formPhotoAutoDetectedDate = null;
   document.getElementById('formPhotoDateHintWrap')?.classList.add('hidden');
+  updateFormPhotoPreviewUI();
 }
 
 async function savePlantForm(event) {
@@ -5609,12 +5694,12 @@ async function savePlantForm(event) {
         });
         updateRepottedFromLog(plant, today);
       }
-      if (appState.tempFormPhotoDataUrl) {
+      if (appState.tempFormPhotos.length > 0) {
         plant.growthLogs.push({
           id: createId('g'),
           tag: 'growth',
           date: appState.tempFormPhotoDate || getTodayStr(),
-          photos: [appState.tempFormPhotoDataUrl],
+          photos: [...appState.tempFormPhotos],
           photoDataUrl: '',
           note: '写真追加'
         });
@@ -5647,12 +5732,12 @@ async function savePlantForm(event) {
         lastRepotted: purchaseDate || getTodayStr(),
         growthLogs: []
       };
-      if (appState.tempFormPhotoDataUrl) {
+      if (appState.tempFormPhotos.length > 0) {
         newPlant.growthLogs.push({
           id: createId('g'),
           tag: 'growth',
           date: purchaseDate || appState.tempFormPhotoDate || getTodayStr(),
-          photos: [appState.tempFormPhotoDataUrl],
+          photos: [...appState.tempFormPhotos],
           photoDataUrl: '',
           note: 'お迎え・初回記録'
         });
@@ -5661,7 +5746,7 @@ async function savePlantForm(event) {
       document.getElementById('formPlantId').value = newPlant.id;
     }
 
-    if (appState.tempFormPhotoDataUrl) clearFormPhoto();
+    if (appState.tempFormPhotos.length > 0) clearFormPhoto();
 
     try {
       await saveToDB();
@@ -6822,7 +6907,9 @@ function initializeUIEvents() {
   document.getElementById('plantForm').addEventListener('submit', savePlantForm);
   document.getElementById('importFileInput').addEventListener('change', handleImportFile);
   document.getElementById('formPhotoInput').addEventListener('change', handleFormPhotoSelect);
+  document.getElementById('formPhotoCameraInput').addEventListener('change', handleFormPhotoSelect);
   document.getElementById('quickLogPhotoInput').addEventListener('change', previewQuickLogPhoto);
+  document.getElementById('quickLogPhotoCameraInput').addEventListener('change', previewQuickLogPhoto);
   document.getElementById('detailModal')?.addEventListener('close', () => {
     appState.activeDetailPlantId = null;
   });
