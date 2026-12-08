@@ -1309,6 +1309,80 @@
       object-fit: cover;
       display: block;
     }
+    .ui-collapsible {
+      border-radius: 1rem;
+      background-color: var(--color-canvas);
+      overflow: hidden;
+    }
+    .ui-collapsible-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.875rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+    .ui-collapsible-summary::-webkit-details-marker {
+      display: none;
+    }
+    .ui-collapsible-summary:hover {
+      background-color: var(--color-sage-50);
+    }
+    .ui-collapsible-chevron {
+      color: rgba(47, 62, 70, 0.55);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ui-collapsible[open] .ui-collapsible-chevron {
+      transform: rotate(180deg);
+    }
+    .ui-collapsible-body {
+      padding: 0 0.875rem 0.875rem;
+      border-top: 1px solid var(--color-stoneborder);
+    }
+    .ui-compare-preview {
+      border-radius: 1rem;
+      background-color: var(--color-canvas);
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 12rem;
+    }
+    .ui-compare-preview > img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow-float);
+    }
+    .ui-compare-preview > img.hidden {
+      display: none;
+    }
+    .ui-lineage-thumb {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.625rem;
+      background-color: var(--color-canvas);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ui-lineage-thumb > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ui-lineage-thumb > .ui-illust {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1323,7 +1397,8 @@
       .ui-btn,
       .ui-modal-close,
       .ui-float-btn,
-      .ui-card-btn {
+      .ui-card-btn,
+      .ui-collapsible-chevron {
         transition: none;
         transform: none;
       }
@@ -1592,12 +1667,18 @@
         <div id="detailTabLog" role="tabpanel" aria-labelledby="detailTabBtnLog" class="space-y-4">
           <!-- Growth Comparison Banner -->
           <div id="growthComparisonSection" class="hidden bg-sage-50 rounded-2xl p-3 sm:p-3.5">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <h3 class="ui-section-heading is-sage">
                 <span data-icon="sparkles"></span>
                 <span>成長変化</span>
               </h3>
-              <span id="comparisonSpanBadge" class="ui-chip ui-xs is-medium is-surface-sage tabular-nums"></span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="comparisonSpanBadge" class="ui-chip ui-xs is-medium is-surface-sage tabular-nums"></span>
+                <button type="button" id="openCompareExportBtn" data-action="openCompareExportModal" class="ui-btn ui-sm ui-surface" title="比較画像を保存">
+                  <span data-icon="download"></span>
+                  <span>画像を保存</span>
+                </button>
+              </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="bg-surface p-2 rounded-xl">
@@ -1674,37 +1755,54 @@
                 <p id="specPrice" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
               </div>
             </div>
-            <div class="mt-3 pt-3 border-t border-stoneborder">
-              <p class="ui-section-heading mb-2.5"><span data-icon="leaf"></span><span>育成ガイド（環境・管理目安）</span></p>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></span>
-                  <p id="specGrowthType" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
-                </div>
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></span>
-                  <p id="specLight" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
-                </div>
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安・方法</span></span>
-                  <p id="specWaterInterval" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
-                </div>
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></span>
-                  <p id="specHumidity" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
-                </div>
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></span>
-                  <p id="specAirflow" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
-                </div>
-                <div class="min-w-0">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></span>
-                  <p id="specTemperature" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
-                </div>
-                <div class="min-w-0 col-span-2 sm:col-span-3">
-                  <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></span>
-                  <p id="specSoil" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
-                </div>
+          </div>
+
+          <!-- Lineage (Parents & Children) Section -->
+          <div id="detailLineageSection" class="bg-canvas rounded-2xl p-3 sm:p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="ui-section-heading">
+                <span data-icon="git-branch"></span>
+                <span>系統（親株・子株）</span>
+              </h3>
+              <button type="button" id="detailAddChildBtn" data-action="addChildFromActivePlant" class="ui-btn ui-sm ui-surface">
+                <span data-icon="plant-plus"></span>
+                <span>子株を追加</span>
+              </button>
+            </div>
+            <div id="detailLineageContent" class="space-y-3"></div>
+          </div>
+
+          <!-- Cultivation Guide & Notes Section -->
+          <div class="bg-canvas rounded-2xl p-3 sm:p-4">
+            <h3 class="ui-section-heading mb-3"><span data-icon="leaf"></span><span>育成ガイド（環境・管理目安）</span></h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 sm:gap-y-3 gap-x-2 sm:gap-x-4 text-xs">
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></span>
+                <p id="specGrowthType" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></span>
+                <p id="specLight" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安・方法</span></span>
+                <p id="specWaterInterval" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></span>
+                <p id="specHumidity" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></span>
+                <p id="specAirflow" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+              </div>
+              <div class="min-w-0">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></span>
+                <p id="specTemperature" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+              </div>
+              <div class="min-w-0 col-span-2 sm:col-span-3">
+                <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></span>
+                <p id="specSoil" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
               </div>
             </div>
             <div id="specNotesBox" class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-stoneborder text-xs text-charcoal/85 hidden">
@@ -1801,112 +1899,149 @@
           </div>
 
           <div>
-            <label for="formSoil" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></label>
-            <input type="text" id="formSoil" maxlength="300" placeholder="例: 無機質土・スリット鉢" class="ui-field ui-lg" />
-            <div id="formSoilSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-
-          <div>
-            <label for="formLight" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></label>
-            <input type="text" id="formLight" maxlength="300" placeholder="例: 20,000 lx (強光)" class="ui-field ui-lg" />
-            <div id="formLightSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="formWaterInterval" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安</span></label>
-              <div class="ui-field ui-lg">
-                <input type="number" id="formWaterInterval" min="1" max="90" placeholder="例: 7" />
-                <span class="text-xs text-charcoal/55 shrink-0">日ごと</span>
-              </div>
-            </div>
-            <div>
-              <label for="formWaterMethod" class="ui-field-label mb-1"><span class="ui-illust" data-log-icon="water"></span><span>水やり方法</span></label>
-              <div class="ui-select-wrap ui-lg">
-                <select id="formWaterMethod" class="ui-field">
-                  <option value="">-- 未選択 --</option>
-                  <option value="通常水やり">通常水やり</option>
-                  <option value="底面給水(ドボン)">底面給水(ドボン)</option>
-                  <option value="葉水＋辛め管理">葉水＋辛め管理</option>
-                  <option value="腰水管理">腰水管理</option>
-                </select>
-                <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
-              </div>
+            <label for="formStatus" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="status"></span><span>育成ステータス</span></label>
+            <div class="ui-select-wrap ui-lg">
+              <select id="formStatus" class="ui-field">
+                <option value="normal">通常</option>
+                <option value="rooting">発根管理中</option>
+                <option value="curing">養生中</option>
+                <option value="ended">育成終了</option>
+              </select>
+              <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
             </div>
           </div>
 
           <div>
-            <label for="formGrowthType" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></label>
-            <input type="text" id="formGrowthType" maxlength="100" placeholder="例: 春秋型 / 夏型 / 冬型" class="ui-field ui-lg" />
-            <div id="formGrowthTypeSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-
-          <div>
-            <label for="formHumidity" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></label>
-            <input type="text" id="formHumidity" maxlength="300" placeholder="例: 高湿度(60%〜)・毎日葉水" class="ui-field ui-lg" />
-            <div id="formHumiditySuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-
-          <div>
-            <label for="formAirflow" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></label>
-            <input type="text" id="formAirflow" maxlength="300" placeholder="例: 強めの送風必須(葉を動かす)" class="ui-field ui-lg" />
-            <div id="formAirflowSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-
-          <div>
-            <label for="formTemperature" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></label>
-            <input type="text" id="formTemperature" maxlength="300" placeholder="例: 最低10℃(適温20〜28℃)" class="ui-field ui-lg" />
-            <div id="formTemperatureSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4 border-t border-stoneborder">
-            <div>
-              <label for="formStatus" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="status"></span><span>育成ステータス</span></label>
-              <div class="ui-select-wrap ui-lg">
-                <select id="formStatus" class="ui-field">
-                  <option value="normal">通常</option>
-                  <option value="rooting">発根管理中</option>
-                  <option value="curing">養生中</option>
-                  <option value="ended">育成終了</option>
-                </select>
-                <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
-              </div>
+            <label for="formParent1" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="lineage"></span><span>親株（母株・元株）</span></label>
+            <div class="ui-select-wrap ui-lg">
+              <select id="formParent1" class="ui-field"></select>
+              <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
             </div>
-            <div id="formMaterialAutoLogWrap">
-              <p class="ui-field-label mb-1"><span class="ui-illust" data-log-icon="material"></span><span>肥料・薬剤の自動ログ記録</span></p>
-              <div id="formMaterialAutoLogGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <label for="formParent2" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="lineage"></span><span>親株2（父株・任意）</span></label>
+            <div class="ui-select-wrap ui-lg">
+              <select id="formParent2" class="ui-field"></select>
+              <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
             </div>
           </div>
         </div>
 
         <div class="border-t border-stoneborder pt-4">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="ui-section-heading"><span data-icon="calendar"></span><span>定期作業</span></h3>
-            <span class="ui-subtext is-muted">該当月をタップ</span>
-          </div>
-          <div id="formCalendarGrid" class="space-y-2.5 bg-canvas p-3 rounded-2xl"></div>
-        </div>
-
-        <div class="border-t border-stoneborder pt-4">
-          <h3 class="ui-section-heading mb-3"><span data-icon="shopping-bag"></span><span>購入情報</span></h3>
+          <h3 class="ui-section-heading mb-3"><span data-icon="shopping-bag"></span><span>お迎え・購入情報</span></h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="formPurchaseDate" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>お迎え日</span></label>
               <input type="date" id="formPurchaseDate" class="ui-field ui-lg" />
             </div>
             <div>
-              <label for="formPrice" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="price"></span><span>購入価格</span></label>
-              <input type="number" id="formPrice" min="0" max="1000000000" step="1" placeholder="例: 4800" class="ui-field ui-lg" />
-            </div>
-            <div>
               <label for="formShop" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="shop"></span><span>購入店</span></label>
               <input type="text" id="formShop" maxlength="300" placeholder="例: ○○園芸 / メルカリ" class="ui-field ui-lg" />
             </div>
-          </div>
-          <div class="mt-3">
-            <label for="formNotes" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="notes"></span><span>育成メモ</span></label>
-            <textarea id="formNotes" rows="2" maxlength="5000" placeholder="根張り状況、肥料の相性、冬越しの注意点など" class="ui-field ui-lg"></textarea>
+            <div>
+              <label for="formPrice" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="price"></span><span>購入価格</span></label>
+              <input type="number" id="formPrice" min="0" max="1000000000" step="1" placeholder="例: 4800" class="ui-field ui-lg" />
+            </div>
           </div>
         </div>
+
+        <div id="formMaterialAutoLogWrap" class="border-t border-stoneborder pt-4">
+          <p class="ui-field-label mb-1.5"><span class="ui-illust" data-log-icon="material"></span><span>肥料・薬剤の自動ログ記録</span></p>
+          <div id="formMaterialAutoLogGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <details id="formGeneralDetails" class="ui-collapsible">
+          <summary class="ui-collapsible-summary">
+            <div class="min-w-0">
+              <span class="ui-section-heading">
+                <span data-icon="leaf"></span>
+                <span>育成ガイド・定期作業</span>
+              </span>
+              <span class="ui-subtext is-muted block mt-0.5">一般情報・メモは後からAI補完でも入力できます</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="formGeneralFilledBadge" class="ui-chip ui-xs is-medium is-neutral tabular-nums">未入力</span>
+              <span data-icon="chevron-down" data-icon-class="ui-svg-md ui-collapsible-chevron"></span>
+            </div>
+          </summary>
+
+          <div class="ui-collapsible-body space-y-4 pt-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="formGrowthType" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></label>
+                <input type="text" id="formGrowthType" maxlength="100" placeholder="例: 春秋型 / 夏型 / 冬型" class="ui-field ui-lg ui-surface" />
+                <div id="formGrowthTypeSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+
+              <div>
+                <label for="formLight" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></label>
+                <input type="text" id="formLight" maxlength="300" placeholder="例: 20,000 lx (強光)" class="ui-field ui-lg ui-surface" />
+                <div id="formLightSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="formWaterInterval" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安</span></label>
+                  <div class="ui-field ui-lg ui-surface">
+                    <input type="number" id="formWaterInterval" min="1" max="90" placeholder="例: 7" />
+                    <span class="text-xs text-charcoal/55 shrink-0">日ごと</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="formWaterMethod" class="ui-field-label mb-1"><span class="ui-illust" data-log-icon="water"></span><span>水やり方法</span></label>
+                  <div class="ui-select-wrap ui-lg">
+                    <select id="formWaterMethod" class="ui-field ui-surface">
+                      <option value="">-- 未選択 --</option>
+                      <option value="通常水やり">通常水やり</option>
+                      <option value="底面給水(ドボン)">底面給水(ドボン)</option>
+                      <option value="葉水＋辛め管理">葉水＋辛め管理</option>
+                      <option value="腰水管理">腰水管理</option>
+                    </select>
+                    <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="formHumidity" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></label>
+                <input type="text" id="formHumidity" maxlength="300" placeholder="例: 高湿度(60%〜)・毎日葉水" class="ui-field ui-lg ui-surface" />
+                <div id="formHumiditySuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+
+              <div>
+                <label for="formAirflow" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></label>
+                <input type="text" id="formAirflow" maxlength="300" placeholder="例: 強めの送風必須(葉を動かす)" class="ui-field ui-lg ui-surface" />
+                <div id="formAirflowSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+
+              <div>
+                <label for="formTemperature" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></label>
+                <input type="text" id="formTemperature" maxlength="300" placeholder="例: 最低10℃(適温20〜28℃)" class="ui-field ui-lg ui-surface" />
+                <div id="formTemperatureSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="formSoil" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></label>
+                <input type="text" id="formSoil" maxlength="300" placeholder="例: 無機質土・スリット鉢" class="ui-field ui-lg ui-surface" />
+                <div id="formSoilSuggestions" class="hidden flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+            </div>
+
+            <div class="border-t border-stoneborder pt-3.5">
+              <label for="formNotes" class="ui-field-label mb-1"><span class="ui-illust" data-spec-icon="notes"></span><span>育成メモ</span></label>
+              <textarea id="formNotes" rows="2" maxlength="5000" placeholder="根張り状況、肥料の相性、冬越しの注意点など" class="ui-field ui-lg ui-surface"></textarea>
+            </div>
+
+            <div class="border-t border-stoneborder pt-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="ui-section-heading"><span data-icon="calendar"></span><span>定期作業</span></h3>
+                <span class="ui-subtext is-muted">該当月をタップ</span>
+              </div>
+              <div id="formCalendarGrid" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </details>
         </div>
 
         <div class="ui-modal-footer flex items-center justify-end gap-2">
@@ -2340,6 +2475,45 @@
         </button>
       </div>
       <div id="comparePhotoPickerBody" class="ui-modal-body space-y-4"></div>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 11: COMPARE IMAGE EXPORT ================= -->
+  <dialog id="compareExportModal" aria-labelledby="compareExportTitle" class="ui-dialog max-w-xl">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="compareExportTitle" class="ui-page-heading">
+          <span data-icon="images"></span>
+          <span>比較画像を保存</span>
+        </h2>
+        <button type="button" data-action="closeCompareExportModal" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="ui-svg-lg"></span>
+        </button>
+      </div>
+      <div class="ui-modal-body space-y-3">
+        <div class="ui-compare-preview">
+          <img id="compareExportPreviewImg" alt="比較画像のプレビュー" class="hidden" />
+          <p id="compareExportLoading" class="ui-subtext is-muted">画像を生成しています...</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer select-none">
+            <input type="checkbox" id="compareExportIncludeNotes" checked class="accent-sage-600 cursor-pointer" />
+            <span>メモを表示</span>
+          </label>
+          <p class="ui-subtext is-muted">画像を長押しして保存することもできます</p>
+        </div>
+      </div>
+      <div class="ui-modal-footer flex items-center justify-end gap-2">
+        <button type="button" data-action="closeCompareExportModal" class="ui-btn ui-lg">閉じる</button>
+        <button type="button" id="compareExportDownloadBtn" data-action="downloadCompareImage" class="ui-btn ui-lg">
+          <span data-icon="download"></span>
+          <span>ダウンロード</span>
+        </button>
+        <button type="button" id="compareExportShareBtn" data-action="shareCompareImage" class="hidden ui-btn ui-lg ui-primary">
+          <span data-icon="share-2"></span>
+          <span>共有・保存</span>
+        </button>
+      </div>
     </div>
   </dialog>
 

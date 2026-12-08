@@ -96,6 +96,11 @@ const appState = {
   timelineLimit: TIMELINE_PAGE_SIZE,
   timelineGalleryItems: [],
   compareGalleryItems: [],
+  compareExportBlob: null,
+  compareExportUrl: '',
+  compareExportFilename: '',
+  compareExportRenderId: 0,
+  compareExportIncludeNotes: true,
   backupMeta: { lastExportedAt: null, lastModifiedAt: null },
   batchMode: false,
   batchSelectedIds: new Set(),
@@ -421,7 +426,7 @@ async function loadFromDB() {
   const tx = db.transaction(STORE_NAME, 'readonly');
   const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
   const stored = await waitForTransaction(tx, () => req.result);
-  return stored == null ? null : validatePlantRecords(stored.plants);
+  return stored == null ? null : validatePlantRecords(stored.plants, { pruneUnknownParents: true });
 }
 
 async function saveUIPrefs() {
@@ -2609,6 +2614,531 @@ function resetCompareSelection() {
   appState.compareNowKey = null;
   appState.compareGalleryItems = [];
   closeComparePicker();
+  closeCompareExportModal();
+}
+
+function formatCompareSpanText(beforeDate, nowDate) {
+  const diffDays = (beforeDate && nowDate) ? calcDaysBetween(beforeDate, nowDate) : null;
+  if (diffDays === null) return '成長変化の比較';
+  if (diffDays > 0) return `${diffDays}日間`;
+  if (diffDays === 0) return '同日比較';
+  return `${Math.abs(diffDays)}日前との比較`;
+}
+
+function getThemeColor(varName) {
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+}
+
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+    img.src = src;
+  });
+}
+
+function drawRoundedRectPath(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  ctx.lineTo(x + r, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function truncateCanvasText(ctx, text, maxWidth) {
+  const raw = String(text || '');
+  if (!raw || ctx.measureText(raw).width <= maxWidth) return raw;
+  const ellipsis = '…';
+  let lo = 0;
+  let hi = raw.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (ctx.measureText(raw.slice(0, mid) + ellipsis).width <= maxWidth) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return raw.slice(0, lo) + ellipsis;
+}
+
+function buildCompareExportFilename(plant, before, now) {
+  const safeName = (plant?.name || 'plant')
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .trim()
+    .slice(0, 40) || 'plant';
+  const beforeDate = before?.date || 'before';
+  const nowDate = now?.date || 'now';
+  return `VERDURE_${safeName}_${beforeDate}_${nowDate}.png`;
+}
+
+function canShareImageFiles() {
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') {
+    return false;
+  }
+  try {
+    const probe = new File([new Blob([], { type: 'image/png' })], 'verdure-compare.png', { type: 'image/png' });
+    return navigator.canShare({ files: [probe] });
+  } catch (err) {
+    return false;
+  }
+}
+
+function revokeCompareExportUrl() {
+  if (appState.compareExportUrl) {
+    URL.revokeObjectURL(appState.compareExportUrl);
+  }
+  appState.compareExportUrl = '';
+  appState.compareExportBlob = null;
+}
+
+function handleCompareExportClosed() {
+  appState.compareExportRenderId++;
+  revokeCompareExportUrl();
+  const img = document.getElementById('compareExportPreviewImg');
+  if (img) {
+    img.src = '';
+    img.classList.add('hidden');
+  }
+}
+
+async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+  const [beforeImg, nowImg] = await Promise.all([
+    loadImageElement(before.src),
+    loadImageElement(now.src)
+  ]);
+
+  const width = 1200;
+  const height = includeNotes ? 860 : 816;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('描画コンテキストを取得できません');
+
+  const colorSage50 = getThemeColor('--color-sage-50');
+  const colorSurface = getThemeColor('--color-surface');
+  const colorCanvas = getThemeColor('--color-canvas');
+  const colorCharcoal = getThemeColor('--color-charcoal');
+  const colorSage600 = getThemeColor('--color-sage-600');
+  const colorSage700 = getThemeColor('--color-sage-700');
+  const colorBorder = getThemeColor('--color-stoneborder');
+  const fontFamily = '"Zen Kaku Gothic New", sans-serif';
+
+  // 背景
+  ctx.fillStyle = colorSage50;
+  ctx.fillRect(0, 0, width, height);
+
+  // ヘッダー（植物名 + 期間ピル）
+  const padX = 46;
+  const headerY = 64;
+  const spanText = formatCompareSpanText(before.date, now.date);
+  ctx.font = `700 20px ${fontFamily}`;
+  const pillPadX = 18;
+  const pillWidth = Math.ceil(ctx.measureText(spanText).width) + pillPadX * 2;
+  const pillHeight = 40;
+  const pillX = width - padX - pillWidth;
+  const pillY = headerY - 26;
+
+  drawRoundedRectPath(ctx, pillX, pillY, pillWidth, pillHeight, 20);
+  ctx.fillStyle = colorSurface;
+  ctx.fill();
+  ctx.strokeStyle = colorBorder;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = colorSage700;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(spanText, pillX + pillPadX, pillY + pillHeight / 2 + 1);
+
+  ctx.font = `700 32px ${fontFamily}`;
+  ctx.fillStyle = colorCharcoal;
+  ctx.textBaseline = 'middle';
+  const titleMaxWidth = pillX - padX - 24;
+  ctx.fillText(truncateCanvasText(ctx, plant.name, titleMaxWidth), padX, pillY + pillHeight / 2 + 1);
+
+  // 比較カード（BEFORE / NOW）
+  const gap = 24;
+  const cardW = (width - padX * 2 - gap) / 2;
+  const cardH = includeNotes ? 656 : 612;
+  const cardY = 112;
+  const innerPad = 18;
+  const photoSize = cardW - innerPad * 2;
+  const slots = [
+    { item: before, img: beforeImg, label: 'BEFORE', isNow: false, x: padX },
+    { item: now, img: nowImg, label: 'NOW', isNow: true, x: padX + cardW + gap }
+  ];
+
+  slots.forEach(slot => {
+    drawRoundedRectPath(ctx, slot.x, cardY, cardW, cardH, 24);
+    ctx.fillStyle = colorSurface;
+    ctx.fill();
+    ctx.strokeStyle = colorBorder;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const photoX = slot.x + innerPad;
+    const photoY = cardY + innerPad;
+
+    ctx.save();
+    drawRoundedRectPath(ctx, photoX, photoY, photoSize, photoSize, 16);
+    ctx.clip();
+    ctx.fillStyle = colorCanvas;
+    ctx.fillRect(photoX, photoY, photoSize, photoSize);
+
+    const iw = slot.img.naturalWidth || slot.img.width;
+    const ih = slot.img.naturalHeight || slot.img.height;
+    const scale = Math.max(photoSize / iw, photoSize / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = photoX + (photoSize - dw) / 2;
+    const dy = photoY + (photoSize - dh) / 2;
+    ctx.drawImage(slot.img, dx, dy, dw, dh);
+    ctx.restore();
+
+    // 写真左上チップ
+    ctx.font = `700 16px ${fontFamily}`;
+    const tagW = Math.ceil(ctx.measureText(slot.label).width) + 22;
+    const tagH = 30;
+    const tagX = photoX + 14;
+    const tagY = photoY + 14;
+    ctx.save();
+    drawRoundedRectPath(ctx, tagX, tagY, tagW, tagH, 10);
+    if (slot.isNow) {
+      ctx.fillStyle = colorSage600;
+    } else {
+      ctx.fillStyle = colorCharcoal;
+      ctx.globalAlpha = 0.74;
+    }
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = colorSurface;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(slot.label, tagX + 11, tagY + tagH / 2 + 1);
+
+    // 日付とメモ
+    const textX = photoX + 2;
+    const textMaxW = photoSize - 4;
+    const suffix = slot.item.photoCount > 1 ? ` (${slot.item.photoIdx + 1}/${slot.item.photoCount})` : '';
+    const dateLabel = `${slot.item.date || '日付未設定'}${suffix}`;
+    ctx.font = `700 22px ${fontFamily}`;
+    ctx.fillStyle = colorCharcoal;
+    ctx.textBaseline = 'top';
+    ctx.fillText(truncateCanvasText(ctx, dateLabel, textMaxW), textX, photoY + photoSize + 18);
+
+    if (includeNotes) {
+      const noteText = slot.item.note || slot.item.tagLabel || '';
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.font = `500 18px ${fontFamily}`;
+      ctx.fillStyle = colorCharcoal;
+      ctx.fillText(truncateCanvasText(ctx, noteText, textMaxW), textX, photoY + photoSize + 52);
+      ctx.restore();
+    }
+  });
+
+  // フッター
+  const footerY = height - 42;
+  if (plant.purchaseDate) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.font = `500 16px ${fontFamily}`;
+    ctx.fillStyle = colorCharcoal;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`お迎え日: ${plant.purchaseDate}`, padX, footerY);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.font = `700 18px ${fontFamily}`;
+  ctx.fillStyle = colorSage700;
+  ctx.textBaseline = 'middle';
+  const brandText = 'VERDURE';
+  const brandW = ctx.measureText(brandText).width;
+  ctx.fillText(brandText, width - padX - brandW, footerY);
+  ctx.restore();
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error('PNG画像の生成に失敗しました'));
+    }, 'image/png');
+  });
+}
+
+async function renderCompareExportPreview() {
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant || appState.compareGalleryItems.length < 2) return;
+
+  const [before, now] = appState.compareGalleryItems;
+  const renderId = ++appState.compareExportRenderId;
+  const img = document.getElementById('compareExportPreviewImg');
+  const loading = document.getElementById('compareExportLoading');
+  const downloadBtn = document.getElementById('compareExportDownloadBtn');
+  const shareBtn = document.getElementById('compareExportShareBtn');
+
+  if (img) img.classList.add('hidden');
+  if (loading) {
+    loading.textContent = '画像を生成しています...';
+    loading.classList.remove('hidden');
+  }
+  if (downloadBtn) downloadBtn.disabled = true;
+  if (shareBtn) shareBtn.disabled = true;
+
+  try {
+    const blob = await generateCompareCanvasBlob(plant, before, now, appState.compareExportIncludeNotes);
+    if (renderId !== appState.compareExportRenderId) return;
+
+    revokeCompareExportUrl();
+    const url = URL.createObjectURL(blob);
+    appState.compareExportBlob = blob;
+    appState.compareExportUrl = url;
+    appState.compareExportFilename = buildCompareExportFilename(plant, before, now);
+
+    if (img) {
+      img.src = url;
+      img.classList.remove('hidden');
+    }
+    if (loading) loading.classList.add('hidden');
+    if (downloadBtn) downloadBtn.disabled = false;
+    if (shareBtn) shareBtn.disabled = false;
+  } catch (err) {
+    if (renderId !== appState.compareExportRenderId) return;
+    if (loading) {
+      loading.textContent = '画像を生成できませんでした';
+      loading.classList.remove('hidden');
+    }
+    showToast(`比較画像を生成できませんでした: ${err.message || err.name}`, true);
+  }
+}
+
+function openCompareExportModal() {
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant || appState.compareGalleryItems.length < 2) {
+    showToast('比較できる写真が2枚以上ありません');
+    return;
+  }
+  const includeNotesEl = document.getElementById('compareExportIncludeNotes');
+  if (includeNotesEl) {
+    includeNotesEl.checked = appState.compareExportIncludeNotes;
+  }
+
+  const canShare = canShareImageFiles();
+  const shareBtn = document.getElementById('compareExportShareBtn');
+  const downloadBtn = document.getElementById('compareExportDownloadBtn');
+  if (shareBtn) shareBtn.classList.toggle('hidden', !canShare);
+  if (downloadBtn) downloadBtn.classList.toggle('ui-primary', !canShare);
+
+  openNativeDialog('compareExportModal');
+  renderCompareExportPreview();
+}
+
+function closeCompareExportModal() {
+  const modal = document.getElementById('compareExportModal');
+  if (modal?.open) {
+    closeNativeDialog(modal);
+  } else {
+    handleCompareExportClosed();
+  }
+}
+
+async function shareCompareImage() {
+  if (!appState.compareExportBlob) return;
+  try {
+    const file = new File([appState.compareExportBlob], appState.compareExportFilename || 'verdure_compare.png', {
+      type: 'image/png'
+    });
+    await navigator.share({
+      files: [file],
+      title: appState.compareExportFilename || 'VERDURE 成長比較'
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    showToast('共有できないためダウンロードをご利用ください');
+  }
+}
+
+function downloadCompareImage() {
+  if (!appState.compareExportUrl) return;
+  const a = document.createElement('a');
+  a.href = appState.compareExportUrl;
+  a.download = appState.compareExportFilename || 'verdure_compare.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('比較画像をダウンロードしました');
+}
+
+function getPlantParentIds(plant) {
+  if (!Array.isArray(plant?.parentPlantIds)) return [];
+  const validSet = new Set(appState.plants.map(p => p.id));
+  const out = [];
+  plant.parentPlantIds.forEach(pid => {
+    if (typeof pid === 'string' && pid && pid !== plant.id && validSet.has(pid) && !out.includes(pid)) {
+      if (out.length < 2) out.push(pid);
+    }
+  });
+  return out;
+}
+
+function getParentPlants(plant) {
+  const byId = new Map(appState.plants.map(p => [p.id, p]));
+  return getPlantParentIds(plant).map(pid => byId.get(pid)).filter(Boolean);
+}
+
+function getChildPlants(plantId) {
+  if (!plantId) return [];
+  const children = appState.plants.filter(p => getPlantParentIds(p).includes(plantId));
+  return children.sort((a, b) => {
+    const aEnded = isEndedPlant(a) ? 1 : 0;
+    const bEnded = isEndedPlant(b) ? 1 : 0;
+    if (aEnded !== bEnded) return aEnded - bEnded;
+    const dateCmp = (b.purchaseDate || '').localeCompare(a.purchaseDate || '');
+    if (dateCmp !== 0) return dateCmp;
+    return (a.name || '').localeCompare(b.name || '', 'ja');
+  });
+}
+
+function getDescendantPlantIds(plantId) {
+  const descendants = new Set();
+  const queue = [plantId];
+  while (queue.length > 0) {
+    const curId = queue.shift();
+    appState.plants.forEach(p => {
+      if (p.id === plantId || descendants.has(p.id)) return;
+      if (Array.isArray(p.parentPlantIds) && p.parentPlantIds.includes(curId)) {
+        descendants.add(p.id);
+        queue.push(p.id);
+      }
+    });
+  }
+  return descendants;
+}
+
+function normalizeParentSelection(id1, id2, selfId = null) {
+  const validSet = new Set(appState.plants.map(p => p.id));
+  const blocked = selfId ? new Set([selfId, ...getDescendantPlantIds(selfId)]) : new Set();
+  const out = [];
+  [id1, id2].forEach(rawId => {
+    const pid = typeof rawId === 'string' ? rawId.trim() : '';
+    if (!pid || blocked.has(pid) || !validSet.has(pid) || out.includes(pid)) return;
+    if (out.length < 2) out.push(pid);
+  });
+  return out;
+}
+
+function createLineagePlantCard(targetPlant, options = {}) {
+  const { roleLabel = '', subInfo = '' } = options;
+  const btn = createElement('button', 'ui-card-btn w-full');
+  btn.type = 'button';
+  btn.addEventListener('click', () => {
+    openDetailModal(targetPlant.id, 'info');
+  });
+
+  const left = createElement('div', 'flex items-center gap-2.5 min-w-0 flex-1');
+  const thumb = createElement('div', 'ui-lineage-thumb');
+  const photoLogs = getPhotoLogs(targetPlant);
+  const latestLog = photoLogs[photoLogs.length - 1];
+  const latestPhoto = getLogPhotos(latestLog)[0] || null;
+  if (latestPhoto) {
+    const img = document.createElement('img');
+    img.src = latestPhoto;
+    img.alt = targetPlant.name;
+    thumb.appendChild(img);
+  } else {
+    const svgInfo = BOTANICAL_SVGS[targetPlant.svgType] || BOTANICAL_SVGS.agave;
+    const illust = createElement('span', 'ui-illust');
+    appendBotanicalSvg(illust, svgInfo.svg);
+    thumb.appendChild(illust);
+  }
+
+  const info = createElement('div', 'min-w-0 flex-1 space-y-0.5');
+  const titleRow = createElement('div', 'flex items-center gap-1.5 min-w-0');
+  if (roleLabel) {
+    titleRow.appendChild(createElement('span', 'ui-chip ui-xs is-sage shrink-0', roleLabel));
+  }
+  titleRow.appendChild(createElement('p', 'ui-item-title truncate', targetPlant.name));
+  if (isEndedPlant(targetPlant)) {
+    titleRow.appendChild(createElement('span', 'ui-chip ui-xs is-medium is-neutral shrink-0', '育成終了'));
+  }
+
+  const subText = subInfo || targetPlant.location || '未設定';
+  info.append(titleRow, createElement('p', 'ui-subtext is-muted truncate', subText));
+  left.append(thumb, info);
+
+  btn.append(left, createLucideIcon('chevron-right', 'ui-svg-md text-charcoal/45 shrink-0'));
+  return btn;
+}
+
+function renderDetailLineage(plant) {
+  const container = document.getElementById('detailLineageContent');
+  if (!container || !plant) return;
+  container.replaceChildren();
+
+  const parents = getParentPlants(plant);
+  const children = getChildPlants(plant.id);
+
+  if (parents.length === 0 && children.length === 0) {
+    container.appendChild(
+      createElement('p', 'ui-subtext is-muted', '親株・子株はまだ紐づけられていません（「子株を追加」や「編集」から設定できます）')
+    );
+    return;
+  }
+
+  if (parents.length > 0) {
+    const parentSec = createElement('div', 'space-y-1.5');
+    parentSec.appendChild(createElement('p', 'ui-field-label', parents.length === 2 ? '親株（交配親）' : '親株'));
+    const grid = createElement('div', parents.length === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2');
+    parents.forEach((parentPlant, idx) => {
+      const roleLabel = parents.length === 2 ? (idx === 0 ? '母株' : '父株') : '';
+      const subParts = [parentPlant.location || '未設定'];
+      if (parentPlant.purchaseDate) subParts.push(`お迎え: ${parentPlant.purchaseDate}`);
+      grid.appendChild(createLineagePlantCard(parentPlant, {
+        roleLabel,
+        subInfo: subParts.join(' · ')
+      }));
+    });
+    parentSec.appendChild(grid);
+    container.appendChild(parentSec);
+  }
+
+  if (children.length > 0) {
+    const childSec = createElement('div', 'space-y-1.5');
+    const headingRow = createElement('div', 'flex items-center gap-1.5');
+    headingRow.append(
+      createElement('p', 'ui-field-label', '子株'),
+      createElement('span', 'ui-chip ui-xs is-medium is-neutral tabular-nums', `${children.length}株`)
+    );
+    childSec.appendChild(headingRow);
+    const grid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-2');
+    children.forEach(childPlant => {
+      const otherParents = getParentPlants(childPlant).filter(p => p.id !== plant.id);
+      const subParts = [];
+      if (otherParents.length > 0) {
+        subParts.push(`× ${otherParents.map(p => p.name).join(' / ')}`);
+      }
+      if (childPlant.purchaseDate) subParts.push(childPlant.purchaseDate);
+      if (childPlant.location && childPlant.location !== '未設定') subParts.push(childPlant.location);
+      grid.appendChild(createLineagePlantCard(childPlant, {
+        subInfo: subParts.join(' · ') || '未設定'
+      }));
+    });
+    childSec.appendChild(grid);
+    container.appendChild(childSec);
+  }
 }
 
 function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant)) {
@@ -2648,14 +3178,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   document.getElementById('compareLatestDate').textContent = `${now.date || '日付未設定'}${nowSuffix}`;
   document.getElementById('compareLatestNote').textContent = now.note || now.tagLabel;
 
-  const diffDays = (before.date && now.date) ? calcDaysBetween(before.date, now.date) : null;
-  let spanText = '成長変化の比較';
-  if (diffDays !== null) {
-    if (diffDays > 0) spanText = `${diffDays}日間`;
-    else if (diffDays === 0) spanText = '同日比較';
-    else spanText = `${Math.abs(diffDays)}日前との比較`;
-  }
-  document.getElementById('comparisonSpanBadge').textContent = spanText;
+  document.getElementById('comparisonSpanBadge').textContent = formatCompareSpanText(before.date, now.date);
 }
 
 function updateDetailTimelineCompareBadges(hasComparison) {
@@ -2971,6 +3494,7 @@ function populateDetailModal(plantId) {
     notesBox.classList.add('hidden');
   }
 
+  renderDetailLineage(plant);
   renderDetailCalendar(plant);
 
   const logs = getSortedGrowthLogs(plant);
@@ -5582,7 +6106,7 @@ function readFormCalendarData() {
   return readCalendarEditorData('formCalendarGrid');
 }
 
-function renderFieldSuggestions(containerId, inputId, options) {
+function renderFieldSuggestions(containerId, inputId, options, useSurface = false) {
   const container = document.getElementById(containerId);
   const input = document.getElementById(inputId);
   if (!container || !input) return;
@@ -5592,27 +6116,130 @@ function renderFieldSuggestions(containerId, inputId, options) {
     return;
   }
   container.classList.remove('hidden');
+  const btnClass = useSurface ? 'ui-btn ui-sm ui-surface max-w-full min-w-0' : 'ui-btn ui-sm max-w-full min-w-0';
   options.forEach(val => {
-    const chip = createElement('button', 'ui-btn ui-sm max-w-full min-w-0');
+    const chip = createElement('button', btnClass);
     chip.type = 'button';
     chip.appendChild(createElement('span', 'truncate', val));
     chip.addEventListener('click', () => {
       input.value = val;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       input.focus();
     });
     container.appendChild(chip);
   });
 }
 
+function setFormGeneralDetailsOpen(isOpen) {
+  const details = document.getElementById('formGeneralDetails');
+  if (details) details.open = Boolean(isOpen);
+}
+
+function countFormGeneralFilledFields() {
+  const fieldIds = [
+    'formGrowthType',
+    'formLight',
+    'formWaterInterval',
+    'formWaterMethod',
+    'formHumidity',
+    'formAirflow',
+    'formTemperature',
+    'formSoil',
+    'formNotes'
+  ];
+  let count = 0;
+  fieldIds.forEach(id => {
+    const val = document.getElementById(id)?.value || '';
+    if (val.trim() !== '') count++;
+  });
+  const hasCalendar = Boolean(document.querySelector('#formCalendarGrid button[data-cal-task][data-active="1"]'));
+  if (hasCalendar) count++;
+  return count;
+}
+
+function updateFormGeneralFilledBadge() {
+  const badge = document.getElementById('formGeneralFilledBadge');
+  if (!badge) return;
+  const count = countFormGeneralFilledFields();
+  if (count === 0) {
+    badge.className = 'ui-chip ui-xs is-medium is-neutral tabular-nums';
+    badge.textContent = '未入力';
+  } else {
+    badge.className = 'ui-chip ui-xs is-medium is-sage tabular-nums';
+    badge.textContent = `${count}/10項目`;
+  }
+}
+
+function syncFormParentSelects(changedSelectId = null) {
+  const sel1 = document.getElementById('formParent1');
+  const sel2 = document.getElementById('formParent2');
+  if (!sel1 || !sel2) return;
+
+  if (sel1.value && sel1.value === sel2.value) {
+    if (changedSelectId === 'formParent1') sel2.value = '';
+    else sel1.value = '';
+  }
+
+  const val1 = sel1.value;
+  const val2 = sel2.value;
+  Array.from(sel1.options).forEach(opt => {
+    opt.disabled = Boolean(opt.value && opt.value === val2);
+  });
+  Array.from(sel2.options).forEach(opt => {
+    opt.disabled = Boolean(opt.value && opt.value === val1);
+  });
+}
+
+function renderFormParentSelects(editPlantId = null, selectedParentIds = []) {
+  const sel1 = document.getElementById('formParent1');
+  const sel2 = document.getElementById('formParent2');
+  if (!sel1 || !sel2) return;
+
+  const excludedIds = editPlantId
+    ? new Set([editPlantId, ...getDescendantPlantIds(editPlantId)])
+    : new Set();
+
+  const candidates = appState.plants
+    .filter(p => !excludedIds.has(p.id))
+    .sort((a, b) => {
+      const aEnded = isEndedPlant(a) ? 1 : 0;
+      const bEnded = isEndedPlant(b) ? 1 : 0;
+      if (aEnded !== bEnded) return aEnded - bEnded;
+      return (a.name || '').localeCompare(b.name || '', 'ja');
+    });
+
+  [sel1, sel2].forEach(sel => {
+    sel.replaceChildren();
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = '-- 未設定 --';
+    sel.appendChild(emptyOpt);
+
+    candidates.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = isEndedPlant(p) ? `${p.name}（育成終了）` : p.name;
+      sel.appendChild(opt);
+    });
+  });
+
+  const validCandidateIds = new Set(candidates.map(p => p.id));
+  const [p1 = '', p2 = ''] = (Array.isArray(selectedParentIds) ? selectedParentIds : []).filter(id => validCandidateIds.has(id));
+  sel1.value = p1;
+  sel2.value = p2 && p2 !== p1 ? p2 : '';
+  syncFormParentSelects();
+}
+
 function finalizePlantFormOpen() {
-  renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions());
-  renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions());
-  renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions());
-  renderFieldSuggestions('formGrowthTypeSuggestions', 'formGrowthType', getAllGrowthTypeOptions());
-  renderFieldSuggestions('formHumiditySuggestions', 'formHumidity', getAllHumidityOptions());
-  renderFieldSuggestions('formAirflowSuggestions', 'formAirflow', getAllAirflowOptions());
-  renderFieldSuggestions('formTemperatureSuggestions', 'formTemperature', getAllTemperatureOptions());
+  renderFieldSuggestions('formLocationSuggestions', 'formLocation', getAllLocationOptions(), false);
+  renderFieldSuggestions('formSoilSuggestions', 'formSoil', getAllSoilOptions(), true);
+  renderFieldSuggestions('formLightSuggestions', 'formLight', getAllLightOptions(), true);
+  renderFieldSuggestions('formGrowthTypeSuggestions', 'formGrowthType', getAllGrowthTypeOptions(), true);
+  renderFieldSuggestions('formHumiditySuggestions', 'formHumidity', getAllHumidityOptions(), true);
+  renderFieldSuggestions('formAirflowSuggestions', 'formAirflow', getAllAirflowOptions(), true);
+  renderFieldSuggestions('formTemperatureSuggestions', 'formTemperature', getAllTemperatureOptions(), true);
   renderSvgSelector();
+  updateFormGeneralFilledBadge();
   openNativeDialog('formModal');
 }
 
@@ -5648,6 +6275,7 @@ function openPlantFormModal(editPlantId = null) {
     document.getElementById('formPlantId').value = p.id;
     document.getElementById('formName').value = p.name || '';
     applyTemplateFieldsToForm(p);
+    renderFormParentSelects(p.id, getPlantParentIds(p));
     document.getElementById('formPurchaseDate').value = p.purchaseDate || '';
     document.getElementById('formPrice').value = p.price ?? '';
   } else {
@@ -5660,6 +6288,7 @@ function openPlantFormModal(editPlantId = null) {
     document.getElementById('formMaterialAutoLogWrap')?.classList.add('hidden');
     renderFormMaterialAutoLogGrid([]);
     renderFormCalendarGrid({});
+    renderFormParentSelects(null, []);
     if (appState.selectedLocations.size === 1) {
       const [onlyLoc] = Array.from(appState.selectedLocations);
       if (onlyLoc && onlyLoc !== '未設定') {
@@ -5668,6 +6297,7 @@ function openPlantFormModal(editPlantId = null) {
     }
   }
 
+  setFormGeneralDetailsOpen(false);
   finalizePlantFormOpen();
 }
 
@@ -5685,12 +6315,40 @@ function openDuplicatePlantFormModal(sourcePlantId) {
   const nameInput = document.getElementById('formName');
   nameInput.value = `${src.name} (コピー)`;
   applyTemplateFieldsToForm(src);
+  renderFormParentSelects(null, []);
   if (isEndedPlant(src)) {
     document.getElementById('formStatus').value = 'normal';
   }
   document.getElementById('formPurchaseDate').value = getTodayStr();
   document.getElementById('formPrice').value = '';
 
+  setFormGeneralDetailsOpen(false);
+  finalizePlantFormOpen();
+  nameInput.focus();
+  nameInput.select();
+}
+
+function openAddChildPlantFormModal(parentPlantId) {
+  if (!canEditData()) return;
+  const src = appState.plants.find(x => x.id === parentPlantId);
+  if (!src) return;
+
+  const form = document.getElementById('plantForm');
+  form.reset();
+  clearFormPhoto();
+
+  setPlantFormTitle('plant-plus', `「${src.name}」の子株を追加`);
+  document.getElementById('formPlantId').value = '';
+  const nameInput = document.getElementById('formName');
+  nameInput.value = `${src.name} (子株)`;
+  applyTemplateFieldsToForm(src);
+  renderFormParentSelects(null, [src.id]);
+  document.getElementById('formStatus').value = 'normal';
+  document.getElementById('formPurchaseDate').value = getTodayStr();
+  document.getElementById('formPrice').value = '';
+  document.getElementById('formShop').value = '';
+
+  setFormGeneralDetailsOpen(false);
   finalizePlantFormOpen();
   nameInput.focus();
   nameInput.select();
@@ -5863,6 +6521,11 @@ async function savePlantForm(event) {
       .map(el => el.value)
       .filter(code => Object.prototype.hasOwnProperty.call(MATERIAL_DEFS, code));
     const careCalendar = readFormCalendarData();
+    const parentPlantIds = normalizeParentSelection(
+      document.getElementById('formParent1')?.value,
+      document.getElementById('formParent2')?.value,
+      id || null
+    );
 
     if (id) {
       const plant = appState.plants.find(p => p.id === id);
@@ -5890,6 +6553,7 @@ async function savePlantForm(event) {
         shop,
         notes,
         status,
+        parentPlantIds,
         materialAutoLog,
         careCalendar
       });
@@ -5935,6 +6599,7 @@ async function savePlantForm(event) {
         shop,
         notes,
         status,
+        parentPlantIds,
         materialLogs: {},
         materialAutoLog,
         careCalendar,
@@ -5977,12 +6642,18 @@ function confirmDeletePlant(plantId) {
   if (!canEditData()) return;
   const plant = appState.plants.find(p => p.id === plantId);
   if (!plant) return;
+  const children = getChildPlants(plantId);
+  const childNotice = children.length > 0 ? `（子株 ${children.length}株 の親株設定も解除されます）` : '';
   openConfirmDialog(
     '株データの削除',
-    `「${plant.name}」と、その育成ログ・写真をすべて削除しますか？`,
+    `「${plant.name}」と、その育成ログ・写真をすべて削除しますか？${childNotice}`,
     async () => {
       if (!canEditData()) return;
-      appState.plants = appState.plants.filter(p => p.id !== plantId);
+      appState.plants = appState.plants
+        .filter(p => p.id !== plantId)
+        .map(p => (Array.isArray(p.parentPlantIds) && p.parentPlantIds.includes(plantId)
+          ? { ...p, parentPlantIds: p.parentPlantIds.filter(pid => pid !== plantId) }
+          : p));
       try {
         await saveToDB();
       } catch (err) {
@@ -6002,7 +6673,7 @@ function confirmDeletePlant(plantId) {
 - 9. JSON EXPORT & IMPORT (SIMPLE VALIDATION)
  ********************************************************************/
 function createExportJSON(plants) {
-  const validPlants = validatePlantRecords(plants);
+  const validPlants = validatePlantRecords(plants, { pruneUnknownParents: true });
   return JSON.stringify({
     appName: APP_NAME,
     version: '1.0',
@@ -6063,7 +6734,7 @@ function handleImportFile(event) {
       if (!Array.isArray(parsed) && parsed?.appName != null && parsed.appName !== APP_NAME) {
         throw new Error('VERDUREのバックアップではありません');
       }
-      const importedPlants = validatePlantRecords(Array.isArray(parsed) ? parsed : parsed?.plants);
+      const importedPlants = validatePlantRecords(Array.isArray(parsed) ? parsed : parsed?.plants, { pruneUnknownParents: true });
       openConfirmDialog(
         'データのインポート',
         `JSONファイルから ${importedPlants.length}株 のデータ（写真を含む）をインポートし、現在のデータを上書きしますか？`,
@@ -6101,7 +6772,8 @@ function handleImportFile(event) {
   reader.readAsText(file);
 }
 
-function validatePlantRecords(records) {
+function validatePlantRecords(records, options = {}) {
+  const { pruneUnknownParents = false } = options;
   if (!Array.isArray(records)) {
     throw new Error('植物データが配列形式ではありません');
   }
@@ -6162,12 +6834,13 @@ function validatePlantRecords(records) {
     return { date, fields, materials };
   };
 
-  return records.map((record, i) => {
+  const validated = records.map((record, i) => {
     if (!record || typeof record !== 'object' || Array.isArray(record)) {
       throw new Error(`${i + 1}株目のデータが不正です`);
     }
     const name = readStr(record.name, `${i + 1}株目の植物名`, 200);
     if (!name.trim()) throw new Error(`${i + 1}株目の植物名がありません`);
+    const normalizedId = typeof record.id === 'string' && record.id ? record.id : createId(`p_${i}`);
 
     const logs = record.growthLogs == null ? [] : record.growthLogs;
     if (!Array.isArray(logs)) throw new Error(`${name}の育成ログが配列ではありません`);
@@ -6232,8 +6905,29 @@ function validatePlantRecords(records) {
       });
     }
 
+    const parentPlantIds = (() => {
+      if (record.parentPlantIds == null) return [];
+      if (!Array.isArray(record.parentPlantIds)) {
+        throw new Error(`${name}の親株設定が配列ではありません`);
+      }
+      if (record.parentPlantIds.length > 2) {
+        throw new Error(`${name}の親株は2株まで指定してください`);
+      }
+      const out = [];
+      record.parentPlantIds.forEach((pid, idx) => {
+        if (typeof pid !== 'string' || !pid.trim() || pid.length > 200) {
+          throw new Error(`${name}の親株(${idx + 1}件目)のIDが不正です`);
+        }
+        const trimmedPid = pid.trim();
+        if (trimmedPid !== normalizedId && !out.includes(trimmedPid)) {
+          out.push(trimmedPid);
+        }
+      });
+      return out;
+    })();
+
     return {
-      id: typeof record.id === 'string' && record.id ? record.id : createId(`p_${i}`),
+      id: normalizedId,
       name,
       svgType: typeof record.svgType === 'string' && Object.prototype.hasOwnProperty.call(BOTANICAL_SVGS, record.svgType)
         ? record.svgType
@@ -6302,9 +6996,18 @@ function validatePlantRecords(records) {
         return out;
       })(),
       careUndo: readCareUndo(record.careUndo, name),
+      parentPlantIds,
       growthLogs: validatedGrowthLogs
     };
   });
+
+  if (pruneUnknownParents) {
+    const validIds = new Set(validated.map(p => p.id));
+    validated.forEach(p => {
+      p.parentPlantIds = p.parentPlantIds.filter(pid => validIds.has(pid));
+    });
+  }
+  return validated;
 }
 
 /********************************************************************
@@ -7078,6 +7781,13 @@ function initializeUIEvents() {
       closeDetailModal();
       openDuplicatePlantFormModal(targetId);
     },
+    addChildFromActivePlant: () => {
+      if (!canEditData() || !appState.activeDetailPlantId) return;
+      const targetId = appState.activeDetailPlantId;
+      appState.returnToDetailPlantId = targetId;
+      closeDetailModal();
+      openAddChildPlantFormModal(targetId);
+    },
     editActivePlant: () => {
       if (!appState.activeDetailPlantId) return;
       const targetId = appState.activeDetailPlantId;
@@ -7126,6 +7836,10 @@ function initializeUIEvents() {
       if (btn) switchComparePickerSlot(btn.dataset.slot);
     },
     toggleComparePickerOrder,
+    openCompareExportModal,
+    closeCompareExportModal,
+    downloadCompareImage,
+    shareCompareImage,
     openAddLogFromDetail: () => {
       if (!appState.activeDetailPlantId) return;
       openQuickLogModal(appState.activeDetailPlantId);
@@ -7217,6 +7931,30 @@ function initializeUIEvents() {
   bindDialogBackdropClose('quickStatusModal', closeQuickStatusModal);
   bindDialogBackdropClose('quickLocationModal', closeQuickLocationModal);
   bindDialogBackdropClose('comparePhotoPickerModal', closeComparePicker);
+  bindDialogBackdropClose('compareExportModal', closeCompareExportModal);
+  document.getElementById('compareExportModal')?.addEventListener('close', handleCompareExportClosed);
+  document.getElementById('compareExportIncludeNotes')?.addEventListener('change', (e) => {
+    appState.compareExportIncludeNotes = Boolean(e.target.checked);
+    renderCompareExportPreview();
+  });
+  document.getElementById('formParent1')?.addEventListener('change', () => syncFormParentSelects('formParent1'));
+  document.getElementById('formParent2')?.addEventListener('change', () => syncFormParentSelects('formParent2'));
+  const formGeneralDetails = document.getElementById('formGeneralDetails');
+  if (formGeneralDetails) {
+    formGeneralDetails.addEventListener('input', updateFormGeneralFilledBadge);
+    formGeneralDetails.addEventListener('change', updateFormGeneralFilledBadge);
+    formGeneralDetails.addEventListener('click', (e) => {
+      if (e.target instanceof Element && e.target.closest('button[data-cal-task]')) {
+        updateFormGeneralFilledBadge();
+      }
+    });
+  }
+  document.getElementById('plantForm')?.addEventListener('invalid', (e) => {
+    const details = document.getElementById('formGeneralDetails');
+    if (details && e.target instanceof Node && details.contains(e.target)) {
+      details.open = true;
+    }
+  }, true);
   document.getElementById('quickLocationCustomInput')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
