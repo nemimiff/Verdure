@@ -2638,6 +2638,15 @@ function loadImageElement(src) {
   });
 }
 
+function loadSvgImageElement(svgMarkup, pixelSize) {
+  if (!svgMarkup) return Promise.resolve(null);
+  const sizedSvg = svgMarkup.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+    const cleaned = attrs.replace(/\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+    return `<svg${cleaned} width="${pixelSize}" height="${pixelSize}">`;
+  });
+  return loadImageElement(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(sizedSvg)}`);
+}
+
 function drawRoundedRectPath(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
   ctx.beginPath();
@@ -2714,9 +2723,12 @@ async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
-  const [beforeImg, nowImg] = await Promise.all([
+  const plantSvgInfo = BOTANICAL_SVGS[plant?.svgType] || BOTANICAL_SVGS.agave;
+  const [beforeImg, nowImg, plantIconImg, faviconImg] = await Promise.all([
     loadImageElement(before.src),
-    loadImageElement(now.src)
+    loadImageElement(now.src),
+    loadSvgImageElement(plantSvgInfo.svg, 96).catch(() => null),
+    loadSvgImageElement(typeof FAVICON_SVG === 'string' ? FAVICON_SVG : '', 64).catch(() => null)
   ]);
 
   const width = 1200;
@@ -2762,11 +2774,20 @@ async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
   ctx.textBaseline = 'middle';
   ctx.fillText(spanText, pillX + pillPadX, pillY + pillHeight / 2 + 1);
 
+  const headerCenterY = pillY + pillHeight / 2;
+  let titleX = padX;
+  if (plantIconImg) {
+    const iconSize = 40;
+    const iconGap = 12;
+    ctx.drawImage(plantIconImg, padX, headerCenterY - iconSize / 2, iconSize, iconSize);
+    titleX += iconSize + iconGap;
+  }
+
   ctx.font = `700 32px ${fontFamily}`;
   ctx.fillStyle = colorCharcoal;
   ctx.textBaseline = 'middle';
-  const titleMaxWidth = pillX - padX - 24;
-  ctx.fillText(truncateCanvasText(ctx, plant.name, titleMaxWidth), padX, pillY + pillHeight / 2 + 1);
+  const titleMaxWidth = pillX - titleX - 24;
+  ctx.fillText(truncateCanvasText(ctx, plant.name, titleMaxWidth), titleX, headerCenterY + 1);
 
   // 比較カード（BEFORE / NOW）
   const gap = 24;
@@ -2868,8 +2889,18 @@ async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
   ctx.textBaseline = 'middle';
   const brandText = 'VERDURE';
   const brandW = ctx.measureText(brandText).width;
-  ctx.fillText(brandText, width - padX - brandW, footerY);
+  const brandX = width - padX - brandW;
+  ctx.fillText(brandText, brandX, footerY);
   ctx.restore();
+
+  if (faviconImg) {
+    const favSize = 22;
+    const favGap = 7;
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(faviconImg, brandX - favGap - favSize, footerY - favSize / 2, favSize, favSize);
+    ctx.restore();
+  }
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
