@@ -16,6 +16,13 @@ const BRAND_LOGO_SVG = `<svg viewBox="0 0 112 25" fill="none" class="h-full w-au
   <path d="M109.5 9.5 H101.5 V22.5 H109.5 M101.5 16 H108" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+const FAVICON_SVG = `<svg viewBox="9 9 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M32 42V18.5" stroke="#3A5A40" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M32 10C22.5 10 15.5 15.5 14 23L22 24.5L14.5 28C14.8 31.5 16 34 17.5 35.7L24 33L19.5 38.3C23 40.3 28 40.5 32 39.5C36 40.5 41 40.3 44.5 38.3L40 33L46.5 35.7C48 34 49.2 31.5 49.5 28L42 24.5L50 23C48.5 15.5 41.5 10 32 10Z" fill="#A3C4A8" fill-opacity="0.65" stroke="#3A5A40" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 23.5L25.5 20M32 30L38.5 27" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M21 42H43L40.4 52.6A1.8 1.8 0 0 1 38.65 54H25.35A1.8 1.8 0 0 1 23.6 52.6L21 42Z" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>`;
+
 const ICON_PATHS = {
   'sprout': '<path class="ui-icon-fill" stroke="none" d="M14 9V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4Z"/><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path class="ui-icon-fill" d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
   'plant-plus': '<path class="ui-icon-fill" stroke="none" d="M12 9V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4Z"/><path d="M12 10V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path class="ui-icon-fill" d="M3 9a5 5 0 0 1 7.5 4A5 5 0 0 1 3 9Z"/><path d="M18 15v6"/><path d="M15 18h6"/>',
