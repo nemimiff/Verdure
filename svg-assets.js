@@ -54,7 +54,9 @@ const ICON_PATHS = {
   'clock': '<circle class="ui-icon-fill" cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   'archive': '<rect class="ui-icon-fill" width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
   'shopping-bag': '<path class="ui-icon-fill" stroke="none" d="M3 6h18v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
-  'heart-pulse': '<path class="ui-icon-fill" d="M12 20.6S2.5 14.5 2.5 8.35a5 5 0 0 1 9.5-2.15 5 5 0 0 1 9.5 2.15C21.5 14.5 12 20.6 12 20.6Z"/><path d="M6.2 11.8h2.6l1.5-3 2.4 5.6 1.5-2.6h3.6"/>'
+  'heart-pulse': '<path class="ui-icon-fill" d="M12 20.6S2.5 14.5 2.5 8.35a5 5 0 0 1 9.5-2.15 5 5 0 0 1 9.5 2.15C21.5 14.5 12 20.6 12 20.6Z"/><path d="M6.2 11.8h2.6l1.5-3 2.4 5.6 1.5-2.6h3.6"/>',
+  'share-2': '<circle class="ui-icon-fill" cx="18" cy="5" r="3"/><circle class="ui-icon-fill" cx="6" cy="12" r="3"/><circle class="ui-icon-fill" cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+  'git-branch': '<line x1="6" y1="3" x2="6" y2="15"/><circle class="ui-icon-fill" cx="18" cy="6" r="3"/><circle class="ui-icon-fill" cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'
 };
 
 const BOTANICAL_SVGS = {
@@ -389,5 +391,11 @@ const SPEC_ICON_SVGS = {
   status: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <path d="M20 32.4S7.5 24.3 7.5 14.7a7 7 0 0 1 12.5-4.3A7 7 0 0 1 32.5 14.7C32.5 24.3 20 32.4 20 32.4Z" fill="#D97757" fill-opacity="0.22" stroke="#2F3E46" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M12.5 18.4h3.5l2-4.5 3.2 8 2-3.5h4.3" stroke="#3A5A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  lineage: `<svg viewBox="4 4 32 32" fill="none" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 15.7v4.5M20 20.2c0 2.5-7 1.5-7 5.3M20 20.2c0 2.5 7 1.5 7 5.3" stroke="#3A5A40" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="20" cy="11.5" r="4.2" fill="#588157" fill-opacity="0.28" stroke="#3A5A40" stroke-width="1.4"/>
+    <circle cx="13" cy="28.2" r="3.2" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.35"/>
+    <circle cx="27" cy="28.2" r="3.2" fill="#E3EAE5" stroke="#2F3E46" stroke-width="1.35"/>
   </svg>`
 };
