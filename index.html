@@ -1284,6 +1284,31 @@
     .ui-card-btn:active {
       transform: scale(0.985);
     }
+    .ui-card-btn.is-photo-tile {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--color-canvas);
+      border: 2px solid transparent;
+    }
+    .ui-card-btn.is-photo-tile:hover {
+      border-color: var(--color-sage-500);
+    }
+    .ui-card-btn.is-photo-tile.is-selected-before {
+      border-color: var(--color-charcoal);
+    }
+    .ui-card-btn.is-photo-tile.is-selected-now {
+      border-color: var(--color-sage-600);
+    }
+    .ui-card-btn.is-photo-tile > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1578,26 +1603,26 @@
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareFirstImg" alt="比較元の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-ss is-dark absolute top-2 left-2">BEFORE</span>
-                </div>
-                <div class="ui-select-wrap ui-sm mb-1">
-                  <select id="compareBeforeSelect" class="ui-field" aria-label="比較元(BEFORE)の写真を選択"></select>
-                  <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
+                  <span class="ui-chip ui-ss is-dark absolute top-2 left-2 pointer-events-none">BEFORE</span>
                 </div>
                 <p id="compareFirstDate" class="ui-subtext is-strong tabular-nums"></p>
                 <p id="compareFirstNote" class="ui-subtext truncate"></p>
+                <button type="button" id="compareBeforePickBtn" data-action="openComparePicker" data-slot="before" class="ui-btn ui-sm ui-canvas w-full mt-1.5" aria-label="BEFOREの写真を変更">
+                  <span data-icon="images"></span>
+                  <span>写真を変更</span>
+                </button>
               </div>
               <div class="bg-surface p-2 rounded-xl">
                 <div class="aspect-square rounded-lg overflow-hidden bg-canvas mb-1.5 relative">
                   <img id="compareLatestImg" alt="比較先の記録写真" class="w-full h-full object-cover cursor-zoom-in" data-action="viewImageFullscreen" />
-                  <span class="ui-chip ui-ss is-solid-sage absolute top-2 left-2">NOW</span>
-                </div>
-                <div class="ui-select-wrap ui-sm mb-1">
-                  <select id="compareNowSelect" class="ui-field" aria-label="比較先(NOW)の写真を選択"></select>
-                  <span data-icon="chevron-down" data-icon-class="ui-select-chevron"></span>
+                  <span class="ui-chip ui-ss is-solid-sage absolute top-2 left-2 pointer-events-none">NOW</span>
                 </div>
                 <p id="compareLatestDate" class="ui-subtext is-strong tabular-nums"></p>
                 <p id="compareLatestNote" class="ui-subtext truncate"></p>
+                <button type="button" id="compareNowPickBtn" data-action="openComparePicker" data-slot="now" class="ui-btn ui-sm ui-canvas w-full mt-1.5" aria-label="NOWの写真を変更">
+                  <span data-icon="images"></span>
+                  <span>写真を変更</span>
+                </button>
               </div>
             </div>
           </div>
@@ -2287,6 +2312,37 @@
     </div>
   </dialog>
 
+  <!-- ================= MODAL 10: COMPARE PHOTO PICKER ================= -->
+  <dialog id="comparePhotoPickerModal" aria-labelledby="comparePhotoPickerTitle" class="ui-dialog max-w-xl">
+    <div class="ui-modal-panel w-full modal-box-responsive flex flex-col">
+      <div class="ui-modal-header flex items-center justify-between gap-2">
+        <h2 id="comparePhotoPickerTitle" class="ui-page-heading">
+          <span data-icon="images"></span>
+          <span>比較写真を選択</span>
+          <span id="comparePickerCount" class="ui-heading-sub tabular-nums"></span>
+        </h2>
+        <button type="button" data-action="closeComparePicker" class="ui-modal-close" title="閉じる" aria-label="閉じる">
+          <span data-icon="x" data-icon-class="ui-svg-lg"></span>
+        </button>
+      </div>
+      <div class="ui-modal-tabs justify-between">
+        <div role="tablist" aria-label="設定先の切り替え" class="flex items-center gap-1.5">
+          <button type="button" id="comparePickerTabBefore" role="tab" aria-selected="true" data-action="switchComparePickerSlot" data-slot="before" class="ui-tab-btn">
+            <span>BEFORE</span>
+          </button>
+          <button type="button" id="comparePickerTabNow" role="tab" aria-selected="false" data-action="switchComparePickerSlot" data-slot="now" class="ui-tab-btn">
+            <span>NOW</span>
+          </button>
+        </div>
+        <button type="button" id="comparePickerOrderBtn" data-action="toggleComparePickerOrder" class="ui-btn ui-sm ui-ghost shrink-0" title="並び順を切り替え">
+          <span data-icon="arrow-up-down"></span>
+          <span id="comparePickerOrderLabel">古い順</span>
+        </button>
+      </div>
+      <div id="comparePhotoPickerBody" class="ui-modal-body space-y-4"></div>
+    </div>
+  </dialog>
+
   <!-- ================= CUSTOM CONFIRM / MESSAGE DIALOG ================= -->
   <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="ui-dialog max-w-sm">
     <div class="ui-modal-panel w-full flex flex-col">
@@ -2339,10 +2395,16 @@
     <!-- Bottom Caption & Compact Zoom Pill -->
     <div class="absolute bottom-0 inset-x-0 px-4 pb-4 pt-6 flex flex-col items-center gap-2.5 z-20 pointer-events-none">
       <div id="imageViewerCaption" tabindex="0" class="hidden ui-viewer-caption pointer-events-auto"></div>
-      <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill pointer-events-auto whitespace-nowrap">
-        <button type="button" data-action="zoomOutImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="縮小" aria-label="縮小">−</button>
-        <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="ui-btn ui-md ui-ghost is-pill is-compact-label tabular-nums min-w-12" title="100%にリセット">100%</button>
-        <button type="button" data-action="zoomInImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="拡大" aria-label="拡大">＋</button>
+      <div class="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+        <div id="imageViewerCompareActions" class="hidden inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill whitespace-nowrap">
+          <button type="button" id="imageViewerSetBeforeBtn" data-action="setViewerCompareBefore" class="ui-btn ui-md ui-ghost is-pill is-compact-label" aria-pressed="false">BEFOREに設定</button>
+          <button type="button" id="imageViewerSetNowBtn" data-action="setViewerCompareNow" class="ui-btn ui-md ui-ghost is-pill is-compact-label" aria-pressed="false">NOWに設定</button>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-surface/90 backdrop-blur-md rounded-full px-1.5 py-1 text-charcoal text-xs ui-float-pill whitespace-nowrap">
+          <button type="button" data-action="zoomOutImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="縮小" aria-label="縮小">−</button>
+          <button type="button" id="imageZoomLevel" data-action="resetImageZoom" class="ui-btn ui-md ui-ghost is-pill is-compact-label tabular-nums min-w-12" title="100%にリセット">100%</button>
+          <button type="button" data-action="zoomInImage" class="ui-btn ui-md ui-ghost is-icon is-pill" title="拡大" aria-label="拡大">＋</button>
+        </div>
       </div>
     </div>
   </dialog>

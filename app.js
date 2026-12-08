@@ -87,6 +87,10 @@ const appState = {
   selectedSort: 'water_priority',
   compareBeforeIdx: 0,
   compareNowIdx: 0,
+  compareBeforeKey: null,
+  compareNowKey: null,
+  comparePickerSlot: 'before',
+  comparePickerOrder: 'asc',
   timelineOnlyPhotos: false,
   timelineSelectedTag: '',
   timelineLimit: TIMELINE_PAGE_SIZE,
@@ -2326,6 +2330,7 @@ function openDetailModal(plantId, initialTab = 'log') {
   appState.activeDetailPlantId = plantId;
   appState.detailLogFilterTag = '';
   appState.detailLogOnlyPhotos = false;
+  resetCompareSelection();
   switchDetailTab(initialTab);
   populateDetailModal(plantId);
   openNativeDialog('detailModal');
@@ -2496,7 +2501,7 @@ function submitCustomQuickLocation() {
 
 function closeDetailModal() {
   appState.activeDetailPlantId = null;
-  appState.compareGalleryItems = [];
+  resetCompareSelection();
   closeNativeDialog('detailModal');
 }
 
@@ -2593,6 +2598,19 @@ function getPlantPhotoGallery(plant) {
   return items;
 }
 
+function getComparePhotoKey(item) {
+  return item ? `${item.logId}:${item.photoIdx}` : null;
+}
+
+function resetCompareSelection() {
+  appState.compareBeforeIdx = 0;
+  appState.compareNowIdx = 0;
+  appState.compareBeforeKey = null;
+  appState.compareNowKey = null;
+  appState.compareGalleryItems = [];
+  closeComparePicker();
+}
+
 function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant)) {
   if (!plant || galleryItems.length < 2) {
     appState.compareGalleryItems = [];
@@ -2604,6 +2622,8 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   const now = galleryItems[nowIdx];
   const beforeCaption = `BEFORE ${before.caption}`.trim();
   const nowCaption = `NOW ${now.caption}`.trim();
+  const beforeSuffix = before.photoCount > 1 ? ` (${before.photoIdx + 1}/${before.photoCount})` : '';
+  const nowSuffix = now.photoCount > 1 ? ` (${now.photoIdx + 1}/${now.photoCount})` : '';
 
   appState.compareGalleryItems = [
     { ...before, prefix: 'BEFORE', caption: beforeCaption },
@@ -2616,7 +2636,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   firstImg.dataset.plantId = plant.id;
   firstImg.dataset.galleryScope = 'compare';
   firstImg.dataset.photoIndex = '0';
-  document.getElementById('compareFirstDate').textContent = before.date || '日付未設定';
+  document.getElementById('compareFirstDate').textContent = `${before.date || '日付未設定'}${beforeSuffix}`;
   document.getElementById('compareFirstNote').textContent = before.note || before.tagLabel;
 
   const latestImg = document.getElementById('compareLatestImg');
@@ -2625,7 +2645,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   latestImg.dataset.plantId = plant.id;
   latestImg.dataset.galleryScope = 'compare';
   latestImg.dataset.photoIndex = '1';
-  document.getElementById('compareLatestDate').textContent = now.date || '日付未設定';
+  document.getElementById('compareLatestDate').textContent = `${now.date || '日付未設定'}${nowSuffix}`;
   document.getElementById('compareLatestNote').textContent = now.note || now.tagLabel;
 
   const diffDays = (before.date && now.date) ? calcDaysBetween(before.date, now.date) : null;
@@ -2636,6 +2656,194 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
     else spanText = `${Math.abs(diffDays)}日前との比較`;
   }
   document.getElementById('comparisonSpanBadge').textContent = spanText;
+}
+
+function updateDetailTimelineCompareBadges(hasComparison) {
+  const grid = document.getElementById('growthTimelineGrid');
+  if (!grid) return;
+  grid.querySelectorAll('[data-compare-badge-wrap]').forEach(wrap => {
+    wrap.replaceChildren();
+    if (!hasComparison) return;
+    const idx = Number(wrap.dataset.compareBadgeWrap);
+    if (idx === appState.compareBeforeIdx) {
+      wrap.appendChild(createElement('span', 'ui-chip ui-ss is-dark', 'BEFORE'));
+    }
+    if (idx === appState.compareNowIdx) {
+      wrap.appendChild(createElement('span', 'ui-chip ui-ss is-solid-sage', 'NOW'));
+    }
+  });
+}
+
+function selectComparePhoto(slot, galleryIdx, options = {}) {
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant) return;
+  const galleryItems = getPlantPhotoGallery(plant);
+  if (galleryItems.length < 2) return;
+  if (!Number.isInteger(galleryIdx) || galleryIdx < 0 || galleryIdx >= galleryItems.length) return;
+
+  const targetSlot = slot === 'now' ? 'now' : 'before';
+  const selectedKey = getComparePhotoKey(galleryItems[galleryIdx]);
+  const prevIdx = targetSlot === 'now' ? appState.compareNowIdx : appState.compareBeforeIdx;
+
+  if (targetSlot === 'now') {
+    appState.compareNowIdx = galleryIdx;
+    appState.compareNowKey = selectedKey;
+  } else {
+    appState.compareBeforeIdx = galleryIdx;
+    appState.compareBeforeKey = selectedKey;
+  }
+
+  renderGrowthComparison(plant, galleryItems);
+  updateDetailTimelineCompareBadges(true);
+
+  if (options.closePicker !== false) {
+    closeComparePicker();
+  }
+
+  if (prevIdx === galleryIdx) {
+    showToast(targetSlot === 'now' ? 'すでにNOWに設定されています' : 'すでにBEFOREに設定されています');
+  } else {
+    showToast(targetSlot === 'now' ? 'NOWの写真を変更しました' : 'BEFOREの写真を変更しました');
+  }
+}
+
+function renderComparePhotoPicker() {
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  const body = document.getElementById('comparePhotoPickerBody');
+  if (!plant || !body) return;
+
+  const logs = getSortedGrowthLogs(plant);
+  const logStartIndexMap = new Map();
+  const photoLogs = [];
+  let runningIdx = 0;
+  logs.forEach(entry => {
+    const photos = getLogPhotos(entry);
+    if (photos.length > 0) {
+      logStartIndexMap.set(entry.id, runningIdx);
+      runningIdx += photos.length;
+      photoLogs.push(entry);
+    }
+  });
+
+  if (runningIdx < 2) {
+    closeComparePicker();
+    return;
+  }
+
+  const countEl = document.getElementById('comparePickerCount');
+  if (countEl) countEl.textContent = `（全${runningIdx}枚）`;
+
+  const isNowSlot = appState.comparePickerSlot === 'now';
+  document.getElementById('comparePickerTabBefore')?.setAttribute('aria-selected', String(!isNowSlot));
+  document.getElementById('comparePickerTabNow')?.setAttribute('aria-selected', String(isNowSlot));
+
+  const orderLabelEl = document.getElementById('comparePickerOrderLabel');
+  if (orderLabelEl) {
+    orderLabelEl.textContent = appState.comparePickerOrder === 'asc' ? '古い順' : '新しい順';
+  }
+
+  const orderedLogs = appState.comparePickerOrder === 'desc' ? [...photoLogs].reverse() : photoLogs;
+  body.replaceChildren();
+
+  orderedLogs.forEach(entry => {
+    const photos = getLogPhotos(entry);
+    const baseIdx = logStartIndexMap.get(entry.id) ?? 0;
+    const tagKey = LOG_TAGS[entry.tag] ? entry.tag : 'growth';
+    const tagInfo = LOG_TAGS[tagKey];
+
+    const groupEl = createElement('section', 'space-y-1.5');
+    const headerRow = createElement('div', 'flex items-center justify-between gap-2');
+    const metaLeft = createElement('div', 'flex items-center gap-1.5 min-w-0');
+    metaLeft.appendChild(createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', entry.date || '日付未設定'));
+
+    const tagBadge = createElement('span', `ui-chip ui-xs is-medium ${tagInfo.badgeClass}`);
+    const tagIconWrap = createElement('span', 'ui-illust');
+    appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
+    tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
+    metaLeft.appendChild(tagBadge);
+
+    headerRow.appendChild(metaLeft);
+    if (photos.length > 1) {
+      headerRow.appendChild(createElement('span', 'ui-subtext is-muted tabular-nums shrink-0', `${photos.length}枚`));
+    }
+    groupEl.appendChild(headerRow);
+
+    if (entry.note) {
+      groupEl.appendChild(createElement('p', 'ui-subtext is-body truncate', entry.note));
+    }
+
+    const gridEl = createElement('div', 'grid grid-cols-3 sm:grid-cols-4 gap-2');
+    photos.forEach((src, photoIdx) => {
+      const galleryIdx = baseIdx + photoIdx;
+      const isBefore = galleryIdx === appState.compareBeforeIdx;
+      const isNow = galleryIdx === appState.compareNowIdx;
+      let selectedClass = '';
+      if (isBefore && isNow) {
+        selectedClass = isNowSlot ? ' is-selected-now' : ' is-selected-before';
+      } else if (isBefore) {
+        selectedClass = ' is-selected-before';
+      } else if (isNow) {
+        selectedClass = ' is-selected-now';
+      }
+
+      const tileBtn = createElement('button', `ui-card-btn is-photo-tile${selectedClass}`);
+      tileBtn.type = 'button';
+      const suffixText = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
+      tileBtn.setAttribute('aria-label', `${entry.date || '日付未設定'}${suffixText} ${tagInfo.label} を${isNowSlot ? 'NOW' : 'BEFORE'}に選択`);
+
+      const img = createElement('img', '');
+      img.src = src;
+      img.alt = `${plant.name} ${entry.date || ''}${suffixText}`.trim();
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      tileBtn.appendChild(img);
+
+      if (isBefore || isNow) {
+        const badgeWrap = createElement('div', 'absolute top-1.5 left-1.5 flex flex-wrap gap-1 pointer-events-none');
+        if (isBefore) badgeWrap.appendChild(createElement('span', 'ui-chip ui-ss is-dark', 'BEFORE'));
+        if (isNow) badgeWrap.appendChild(createElement('span', 'ui-chip ui-ss is-solid-sage', 'NOW'));
+        tileBtn.appendChild(badgeWrap);
+      }
+
+      tileBtn.addEventListener('click', () => {
+        selectComparePhoto(appState.comparePickerSlot, galleryIdx);
+      });
+      gridEl.appendChild(tileBtn);
+    });
+
+    groupEl.appendChild(gridEl);
+    body.appendChild(groupEl);
+  });
+}
+
+function openComparePicker(slot = 'before') {
+  const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
+  if (!plant || getPlantPhotoGallery(plant).length < 2) return;
+  appState.comparePickerSlot = slot === 'now' ? 'now' : 'before';
+  appState.comparePickerOrder = appState.comparePickerSlot === 'before' ? 'asc' : 'desc';
+  renderComparePhotoPicker();
+  openNativeDialog('comparePhotoPickerModal');
+}
+
+function closeComparePicker() {
+  closeNativeDialog('comparePhotoPickerModal');
+}
+
+function switchComparePickerSlot(slot) {
+  const nextSlot = slot === 'now' ? 'now' : 'before';
+  if (appState.comparePickerSlot === nextSlot) return;
+  appState.comparePickerSlot = nextSlot;
+  appState.comparePickerOrder = nextSlot === 'before' ? 'asc' : 'desc';
+  renderComparePhotoPicker();
+  const body = document.getElementById('comparePhotoPickerBody');
+  if (body) body.scrollTop = 0;
+}
+
+function toggleComparePickerOrder() {
+  appState.comparePickerOrder = appState.comparePickerOrder === 'asc' ? 'desc' : 'asc';
+  renderComparePhotoPicker();
+  const body = document.getElementById('comparePhotoPickerBody');
+  if (body) body.scrollTop = 0;
 }
 
 function renderDetailLogFilterBar(plant, logs) {
@@ -2788,28 +2996,25 @@ function populateDetailModal(plantId) {
     if (defaultNowIdx === defaultBeforeIdx) {
       defaultNowIdx = galleryItems.length - 1;
     }
-    appState.compareBeforeIdx = defaultBeforeIdx;
-    appState.compareNowIdx = defaultNowIdx;
 
-    const beforeSelect = document.getElementById('compareBeforeSelect');
-    const nowSelect = document.getElementById('compareNowSelect');
-    [beforeSelect, nowSelect].forEach(sel => {
-      if (!sel) return;
-      sel.replaceChildren();
-      galleryItems.forEach((item, idx) => {
-        const suffix = item.photoCount > 1 ? ` (${item.photoIdx + 1}/${item.photoCount})` : '';
-        const noteSnippet = item.note ? ` ${item.note.slice(0, 12)}` : '';
-        const opt = createElement('option', '', `${item.date || '日付未設定'}${suffix}・${item.tagLabel}${noteSnippet}`);
-        opt.value = String(idx);
-        sel.appendChild(opt);
-      });
-    });
-    if (beforeSelect) beforeSelect.value = String(defaultBeforeIdx);
-    if (nowSelect) nowSelect.value = String(defaultNowIdx);
+    const savedBeforeIdx = appState.compareBeforeKey
+      ? galleryItems.findIndex(item => getComparePhotoKey(item) === appState.compareBeforeKey)
+      : -1;
+    const savedNowIdx = appState.compareNowKey
+      ? galleryItems.findIndex(item => getComparePhotoKey(item) === appState.compareNowKey)
+      : -1;
+
+    const beforeIdx = savedBeforeIdx >= 0 ? savedBeforeIdx : defaultBeforeIdx;
+    const nowIdx = savedNowIdx >= 0 ? savedNowIdx : defaultNowIdx;
+
+    appState.compareBeforeIdx = beforeIdx;
+    appState.compareNowIdx = nowIdx;
+    appState.compareBeforeKey = getComparePhotoKey(galleryItems[beforeIdx]);
+    appState.compareNowKey = getComparePhotoKey(galleryItems[nowIdx]);
 
     renderGrowthComparison(plant, galleryItems);
   } else {
-    appState.compareGalleryItems = [];
+    resetCompareSelection();
     compSec.classList.add('hidden');
   }
 
@@ -2924,18 +3129,24 @@ function populateDetailModal(plantId) {
       const thumbSize = photos.length === 1 ? 'w-28 h-28 sm:w-32 sm:h-32' : 'w-20 h-20 sm:w-24 sm:h-24';
       const basePhotoIdx = logStartIndexMap.get(entry.id) ?? 0;
       photos.forEach((src, photoIdx) => {
-        const image = createElement('img', `${thumbSize} rounded-xl object-cover cursor-zoom-in`);
+        const galleryIdx = basePhotoIdx + photoIdx;
+        const thumbBox = createElement('div', `relative inline-block ${thumbSize} shrink-0`);
+        const image = createElement('img', 'w-full h-full rounded-xl object-cover cursor-zoom-in');
         image.src = src;
         image.alt = `${plant.name} 育成ログ写真`;
         image.loading = 'lazy';
         image.decoding = 'async';
         image.dataset.action = 'viewImageFullscreen';
+        image.dataset.galleryScope = 'detail';
         image.dataset.plantId = plant.id;
-        image.dataset.photoIndex = String(basePhotoIdx + photoIdx);
+        image.dataset.photoIndex = String(galleryIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
         image.dataset.tagKey = tagKey;
         image.dataset.caption = `${entry.date || ''}${suffix} ${entry.note || ''}`.trim();
-        imgWrap.appendChild(image);
+        const badgeWrap = createElement('div', 'absolute top-1.5 left-1.5 flex flex-wrap gap-1 pointer-events-none');
+        badgeWrap.dataset.compareBadgeWrap = String(galleryIdx);
+        thumbBox.append(image, badgeWrap);
+        imgWrap.appendChild(thumbBox);
       });
       contentCol.appendChild(imgWrap);
     }
@@ -2943,6 +3154,7 @@ function populateDetailModal(plantId) {
     row.append(dateCol, axisCol, contentCol);
     timelineGrid.appendChild(row);
   });
+  updateDetailTimelineCompareBadges(galleryItems.length >= 2);
 }
 
 function renderPhotoPreviewList(listEl, photos, onRemove) {
@@ -6122,7 +6334,10 @@ const imageViewerState = {
   displayedChromeIndex: -1,
   isSliding: false,
   pendingSlideDelta: 0,
-  slideTimer: null
+  slideTimer: null,
+  plantId: null,
+  galleryScope: '',
+  canSetCompare: false
 };
 
 function prefersReducedMotion() {
@@ -6217,6 +6432,56 @@ function updateViewerChrome(idx, force = false) {
   }
   prevBtn?.classList.toggle('hidden', total <= 1 || idx <= 0);
   nextBtn?.classList.toggle('hidden', total <= 1 || idx >= total - 1);
+  updateViewerCompareButtons(idx);
+}
+
+function updateViewerCompareButtons(idx) {
+  const actionsEl = document.getElementById('imageViewerCompareActions');
+  const beforeBtn = document.getElementById('imageViewerSetBeforeBtn');
+  const nowBtn = document.getElementById('imageViewerSetNowBtn');
+  if (!actionsEl || !beforeBtn || !nowBtn) return;
+
+  if (!imageViewerState.canSetCompare) {
+    actionsEl.classList.add('hidden');
+    return;
+  }
+
+  actionsEl.classList.remove('hidden');
+  const isBefore = idx === appState.compareBeforeIdx;
+  const isNow = idx === appState.compareNowIdx;
+
+  beforeBtn.className = isBefore
+    ? 'ui-btn ui-md ui-selected is-pill is-compact-label'
+    : 'ui-btn ui-md ui-ghost is-pill is-compact-label';
+  beforeBtn.setAttribute('aria-pressed', String(isBefore));
+  beforeBtn.replaceChildren();
+  if (isBefore) {
+    beforeBtn.append(createLucideIcon('check'), createElement('span', '', 'BEFORE設定中'));
+  } else {
+    beforeBtn.textContent = 'BEFOREに設定';
+  }
+
+  nowBtn.className = isNow
+    ? 'ui-btn ui-md ui-selected is-pill is-compact-label'
+    : 'ui-btn ui-md ui-ghost is-pill is-compact-label';
+  nowBtn.setAttribute('aria-pressed', String(isNow));
+  nowBtn.replaceChildren();
+  if (isNow) {
+    nowBtn.append(createLucideIcon('check'), createElement('span', '', 'NOW設定中'));
+  } else {
+    nowBtn.textContent = 'NOWに設定';
+  }
+}
+
+function setViewerComparePhoto(slot) {
+  if (imageViewerState.isSliding) {
+    finishViewerSlide();
+  }
+  if (!imageViewerState.canSetCompare) return;
+  const idx = imageViewerState.currentIndex;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= imageViewerState.items.length) return;
+  selectComparePhoto(slot, idx, { closePicker: false });
+  updateViewerCompareButtons(idx);
 }
 
 function animateViewerTrackTo(targetX, pendingDelta) {
@@ -6351,7 +6616,7 @@ function stepViewerImage(delta) {
 }
 
 function viewImageFullscreen(event) {
-  const target = event?.target;
+  const target = event?.target?.closest?.('[data-action="viewImageFullscreen"]') || event?.target;
   const imgSrc = target?.src;
   if (!imgSrc) return;
 
@@ -6359,16 +6624,27 @@ function viewImageFullscreen(event) {
   imageViewerState.isSliding = false;
   imageViewerState.pendingSlideDelta = 0;
 
+  const galleryScope = target.dataset?.galleryScope || '';
+  const plantId = target.dataset?.plantId || null;
+
   let gallery = [];
-  if (target.dataset?.galleryScope === 'timeline' && appState.timelineGalleryItems.length > 0) {
+  if (galleryScope === 'timeline' && appState.timelineGalleryItems.length > 0) {
     gallery = appState.timelineGalleryItems;
-  } else if (target.dataset?.galleryScope === 'compare' && appState.compareGalleryItems.length > 0) {
+  } else if (galleryScope === 'compare' && appState.compareGalleryItems.length > 0) {
     gallery = appState.compareGalleryItems;
   } else {
-    const plantId = target.dataset?.plantId;
     const plant = plantId ? appState.plants.find(p => p.id === plantId) : null;
     gallery = plant ? getPlantPhotoGallery(plant) : [];
   }
+
+  imageViewerState.galleryScope = galleryScope;
+  imageViewerState.plantId = plantId;
+  imageViewerState.canSetCompare = Boolean(
+    galleryScope === 'detail' &&
+    plantId &&
+    plantId === appState.activeDetailPlantId &&
+    gallery.length >= 2
+  );
 
   if (gallery.length > 0) {
     const requestedIdx = Number(target.dataset?.photoIndex);
@@ -6394,6 +6670,10 @@ function resetImageViewerState() {
   imageViewerState.swipeLocked = null;
   imageViewerState.swipeOffsetX = 0;
   imageViewerState.displayedChromeIndex = -1;
+  imageViewerState.plantId = null;
+  imageViewerState.galleryScope = '';
+  imageViewerState.canSetCompare = false;
+  document.getElementById('imageViewerCompareActions')?.classList.add('hidden');
   applyTrackOffset(0, false);
   document.getElementById('imageViewerImg')?.removeAttribute('src');
   const prevImg = document.getElementById('imageViewerPrevImg');
@@ -6836,6 +7116,16 @@ function initializeUIEvents() {
     previewAiImport,
     applyAiImport,
     closeDetailModal,
+    openComparePicker: (event) => {
+      const btn = event?.target?.closest('[data-slot]');
+      openComparePicker(btn?.dataset?.slot || 'before');
+    },
+    closeComparePicker,
+    switchComparePickerSlot: (event) => {
+      const btn = event?.target?.closest('[data-slot]');
+      if (btn) switchComparePickerSlot(btn.dataset.slot);
+    },
+    toggleComparePickerOrder,
     openAddLogFromDetail: () => {
       if (!appState.activeDetailPlantId) return;
       openQuickLogModal(appState.activeDetailPlantId);
@@ -6850,6 +7140,8 @@ function initializeUIEvents() {
     closeImageViewer,
     prevViewerImage: () => stepViewerImage(-1),
     nextViewerImage: () => stepViewerImage(1),
+    setViewerCompareBefore: () => setViewerComparePhoto('before'),
+    setViewerCompareNow: () => setViewerComparePhoto('now'),
     zoomInImage: () => setImageZoom(imageViewerState.scale + 0.5, true),
     zoomOutImage: () => setImageZoom(imageViewerState.scale - 0.5, true),
     resetImageZoom: () => resetImageZoom(true)
@@ -6912,6 +7204,7 @@ function initializeUIEvents() {
   document.getElementById('quickLogPhotoCameraInput').addEventListener('change', previewQuickLogPhoto);
   document.getElementById('detailModal')?.addEventListener('close', () => {
     appState.activeDetailPlantId = null;
+    resetCompareSelection();
   });
   document.getElementById('formModal')?.addEventListener('close', handlePlantFormClosed);
   document.getElementById('quickLogModal')?.addEventListener('close', resetQuickLogModalState);
@@ -6923,6 +7216,7 @@ function initializeUIEvents() {
   document.getElementById('sortModal')?.addEventListener('close', updateActiveFilterDot);
   bindDialogBackdropClose('quickStatusModal', closeQuickStatusModal);
   bindDialogBackdropClose('quickLocationModal', closeQuickLocationModal);
+  bindDialogBackdropClose('comparePhotoPickerModal', closeComparePicker);
   document.getElementById('quickLocationCustomInput')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -6944,16 +7238,6 @@ function initializeUIEvents() {
     if (hasText && appState.aiImportPlan) {
       previewAiImport();
     }
-  });
-  document.getElementById('compareBeforeSelect')?.addEventListener('change', (e) => {
-    appState.compareBeforeIdx = Number(e.target.value) || 0;
-    const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
-    if (plant) renderGrowthComparison(plant);
-  });
-  document.getElementById('compareNowSelect')?.addEventListener('change', (e) => {
-    appState.compareNowIdx = Number(e.target.value) || 0;
-    const plant = appState.plants.find(p => p.id === appState.activeDetailPlantId);
-    if (plant) renderGrowthComparison(plant);
   });
   document.getElementById('batchEditLocationSelect')?.addEventListener('change', (e) => {
     const input = document.getElementById('batchEditLocationInput');
