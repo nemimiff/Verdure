@@ -5,10 +5,31 @@
  ********************************************************************/
 const APP_NAME = 'VERDURE Botanical Manager';
 
+function formatDisplayDate(dateStr, fallback = '') {
+  if (!dateStr) return fallback;
+  const raw = String(dateStr);
+  return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw.replace(/-/g, '/') : raw;
+}
+
+function formatRelativeDaysText(days) {
+  if (days === null || days === undefined || !Number.isFinite(days)) return '';
+  if (days === 0) return '今日';
+  return days > 0 ? `${days}日前` : `${Math.abs(days)}日後`;
+}
+
 function formatCareDateWithDays(dateStr) {
   if (!dateStr) return '未記録';
-  const days = calcDaysBetween(dateStr);
-  return `${dateStr} (${days === 0 ? '今日' : `${days}日前`})`;
+  const displayDate = formatDisplayDate(dateStr);
+  const rel = formatRelativeDaysText(calcDaysBetween(dateStr));
+  return rel ? `${displayDate}（${rel}）` : displayDate;
+}
+
+function formatBackupExportText(status) {
+  if (!status?.lastExportedAt) {
+    return '最終JSONエクスポート: 未実施（端末内データ保護のため定期エクスポートをおすすめします）';
+  }
+  const rel = formatRelativeDaysText(status.daysSinceExport);
+  return `最終JSONエクスポート: ${formatIsoDateTime(status.lastExportedAt)}${rel ? `（${rel}）` : ''}`;
 }
 
 const SPEC_DEFINITIONS = [
@@ -59,7 +80,12 @@ const SPEC_DEFINITIONS = [
       ? `¥${Number(plant.price).toLocaleString()}`
       : '未設定'
   },
-  { key: 'purchaseDate', id: 'specPurchaseDate', label: 'お迎え日' }
+  {
+    key: 'purchaseDate',
+    id: 'specPurchaseDate',
+    label: 'お迎え日',
+    formatValue: (plant) => formatDisplayDate(plant.purchaseDate, '未設定')
+  }
 ];
 
 /********************************************************************
@@ -479,9 +505,10 @@ async function loadUIPrefs() {
 function getBackupReminderStatus() {
   const { lastExportedAt, lastModifiedAt } = appState.backupMeta || {};
   const hasUnsavedChanges = Boolean(lastModifiedAt && (!lastExportedAt || lastModifiedAt > lastExportedAt));
-  const parsedExportMs = lastExportedAt ? Date.parse(lastExportedAt) : NaN;
-  const daysSinceExport = Number.isFinite(parsedExportMs)
-    ? Math.max(0, Math.floor((Date.now() - parsedExportMs) / (1000 * 60 * 60 * 24)))
+  const parsedExportDate = lastExportedAt ? new Date(lastExportedAt) : null;
+  const isValidExportDate = Boolean(parsedExportDate && !Number.isNaN(parsedExportDate.getTime()));
+  const daysSinceExport = isValidExportDate
+    ? Math.max(0, calcDaysBetween(formatLocalDate(parsedExportDate)) ?? 0)
     : null;
   const shouldRemind =
     appState.plants.length > 0 &&
@@ -517,9 +544,7 @@ function renderSettingsBackupStatus() {
     titleRow.appendChild(createElement('span', 'ui-chip ui-xs is-medium is-alert-soft shrink-0', '未エクスポートの変更あり'));
   }
 
-  const exportDateText = status.lastExportedAt
-    ? `最終JSONエクスポート: ${formatIsoDateTime(status.lastExportedAt)} (${status.daysSinceExport}日前)`
-    : '最終JSONエクスポート: 未実施（端末内データ保護のため定期エクスポートをおすすめします）';
+  const exportDateText = formatBackupExportText(status);
   card.append(
     titleRow,
     createElement('p', 'ui-subtext', exportDateText)
@@ -2591,7 +2616,7 @@ function getPlantPhotoGallery(plant) {
       const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
       items.push({
         src,
-        caption: `${entry.date || ''}${suffix} ${entry.note || ''}`.trim(),
+        caption: `${formatDisplayDate(entry.date)}${suffix} ${entry.note || ''}`.trim(),
         date: entry.date || '',
         note: entry.note || '',
         tagKey,
@@ -2855,7 +2880,7 @@ async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
     const textX = photoX + 2;
     const textMaxW = photoSize - 4;
     const suffix = slot.item.photoCount > 1 ? ` (${slot.item.photoIdx + 1}/${slot.item.photoCount})` : '';
-    const dateLabel = `${slot.item.date || '日付未設定'}${suffix}`;
+    const dateLabel = `${formatDisplayDate(slot.item.date, '日付未設定')}${suffix}`;
     ctx.font = `700 22px ${fontFamily}`;
     ctx.fillStyle = colorCharcoal;
     ctx.textBaseline = 'top';
@@ -2880,7 +2905,7 @@ async function generateCompareCanvasBlob(plant, before, now, includeNotes) {
     ctx.font = `500 16px ${fontFamily}`;
     ctx.fillStyle = colorCharcoal;
     ctx.textBaseline = 'middle';
-    ctx.fillText(`お迎え日: ${plant.purchaseDate}`, padX, footerY);
+    ctx.fillText(`お迎え日: ${formatDisplayDate(plant.purchaseDate)}`, padX, footerY);
     ctx.restore();
   }
 
@@ -3138,7 +3163,7 @@ function renderDetailLineage(plant) {
     parents.forEach((parentPlant, idx) => {
       const roleLabel = parents.length === 2 ? (idx === 0 ? '母株' : '父株') : '';
       const subParts = [parentPlant.location || '未設定'];
-      if (parentPlant.purchaseDate) subParts.push(`お迎え: ${parentPlant.purchaseDate}`);
+      if (parentPlant.purchaseDate) subParts.push(`お迎え日: ${formatDisplayDate(parentPlant.purchaseDate)}`);
       grid.appendChild(createLineagePlantCard(parentPlant, {
         roleLabel,
         subInfo: subParts.join(' · ')
@@ -3163,7 +3188,7 @@ function renderDetailLineage(plant) {
       if (otherParents.length > 0) {
         subParts.push(`× ${otherParents.map(p => p.name).join(' / ')}`);
       }
-      if (childPlant.purchaseDate) subParts.push(childPlant.purchaseDate);
+      if (childPlant.purchaseDate) subParts.push(`お迎え日: ${formatDisplayDate(childPlant.purchaseDate)}`);
       if (childPlant.location && childPlant.location !== '未設定') subParts.push(childPlant.location);
       grid.appendChild(createLineagePlantCard(childPlant, {
         subInfo: subParts.join(' · ') || '未設定'
@@ -3199,7 +3224,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   firstImg.dataset.plantId = plant.id;
   firstImg.dataset.galleryScope = 'compare';
   firstImg.dataset.photoIndex = '0';
-  document.getElementById('compareFirstDate').textContent = `${before.date || '日付未設定'}${beforeSuffix}`;
+  document.getElementById('compareFirstDate').textContent = `${formatDisplayDate(before.date, '日付未設定')}${beforeSuffix}`;
   document.getElementById('compareFirstNote').textContent = before.note || before.tagLabel;
 
   const latestImg = document.getElementById('compareLatestImg');
@@ -3208,7 +3233,7 @@ function renderGrowthComparison(plant, galleryItems = getPlantPhotoGallery(plant
   latestImg.dataset.plantId = plant.id;
   latestImg.dataset.galleryScope = 'compare';
   latestImg.dataset.photoIndex = '1';
-  document.getElementById('compareLatestDate').textContent = `${now.date || '日付未設定'}${nowSuffix}`;
+  document.getElementById('compareLatestDate').textContent = `${formatDisplayDate(now.date, '日付未設定')}${nowSuffix}`;
   document.getElementById('compareLatestNote').textContent = now.note || now.tagLabel;
 
   document.getElementById('comparisonSpanBadge').textContent = formatCompareSpanText(before.date, now.date);
@@ -3310,7 +3335,7 @@ function renderComparePhotoPicker() {
     const groupEl = createElement('section', 'flex flex-col gap-2');
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
     const metaLeft = createElement('div', 'flex items-center gap-1.5 min-w-0');
-    metaLeft.appendChild(createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', entry.date || '日付未設定'));
+    metaLeft.appendChild(createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', formatDisplayDate(entry.date, '日付未設定')));
 
     const tagBadge = createElement('span', `ui-chip ui-xs is-medium ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'ui-illust');
@@ -3345,11 +3370,11 @@ function renderComparePhotoPicker() {
       const tileBtn = createElement('button', `ui-card-btn is-photo-tile${selectedClass}`);
       tileBtn.type = 'button';
       const suffixText = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
-      tileBtn.setAttribute('aria-label', `${entry.date || '日付未設定'}${suffixText} ${tagInfo.label} を${isNowSlot ? 'NOW' : 'BEFORE'}に選択`);
+      tileBtn.setAttribute('aria-label', `${formatDisplayDate(entry.date, '日付未設定')}${suffixText} ${tagInfo.label} を${isNowSlot ? 'NOW' : 'BEFORE'}に選択`);
 
       const img = createElement('img', '');
       img.src = src;
-      img.alt = `${plant.name} ${entry.date || ''}${suffixText}`.trim();
+      img.alt = `${plant.name} ${formatDisplayDate(entry.date)}${suffixText}`.trim();
       img.loading = 'lazy';
       img.decoding = 'async';
       tileBtn.appendChild(img);
@@ -3500,7 +3525,7 @@ function populateDetailModal(plantId) {
   const daysOwnedEl = document.getElementById('detailDaysOwnedBadge');
   if (daysOwnedEl) {
     if (isEndedPlant(plant)) {
-      daysOwnedEl.textContent = plant.purchaseDate ? `お迎え日: ${plant.purchaseDate}（育成終了）` : '育成終了';
+      daysOwnedEl.textContent = plant.purchaseDate ? `お迎え日: ${formatDisplayDate(plant.purchaseDate)}（育成終了）` : '育成終了';
       daysOwnedEl.classList.remove('hidden');
     } else if (daysOwned !== null && daysOwned >= 0) {
       daysOwnedEl.textContent = `お迎えから ${daysOwned}日目`;
@@ -3620,7 +3645,7 @@ function populateDetailModal(plantId) {
     const dateStr = entry.date || '';
     const parts = dateStr.split('-');
     const year = parts.length === 3 ? parts[0] : '';
-    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : dateStr;
+    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : formatDisplayDate(dateStr);
 
     if (year && year !== lastYear) {
       timelineGrid.appendChild(createTimelineDivider(`${year}年`, idx === 0));
@@ -3697,7 +3722,7 @@ function populateDetailModal(plantId) {
         image.dataset.photoIndex = String(galleryIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
         image.dataset.tagKey = tagKey;
-        image.dataset.caption = `${entry.date || ''}${suffix} ${entry.note || ''}`.trim();
+        image.dataset.caption = `${formatDisplayDate(entry.date)}${suffix} ${entry.note || ''}`.trim();
         const badgeWrap = createElement('div', 'absolute top-1.5 left-1.5 flex flex-wrap gap-1 pointer-events-none');
         badgeWrap.dataset.compareBadgeWrap = String(galleryIdx);
         thumbBox.append(image, badgeWrap);
@@ -4025,7 +4050,7 @@ function renderTimelineView() {
         note: item.entry.note || '',
         photoIdx,
         photoCount: item.photos.length,
-        caption: `${item.plant.name} / ${item.entry.date || ''}${suffix} ${item.entry.note || ''}`.trim()
+        caption: `${item.plant.name} / ${formatDisplayDate(item.entry.date)}${suffix} ${item.entry.note || ''}`.trim()
       });
     });
   });
@@ -4045,7 +4070,7 @@ function renderTimelineView() {
     const dateStr = entry.date || '';
     const parts = dateStr.split('-');
     const monthKey = getMonthKey(dateStr);
-    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (dateStr || '-');
+    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (formatDisplayDate(dateStr) || '-');
 
     if (monthKey !== lastMonthKey) {
       listEl.appendChild(createTimelineDivider(monthKey, lastMonthKey === null));
@@ -4126,7 +4151,7 @@ function renderTimelineView() {
         image.dataset.photoIndex = String(timelineBaseIdx + photoIdx);
         const suffix = photos.length > 1 ? ` (${photoIdx + 1}/${photos.length})` : '';
         image.dataset.tagKey = tagKey;
-        image.dataset.caption = `${plant.name} / ${entry.date || ''}${suffix} ${entry.note || ''}`.trim();
+        image.dataset.caption = `${plant.name} / ${formatDisplayDate(entry.date)}${suffix} ${entry.note || ''}`.trim();
         imgWrap.appendChild(image);
       });
       contentCol.appendChild(imgWrap);
@@ -4431,7 +4456,7 @@ function formatIsoDateTime(isoStr) {
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return '未実施';
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return `${formatLocalDate(d)} ${hm}`;
+  return `${formatDisplayDate(formatLocalDate(d))} ${hm}`;
 }
 
 function renderSummaryView() {
@@ -4500,9 +4525,7 @@ function renderSummaryView() {
   } else if (backupStatus.hasUnsavedChanges) {
     backupTitleRow.appendChild(createElement('span', 'ui-chip ui-xs is-medium is-alert-soft', '未エクスポートの変更あり'));
   }
-  const exportDateText = backupStatus.lastExportedAt
-    ? `最終JSONエクスポート: ${formatIsoDateTime(backupStatus.lastExportedAt)} (${backupStatus.daysSinceExport}日前)`
-    : '最終JSONエクスポート: 未実施（端末内データ保護のため定期エクスポートをおすすめします）';
+  const exportDateText = formatBackupExportText(backupStatus);
   backupInfo.append(
     backupTitleRow,
     createElement('p', 'ui-subtext', exportDateText)
@@ -5591,7 +5614,7 @@ function renderQuickLogMaterials(plant, tagKey = document.getElementById('quickL
       const lastDate = matLogs[code];
       const days = lastDate ? calcDaysBetween(lastDate) : null;
       const isToday = lastDate === todayStr;
-      const dateLabel = isToday ? '今日済' : (lastDate ? `${days}日前` : '未記録');
+      const dateLabel = isToday ? '今日済' : (lastDate ? (formatRelativeDaysText(days) || formatDisplayDate(lastDate)) : '未記録');
       const isAuto = autoList.includes(code);
       const selected = appState.quickLogSelectedMaterials.has(code);
 
@@ -5860,7 +5883,7 @@ async function previewQuickLogPhoto(event) {
         const srcLabel = result.detectedDateInfo.source === 'exif' ? '撮影日' : 'ファイル日時';
         hintEl.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}（${result.detectedDateInfo.date}）を日付に自動反映しました`)
+          createElement('span', '', `写真の${srcLabel}（${formatDisplayDate(result.detectedDateInfo.date)}）を日付に自動反映しました`)
         );
         hintEl.classList.remove('hidden');
       }
@@ -6473,13 +6496,13 @@ async function handleFormPhotoSelect(event) {
         appState.formPhotoAutoDetectedDate = result.detectedDateInfo.date;
         hintText.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}（${result.detectedDateInfo.date}）をお迎え日に自動反映しました`)
+          createElement('span', '', `写真の${srcLabel}（${formatDisplayDate(result.detectedDateInfo.date)}）をお迎え日に自動反映しました`)
         );
         applyBtn?.classList.add('hidden');
       } else {
         hintText.replaceChildren(
           createLucideIcon('calendar', 'text-sage-600'),
-          createElement('span', '', `写真の${srcLabel}: ${result.detectedDateInfo.date}`)
+          createElement('span', '', `写真の${srcLabel}: ${formatDisplayDate(result.detectedDateInfo.date)}`)
         );
         applyBtn?.classList.remove('hidden');
       }
@@ -6494,7 +6517,7 @@ function applyFormPhotoDate() {
   const purchaseInput = document.getElementById('formPurchaseDate');
   if (purchaseInput) {
     purchaseInput.value = appState.tempFormPhotoDate;
-    showToast(`お迎え日を ${appState.tempFormPhotoDate} に設定しました`);
+    showToast(`お迎え日を ${formatDisplayDate(appState.tempFormPhotoDate)} に設定しました`);
   }
 }
 
@@ -7133,7 +7156,7 @@ function updateViewerChrome(idx, force = false) {
       if (item.prefix) {
         metaRow.appendChild(createElement('span', '', item.prefix));
       }
-      const titleText = [item.plantName, item.date].filter(Boolean).join(' / ');
+      const titleText = [item.plantName, formatDisplayDate(item.date)].filter(Boolean).join(' / ');
       if (titleText) {
         metaRow.appendChild(createElement('span', 'tabular-nums', titleText));
       }
