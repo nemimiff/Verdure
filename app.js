@@ -3326,34 +3326,60 @@ function renderComparePhotoPicker() {
   const orderedLogs = appState.comparePickerOrder === 'desc' ? [...photoLogs].reverse() : photoLogs;
   body.replaceChildren();
 
-  orderedLogs.forEach(entry => {
+  let lastYear = null;
+  orderedLogs.forEach((entry, idx) => {
+    const isLast = idx === orderedLogs.length - 1;
     const photos = getLogPhotos(entry);
     const baseIdx = logStartIndexMap.get(entry.id) ?? 0;
     const tagKey = LOG_TAGS[entry.tag] ? entry.tag : 'growth';
     const tagInfo = LOG_TAGS[tagKey];
 
-    const groupEl = createElement('section', 'flex flex-col gap-2');
+    const dateStr = entry.date || '';
+    const parts = dateStr.split('-');
+    const year = parts.length === 3 ? parts[0] : '';
+    const shortDate = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : (dateStr || '-');
+
+    if (year && year !== lastYear) {
+      body.appendChild(createTimelineDivider(`${year}年`, idx === 0));
+      lastYear = year;
+    }
+
+    const nextDateParts = orderedLogs[idx + 1]?.date ? orderedLogs[idx + 1].date.split('-') : [];
+    const nextYear = nextDateParts.length === 3 ? nextDateParts[0] : '';
+    const isYearLast = isLast || (year && nextYear && year !== nextYear);
+
+    const row = createElement('div', 'flex items-stretch group');
+
+    // Left: Date (M/D)
+    const dateCol = createElement('div', 'ui-timeline-date', shortDate);
+
+    // Center: Dot & Vertical Line
+    const axisCol = createElement('div', 'flex flex-col items-center shrink-0');
+    axisCol.appendChild(createElement('span', 'w-2.5 h-2.5 rounded-full bg-sage-500 ring-4 ring-surface mt-1.5 shrink-0 z-10'));
+    if (!isYearLast) {
+      axisCol.appendChild(createElement('span', 'w-px flex-1 bg-stoneborder my-0.5'));
+    }
+
+    // Right: Content
+    const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : (isYearLast ? 'pb-2' : 'pb-4')}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
-    const metaLeft = createElement('div', 'flex items-center gap-1.5 min-w-0');
-    metaLeft.appendChild(createElement('span', 'ui-subtext is-strong tabular-nums shrink-0', formatDisplayDate(entry.date, '日付未設定')));
 
     const tagBadge = createElement('span', `ui-chip ui-xs is-medium ${tagInfo.badgeClass}`);
     const tagIconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
-    metaLeft.appendChild(tagBadge);
 
-    headerRow.appendChild(metaLeft);
+    headerRow.appendChild(tagBadge);
     if (photos.length > 1) {
-      headerRow.appendChild(createElement('span', 'ui-subtext is-muted tabular-nums shrink-0', `${photos.length}枚`));
+      headerRow.appendChild(createElement('span', 'ui-subtext is-muted is-tight tabular-nums shrink-0', `${photos.length}枚`));
     }
-    groupEl.appendChild(headerRow);
+    contentCol.appendChild(headerRow);
 
     if (entry.note) {
-      groupEl.appendChild(createElement('p', 'ui-subtext is-body is-tight truncate', entry.note));
+      contentCol.appendChild(createElement('p', 'ui-subtext is-body is-tight truncate mt-1', entry.note));
     }
 
-    const gridEl = createElement('div', 'grid grid-cols-3 sm:grid-cols-4 gap-2');
+    const gridEl = createElement('div', 'mt-2 grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2');
     photos.forEach((src, photoIdx) => {
       const galleryIdx = baseIdx + photoIdx;
       const isBefore = galleryIdx === appState.compareBeforeIdx;
@@ -3392,8 +3418,9 @@ function renderComparePhotoPicker() {
       gridEl.appendChild(tileBtn);
     });
 
-    groupEl.appendChild(gridEl);
-    body.appendChild(groupEl);
+    contentCol.appendChild(gridEl);
+    row.append(dateCol, axisCol, contentCol);
+    body.appendChild(row);
   });
 }
 
