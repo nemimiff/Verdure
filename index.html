@@ -355,6 +355,14 @@
       flex-shrink: 0;
     }
 
+    .ui-spec-value {
+      margin-top: 0.125rem;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--color-charcoal);
+    }
+
     .ui-plant-title {
       display: flex;
       align-items: center;
@@ -1008,6 +1016,11 @@
       .ui-modal-tabs { padding: 0 1.25rem; }
       .ui-modal-body { padding: 1.25rem; }
       .ui-modal-footer { padding: 0.75rem 1.25rem; }
+    }
+    .ui-modal-header:has(+ .ui-modal-tabs),
+    .ui-modal-header.is-stacked:has(+ .ui-modal-tabs) {
+      padding-bottom: 0.25rem;
+      border-bottom: 0;
     }
     .modal-box-responsive {
       max-height: calc(var(--modal-viewport-height, 100dvh) - 1.5rem);
@@ -1802,33 +1815,33 @@
             <div class="grid grid-cols-2 gap-y-2 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-log-icon="water"></span><span>最終水やり</span></span>
-                <p id="specLastWatered" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastWatered" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-log-icon="fertilizer"></span><span>最終肥料</span></span>
-                <p id="specLastFertilized" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastFertilized" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-log-icon="chemical"></span><span>最終薬剤</span></span>
-                <p id="specLastChemical" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastChemical" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-log-icon="repot"></span><span>最終植替え</span></span>
-                <p id="specLastRepotted" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specLastRepotted" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
             </div>
             <div class="pt-2 border-t border-stoneborder/60 grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="purchaseDate"></span><span>お迎え日</span></span>
-                <p id="specPurchaseDate" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specPurchaseDate" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="shop"></span><span>購入店</span></span>
-                <p id="specShop" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate">-</p>
+                <p id="specShop" class="ui-spec-value truncate">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="price"></span><span>購入価格</span></span>
-                <p id="specPrice" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm truncate tabular-nums">-</p>
+                <p id="specPrice" class="ui-spec-value truncate tabular-nums">-</p>
               </div>
             </div>
           </div>
@@ -1854,31 +1867,31 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-2 sm:gap-x-4 text-xs">
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="growthType"></span><span>生育型</span></span>
-                <p id="specGrowthType" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                <p id="specGrowthType" class="ui-spec-value break-words">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="lightLevel"></span><span>光量目安</span></span>
-                <p id="specLight" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                <p id="specLight" class="ui-spec-value break-words">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="waterGuide"></span><span>水やり目安・方法</span></span>
-                <p id="specWaterInterval" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+                <p id="specWaterInterval" class="ui-spec-value break-words tabular-nums">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="humidity"></span><span>湿度・葉水</span></span>
-                <p id="specHumidity" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                <p id="specHumidity" class="ui-spec-value break-words">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="airflow"></span><span>風通し・送風</span></span>
-                <p id="specAirflow" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                <p id="specAirflow" class="ui-spec-value break-words">-</p>
               </div>
               <div class="min-w-0">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="temperature"></span><span>耐寒・適温</span></span>
-                <p id="specTemperature" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug tabular-nums">-</p>
+                <p id="specTemperature" class="ui-spec-value break-words tabular-nums">-</p>
               </div>
               <div class="min-w-0 col-span-2 sm:col-span-3">
                 <span class="ui-spec-label"><span class="ui-illust" data-spec-icon="soil"></span><span>用土・鉢</span></span>
-                <p id="specSoil" class="font-bold text-charcoal mt-0.5 text-xs sm:text-sm break-words leading-snug">-</p>
+                <p id="specSoil" class="ui-spec-value break-words">-</p>
               </div>
             </div>
             <div id="specNotesBox" class="pt-2 border-t border-stoneborder text-xs text-charcoal/85 hidden">
