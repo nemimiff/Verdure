@@ -4280,7 +4280,7 @@ function renderCalendarView() {
       .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja'));
 
     const section = createElement('section', 'bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-2');
-    const headerRow = createElement('div', 'flex items-center justify-between gap-2');
+    const headerRow = createElement('div', 'ui-card-head');
     const left = createElement('h3', 'ui-section-heading is-strong');
     const iconWrap = createElement('span', 'ui-illust');
     appendBotanicalSvg(iconWrap, LOG_TAG_SVGS[def.svgKey] || LOG_TAG_SVGS.growth);
@@ -5365,7 +5365,7 @@ function renderAiImportPreview(plan) {
 
     plan.updates.forEach(upd => {
       const card = createElement('div', 'bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-2');
-      const titleRow = createElement('div', 'flex items-center justify-between gap-2');
+      const titleRow = createElement('div', 'ui-card-head');
       titleRow.append(
         createElement('p', 'ui-item-title truncate', upd.plantName),
         createElement('span', 'ui-chip ui-xs is-medium is-sage shrink-0 tabular-nums', `${upd.changes.length}項目`)

@@ -298,6 +298,20 @@
       color: var(--color-terracotta);
     }
 
+    .ui-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+    .ui-card-head:has(.ui-chip.ui-xs) {
+      margin-top: -0.125rem;
+    }
+    .ui-card-head:has(.ui-btn.ui-sm) {
+      margin-top: -0.375rem;
+    }
+
     .ui-tab-btn {
       display: inline-flex;
       align-items: center;
@@ -1750,7 +1764,7 @@
         <div id="detailTabLog" role="tabpanel" aria-labelledby="detailTabBtnLog" class="flex flex-col gap-6">
           <!-- Growth Comparison Banner -->
           <div id="growthComparisonSection" class="hidden bg-sage-50 rounded-2xl p-3 sm:p-4 flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
+            <div class="ui-card-head">
               <h3 class="ui-section-heading is-sage">
                 <span data-icon="sparkles"></span>
                 <span>成長変化</span>
@@ -1848,7 +1862,7 @@
 
           <!-- Lineage (Parents & Children) Section -->
           <div id="detailLineageSection" class="bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
+            <div class="ui-card-head">
               <h3 class="ui-section-heading">
                 <span data-icon="git-branch"></span>
                 <span>系統（親株・子株）</span>
@@ -1902,7 +1916,7 @@
 
           <!-- Cultivation Calendar Section -->
           <div id="detailCalendarSection" class="hidden bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-2">
-            <div class="flex items-center justify-between">
+            <div class="ui-card-head">
               <h3 class="ui-section-heading">
                 <span data-icon="calendar"></span>
                 <span>定期作業</span>
