@@ -1972,7 +1972,9 @@ function resetModalScroll(modalOrId) {
 function openNativeDialog(dialogOrId) {
   const dialog = typeof dialogOrId === 'string' ? document.getElementById(dialogOrId) : dialogOrId;
   if (!dialog) return;
+  if (!dialog.hasAttribute('tabindex')) dialog.tabIndex = -1;
   if (!dialog.open) dialog.showModal();
+  dialog.focus({ preventScroll: true });
   resetModalScroll(dialog);
 }
 
@@ -3707,7 +3709,7 @@ function populateDetailModal(plantId) {
     appendBotanicalSvg(tagIconWrap, LOG_TAG_SVGS[tagKey] || LOG_TAG_SVGS.growth);
     tagBadge.append(tagIconWrap, createElement('span', '', tagInfo.label));
 
-    const controlsWrap = createElement('div', 'flex items-center gap-1 shrink-0');
+    const controlsWrap = createElement('div', 'flex items-center gap-1 shrink-0 -my-1');
     const editButton = createElement('button', 'ui-btn ui-sm ui-ghost is-icon');
     editButton.type = 'button';
     editButton.title = 'この記録を編集';
@@ -4109,7 +4111,8 @@ function renderTimelineView() {
     lastDateStr = dateStr;
 
     const nextItem = visibleItems[idx + 1];
-    const isMonthLast = idx === visibleItems.length - 1 || getMonthKey(nextItem?.entry?.date) !== monthKey;
+    const isLast = idx === visibleItems.length - 1;
+    const isMonthLast = isLast || getMonthKey(nextItem?.entry?.date) !== monthKey;
 
     const row = createElement('div', 'flex items-stretch group');
 
@@ -4133,7 +4136,7 @@ function renderTimelineView() {
     }
 
     // Right: Content (枠なし軽やかレイアウト)
-    const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isMonthLast ? 'pb-2' : 'pb-4'}`);
+    const contentCol = createElement('div', `flex-1 min-w-0 pl-3 ${isLast ? 'pb-1' : (isMonthLast ? 'pb-2' : 'pb-4')}`);
     const headerRow = createElement('div', 'flex items-center justify-between gap-2');
 
     const plantBtn = createElement('button', 'ui-link-btn ui-section-heading is-strong group');
@@ -4600,7 +4603,7 @@ function renderSummaryView() {
   const breakdownGrid = createElement('div', 'grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4');
 
   const typeCounts = getSvgTypeCounts(activePlants);
-  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 flex flex-col gap-3');
+  const typeBox = createElement('div', 'bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-3');
   typeBox.appendChild(createIconHeading('h4', 'ui-section-heading is-strong', 'layout-grid', '種類別の内訳'));
   const typeList = createElement('div', 'flex flex-col gap-3');
   const typeEntries = Object.entries(BOTANICAL_SVGS).filter(([key]) => (typeCounts.get(key) || 0) > 0);
@@ -4628,7 +4631,7 @@ function renderSummaryView() {
   typeBox.appendChild(typeList);
 
   const locCounts = Array.from(getLocationCounts(activePlants).entries()).sort((a, b) => b[1] - a[1]);
-  const locBox = createElement('div', 'bg-canvas rounded-2xl p-4 sm:p-5 flex flex-col gap-3');
+  const locBox = createElement('div', 'bg-canvas rounded-2xl p-3 sm:p-4 flex flex-col gap-3');
   locBox.appendChild(createIconHeading('h4', 'ui-section-heading is-strong', 'map-pin', '置き場所別の内訳'));
   const locList = createElement('div', 'flex flex-col gap-3');
   if (locCounts.length === 0) {
@@ -5409,7 +5412,7 @@ function renderAiImportPreview(plan) {
     const summaryBox = createElement('div', 'bg-sage-50 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2');
     summaryBox.append(
       createElement('span', 'text-xs font-bold text-sage-800', `更新対象: ${plan.updates.length}株（${plan.totalChangedFields}項目）`),
-      createElement('span', 'ui-subtext is-sage tabular-nums', plan.unchangedCount > 0 ? `変更なし ${plan.unchangedCount}株` : 'すべて有効')
+      createElement('span', 'ui-subtext is-sage is-tight whitespace-nowrap tabular-nums shrink-0', plan.unchangedCount > 0 ? `変更なし ${plan.unchangedCount}株` : 'すべて有効')
     );
     area.appendChild(summaryBox);
 

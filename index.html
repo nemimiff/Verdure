@@ -865,7 +865,11 @@
     .ui-modal-close:focus-visible,
     button:focus-visible {
       outline: 2px solid var(--color-sage-600);
-      outline-offset: 2px;
+      outline-offset: 0;
+    }
+    .ui-btn:is(.ui-primary, .ui-amber, .ui-danger-solid, .ui-dark, .ui-batch-mat):focus-visible {
+      outline: 2px solid var(--color-surface);
+      outline-offset: -4px;
     }
     .ui-field:focus-visible,
     .ui-field:has(:focus-visible) {
@@ -915,7 +919,11 @@
     }
     .ui-float-btn:focus-visible {
       outline: 2px solid var(--color-sage-600);
-      outline-offset: 2px;
+      outline-offset: 0;
+    }
+    .ui-float-btn.is-primary:focus-visible {
+      outline: 2px solid var(--color-surface);
+      outline-offset: -4px;
     }
     .ui-float-btn.is-lg {
       width: 2.5rem;
@@ -1071,6 +1079,10 @@
     dialog.ui-dialog[open] {
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+    dialog.ui-dialog:focus,
+    dialog.ui-dialog-fullscreen:focus {
+      outline: none;
     }
     @starting-style {
       dialog.ui-dialog[open] {
@@ -1968,7 +1980,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <p class="ui-field-label"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
-            <span class="ui-subtext is-muted tabular-nums">最大6枚</span>
+            <span class="ui-subtext is-muted is-tight whitespace-nowrap tabular-nums">最大6枚</span>
           </div>
           <div class="ui-photo-actions">
             <label id="formPhotoLabel" class="ui-btn ui-lg ui-dashed">
@@ -1988,7 +2000,7 @@
           </div>
           <div id="formPhotoPreviewWrap" class="hidden mt-2 flex flex-col gap-1">
             <div class="flex items-center justify-between">
-              <span id="formPhotoCount" class="ui-subtext is-sage tabular-nums"></span>
+              <span id="formPhotoCount" class="ui-subtext is-sage is-tight whitespace-nowrap tabular-nums"></span>
               <button type="button" data-action="clearFormPhoto" class="ui-clear-btn">クリア</button>
             </div>
             <div id="formPhotoPreviewList" class="flex flex-wrap gap-2 pt-2"></div>
@@ -2140,7 +2152,7 @@
             <div class="border-t border-stoneborder pt-3">
               <div class="flex items-center justify-between mb-2">
                 <h3 class="ui-section-heading"><span data-icon="calendar"></span><span>定期作業</span></h3>
-                <span class="ui-subtext is-muted">該当月をタップ</span>
+                <span class="ui-subtext is-muted is-tight whitespace-nowrap">該当月をタップ</span>
               </div>
               <div id="formCalendarGrid" class="flex flex-col gap-2"></div>
             </div>
@@ -2202,7 +2214,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <p class="ui-field-label"><span class="ui-illust" data-spec-icon="photo"></span><span>写真</span></p>
-            <span class="ui-subtext is-muted tabular-nums">最大6枚</span>
+            <span class="ui-subtext is-muted is-tight whitespace-nowrap tabular-nums">最大6枚</span>
           </div>
           <div class="ui-photo-actions">
             <label id="quickLogPhotoBtn" class="ui-btn ui-lg ui-dashed">
@@ -2219,7 +2231,7 @@
           <p id="quickLogDateHint" class="hidden mt-1 ui-icon-label ui-svg-sm text-sage-700"></p>
           <div id="quickLogPreviewWrap" class="hidden mt-2 flex flex-col gap-1">
             <div class="flex items-center justify-between">
-              <span id="quickLogPhotoCount" class="ui-subtext is-sage tabular-nums"></span>
+              <span id="quickLogPhotoCount" class="ui-subtext is-sage is-tight whitespace-nowrap tabular-nums"></span>
               <button type="button" data-action="clearQuickLogPhoto" class="ui-clear-btn">クリア</button>
             </div>
             <div id="quickLogPreviewList" class="flex flex-wrap gap-2 pt-2"></div>
@@ -2387,7 +2399,7 @@
             <div class="flex flex-col gap-1">
               <div class="flex items-center justify-between gap-2">
                 <p class="ui-field-label"><span data-icon="list-checks"></span><span>対象株</span></p>
-                <span id="aiExportMatchCount" class="ui-subtext is-sage-strong tabular-nums"></span>
+                <span id="aiExportMatchCount" class="ui-subtext is-sage-strong is-tight whitespace-nowrap tabular-nums"></span>
               </div>
               <div id="aiExportScopeChips" class="flex flex-wrap gap-1.5"></div>
             </div>
@@ -2409,7 +2421,7 @@
             <div id="aiExportPreviewWrap" class="flex flex-col gap-1">
               <div class="flex items-center justify-between gap-2">
                 <label for="aiExportTextarea" class="ui-field-label"><span data-icon="copy"></span><span>コピーされるテキスト</span></label>
-                <span id="aiExportCharCount" class="ui-subtext is-muted tabular-nums"></span>
+                <span id="aiExportCharCount" class="ui-subtext is-muted is-tight whitespace-nowrap tabular-nums"></span>
               </div>
               <textarea id="aiExportTextarea" readonly rows="8" aria-label="AI用コピーテキスト" class="ui-field ui-md is-mono"></textarea>
             </div>
@@ -2641,9 +2653,9 @@
   <!-- ================= CUSTOM CONFIRM / MESSAGE DIALOG ================= -->
   <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="ui-dialog max-w-sm">
     <div class="ui-modal-panel w-full flex flex-col">
-      <div class="p-5">
-        <h2 id="confirmTitle" class="font-bold text-sm sm:text-base text-charcoal mb-1.5">確認</h2>
-        <p id="confirmMessage" class="text-xs text-charcoal/75 leading-relaxed"></p>
+      <div class="p-4 sm:p-5 flex flex-col gap-2">
+        <h2 id="confirmTitle" class="ui-page-heading">確認</h2>
+        <p id="confirmMessage" class="ui-subtext is-body whitespace-pre-line"></p>
       </div>
       <div class="ui-modal-footer flex items-center justify-end gap-2">
         <button type="button" id="confirmCancelBtn" class="ui-btn ui-md">キャンセル</button>
