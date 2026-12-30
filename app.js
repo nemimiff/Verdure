@@ -8115,7 +8115,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   renderApp();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((err) => {
       console.warn('Service Worker registration skipped:', err);
     });
   }
